@@ -125,12 +125,13 @@ MENU='''[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
 {child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},
-{child:true,label:'防毒軟體管理'},{child:true,label:'軟體 CPE 列表'},{child:true,label:'警示列表'},{child:true,label:'軟體列表'},{child:true,label:'CVE 列表'},{child:true,label:'微軟安全性更新列表'},{child:true,label:'Linux 安全公告'},
-{icon:'fa-bell',label:'資安通報'},{icon:'fa-list',label:'案件清單'},{icon:'fa-desktop',label:'設備總覽'},
+{child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單'},{icon:'fa-desktop',label:'設備總覽'},
+{icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
 {icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'down'},
 {icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報'},
 {icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
-{icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準'}]'''
+{icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}]'''
 def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=None,tabs=True):
     BUILT.add(key); crumbs=crumbs or ['資產狀態總覽']
     return f'''<!DOCTYPE html>
@@ -154,7 +155,7 @@ def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=
 <script>window.uiShell={{menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
-<script>document.querySelectorAll('.menu-item:not(a)').forEach(function(b){{b.title='示範版未開放'}})</script>
+<script>document.querySelectorAll('.menu-item:not(a)').forEach(function(b){{if(/資訊資產管理|軟體管理$/.test(b.textContent.trim())){{b.style.opacity=1;b.style.cursor='pointer'}}else b.title='示範版未開放'}})</script>
 {extra_js}
 </body>
 </html>
@@ -357,6 +358,111 @@ def p_devdetail():
     body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>yh-pc-0231</h1></div></div>{tabsb}{charts}<div class="col-split"><dl class="def-list">{dd(L)}</dl><dl class="def-list">{dd(R)}</dl></div><div class="section"><h3 class="section-title">位址</h3>{addr}</div><div class="section"><h3 class="section-title">警示列表</h3>{al}</div><div class="sheet-footer"><a class="btn btn-secondary" href="device-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
     return page('devdetail','裝置詳細資訊',body,'.three{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-m);margin-bottom:var(--space-m)}.col-split dl{margin:0}',pg='devlist',crumbs=['資訊資產管理',{'label':'裝置列表','href':'device-list.html'},'yh-pc-0231'],tabs=False)
 
+
+LV={'極高':'critical','高':'danger','中':'warning','低':'success'}
+def sc(lv,v): return f'<span class="tag tag-{LV[lv]}">{lv} {v}</span>'
+def num(v,c=None):
+    f=float(str(v).rstrip('%'))
+    cls='critical' if f>=9 else 'danger' if f>=7 else 'warning' if f>=4 else 'success'
+    return f'<span class="tag tag-{cls}">{v}</span>'
+def pct(v):
+    f=float(v.rstrip('%')); cls='critical' if f>=90 else 'danger' if f>=70 else 'warning' if f>=40 else 'success'
+    return f'<span class="tag tag-{cls}">{v}</span>'
+def yn(v): return f'<span class="tag tag-{"info" if v=="是" else "gray"}">{v}</span>'
+def lnk(t,href='#'): return f'<a class="row-action detail" href="{href}">{t}</a>'
+def toolbar(left,right=''): return f'<div class="toolbar"><div class="toolbar-left">{left}</div><div class="toolbar-actions">{right}<button class="btn btn-sm btn-secondary btn-icon" title="進階篩選"><i class="fa-solid fa-filter"></i></button></div></div>'
+def cfg_chips(n=100,total=43): return f'<div class="filter-chips">'+chip('日期範圍',['7 天','30 天','90 天'],'30 天')+chip('單位',['全部']+UNITS,'全部')+chip('每頁顯示',['10 筆','20 筆','50 筆','100 筆'],f'{n} 筆')+f'</div><span class="count-note">共 {total} 筆</span>'
+def list_page(key,fname,title,crumbs,cols,rows,left,right='',cb=True,minw=1200,drawer=None,hasact=True):
+    th=('<th class="cb-col"><input type="checkbox"></th>' if cb else '')+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+('<th class="col-actions">操作</th>' if hasact else '')
+    tb=''
+    for r in rows:
+        tb+='<tr>'+('<td class="cb-col"><input type="checkbox"></td>' if cb else '')+''.join(f'<td>{c}</td>' for c in r)+('<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span></div></td>' if hasact else '')+'</tr>'
+    dr=drawer or ''
+    return page(key,title,f'<div class="sheet">{toolbar(left,right)}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>','',after=dr,pg=key,crumbs=crumbs,tabs=False)
+def row_drawer(title,cols,row):
+    return drawer('rowDrawer',title,dl(*zip(cols,row)),DETAIL_CLOSE)
+CR=lambda t:['資訊資產管理',t]
+def p_avmgmt():
+    cols=['單位名稱','設備名稱','外部 IP','內部 IP','作業系統','類別','防毒啟用狀態','防毒狀態','防毒軟體版本','引擎版本','病毒碼版本','病毒碼前次更新時間','前次掃描時間','前次掃描結果']
+    off='<span class="tag tag-danger">未啟用</span>'; on='<span class="tag tag-info">啟用</span>'; up='<span class="tag tag-danger">待更新</span>'
+    rows=[]
+    for i,(n,u,eip,iip,os,ex,m1,m2,av) in enumerate(DEVS):
+        e=i%3!=0
+        rows.append([u,n,eip,iip,os,'使用者電腦' if e else '資通系統',on if e else off,up if e else '–','4.18.2302.%d'%(2+i) if e else '–','1.1.2000%d.%d'%(2+i,2+i) if e else '–','1.383.37%d.%d'%(2+i,2+i) if e else '–','2026/11/06 15:35:20','2026/11/06 15:35:20' if not e else '–','–' if not e else f'<span class="row-action action">0</span>'])
+    left=cfg_chips(10,len(rows)*7)
+    return list_page('avmgmt','av-mgmt','防毒軟體管理',CR('防毒軟體管理'),cols,rows,left,'<button class="btn btn-sm btn-secondary" disabled>掃描 <i class="fa-solid fa-angle-down"></i></button>',minw=1500,drawer=row_drawer('yh-pc-0231',cols,rows[1]))
+def p_cpe():
+    units=[(0,'銀河市政府',True,''),(1,'資訊處',True,'127.0.0.1'),(2,'子部門',None,''),(2,'子部門',None,''),(2,'子部門',None,''),(1,'民政處',False,''),(1,'警務處',False,'127.0.0.1'),(1,'衛生處',False,''),(1,'教育處',False,''),(1,'財政處',False,'127.0.0.1'),(1,'工務處（標記刪除）',False,''),(0,'銀河市教育局',False,'')]
+    rows=''
+    for lv,n,ex,ip in units:
+        ic='' if ex is None else f'<i class="fa-solid fa-angle-{"down" if ex else "right"}" style="width:16px;display:inline-block"></i> '
+        gray=' style="color:var(--text-disable)"' if '刪除' in n else ''
+        rows+=f'<tr><td style="padding-left:{16+lv*24}px"{gray}>{ic}{n}</td><td>{ip}</td><td><button class="btn btn-sm btn-secondary">下載 <i class="fa-solid fa-angle-down"></i></button></td></tr>'
+    body=f'<div class="sheet" style="max-width:880px;margin:0 auto"><div class="table"><table><thead><tr><th>組織名稱 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>拋轉器 IP <i class="fa-solid fa-sort"></i></th><th>操作</th></tr></thead><tbody>{rows}</tbody></table></div></div>'
+    return page('cpe','軟體 CPE 列表',body,'',pg='cpe',crumbs=CR('軟體 CPE 列表'),tabs=False)
+def p_alertlist():
+    cols=['單位名稱','裝置名稱','裝置類別','警示編號','事件編號','警示名稱','嚴重等級','警示類型','警示狀態','偵測來源','指定處理者','警示建立時間']
+    st={'已解決':'info','未解決':'danger','解決中':'warning'}
+    sv=['高','中','低','資訊','高','中']; ss=['已解決','未解決','解決中','–','未解決','已解決']
+    rows=[[DEVS[i][1],lnk(DEVS[i][0]),'–',lnk('da6380192754'+str(i)+'3519159'),lnk('12'+str(i)),['Unfamiliar sign-in properties','External user file activity','Suspicious process','Impossible travel','Malware detected','Password spray'][i],tag(sv[i]),'Detection',('–' if ss[i]=='–' else f'<span class="tag tag-{st[ss[i]]}">{ss[i]}</span>'),['AAD Identity Protection','MDO','MDE','MDI','MDE','AAD'][i],'–','2026/11/06 15:35:20'] for i in range(6)]
+    return list_page('alertlist','alert-list','警示列表',CR('警示列表'),cols,rows,cfg_chips(10,482),minw=1700,drawer=row_drawer('警示詳細資訊',cols,rows[0]))
+SW=[('log4j','apache','–','極高',20,'10','98%','是'),('log4j','apache','–','極高',18,'9.1','71%','否'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','高',17.8,'8.1','55%','是'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','中',17,'5','1%','否'),('jre','oracle','oracle','低',10,'3.9','0','否')]
+def p_swlist():
+    cols=['軟體名稱','資產版本','供應商名稱','CPE 編號','軟體平台','資產數量','曝險等級／分數','弱點數量','CVSS V3','CVSS V2','EPSS','KEV','裝置列表']
+    rows=[[n,'1.%d.0'%(8-i),v,cpe,'application',f'<span class="row-action action">{[1,1,24,12,3][i]}</span>',sc(lv,s),f'<span class="row-action action">{[2,2,243,222,143][i]}</span>',num(c3),num(c3),pct(e),yn(k),'檢視'] for i,(n,v,cpe,lv,s,c3,e,k) in enumerate(SW)]
+    return list_page('swlist','software-list','軟體列表',CR('軟體列表'),cols,rows,cfg_chips(10,482),minw=1800,drawer=row_drawer('log4j',cols,rows[0]))
+def p_cvelist():
+    cols=['CVE 編號','描述','曝險等級／分數','類型','資產名稱','CVSS V3','CVSS V2','EPSS','KEV','發布日期']
+    rows=[[f'CVE-2023-4567{i}','Unspecified vulnerability in a widely used component…',sc(lv,s),'software',n,num(c3),num(c3),pct(e),yn(k),'2026/11/06 15:35:20'] for i,(n,v,cpe,lv,s,c3,e,k) in enumerate(SW)]
+    return list_page('cvelist','cve-list','CVE 列表',CR('CVE 列表'),cols,rows,cfg_chips(10,482),minw=1500,drawer=row_drawer('CVE-2023-45670',cols,rows[0]))
+def p_mslist():
+    cols=['KB ID','標題','弱點類型','嚴重程度','發布日期']
+    sv=[('高','danger'),('未知','gray'),('中','warning'),('低','success')]
+    rows=[[lnk('KB5075838'),t,'<span class="tag tag-gray">Denial of Service</span>',f'<span class="tag tag-{c}">{l}</span>','2026/11/06 15:35:20'] for t,(l,c) in zip(['MongoDB vulnerabilities']*3+['Linux kernel (FIPS) vulnerabilities'],sv)]
+    left='<div class="filter-chips">'+chip('日期範圍',['7 天','30 天','90 天'],'30 天')+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    return list_page('mslist','ms-update-list','微軟安全性更新列表',CR('微軟安全性更新列表'),cols,rows,left,cb=False,minw=900,hasact=False)
+def p_linuxadv():
+    cols=['公告編號','供應商','標題','嚴重程度','發行日期','受影響套件']
+    sv=[('高','danger'),('未知','gray'),('中','warning'),('低','success'),('低','success')]
+    pk='<span class="tag tag-gray">git</span> <span class="tag tag-gray">mongodb</span> <span class="tip" data-tip="另有 2 個套件"><span class="row-action detail">+2</span></span>'
+    rows=[[lnk('8064-1'),'Ubuntu',t,f'<span class="tag tag-{c}">{l}</span>','2026/11/06',pk] for t,(l,c) in zip(['MongoDB vulnerabilities']*3+['Linux kernel (FIPS) vulnerabilities']*2,sv)]
+    left='<div class="view-toggle multi-select"><button class="btn btn-sm btn-primary">Ubuntu</button><button class="btn btn-sm btn-secondary">RedHat</button><button class="btn btn-sm btn-primary">Debian</button></div><div class="input input-sm toolbar-search"><input type="text" placeholder="公告編號、標題、描述等"><i class="fa-solid fa-magnifying-glass"></i></div><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    return list_page('linuxadv','linux-advisory-list','Linux 安全公告',CR('Linux 安全公告'),cols,rows,left,cb=False,minw=1100,hasact=False)
+
+
+def p_baseline():
+    def card_pair(name):
+        c1=card(2,name,tools('table','exp','more'),pie([('通過',71,CH[0]),('未通過',29,CH[2])],donut=False,size=150)+'<div class="dash-note" style="text-align:right">通過率 71%</div>')
+        c2=card(4,f'安全基準通過率趨勢 － {name}',tools('exp'),area([[0,63,56,52,66,78,77,77],[100]*8],[CH[0],CH[2]],h=170)+legend([('通過',CH[0]),('未通過',CH[2])]))
+        return c1+c2
+    t=table(['配置名稱','基準類型','基準名稱','系統平台','通過裝置','狀態','合規等級'],[['demo-win11','CIS','v2.0.0-windows_11-10.0.22621','Windows 11','0 / 3','<span class="tag tag-gray">啟動</span>','Level 2 －－ Member Server'],['demo-srv2012','CIS','v3.0.0-windows_server_2012_r2_ms','Windows Server 2012 R2','4 / 11','<span class="tag tag-gray">啟動</span>','Level 2 －－ Member Server']],[None,'90px',None,'180px','100px','80px','200px'])
+    return page('baseline','安全基準',dash(card_pair('demo-win11'),card_pair('demo-srv2012'),card(6,'',tools(),t,toggle='<h3>配置清單</h3>',cls='card')),'',pg='baseline',crumbs=['安全基準'],tabs=False)
+def p_swpolicy():
+    k=kpis(kpi('啟用中政策',('22','個','',None),),kpi('檢查裝置總數',('1,248','台','',None)),kpi('違規裝置數',('312','台','is-danger',None)),kpi('關注裝置數',('276','台','is-warning',None)))
+    cols=['政策名稱','政策類型','軟體名稱','供應商','版本條件','影響裝置數','狀態','最後回報時間']
+    ty=lambda t:f'<span class="tag tag-gray">{t}</span>'
+    st=lambda t:f'<span class="tag tag-{"danger" if t=="未啟用" else "info"}">{t}</span>'
+    data=[('禁止 AbcDesk','禁止軟體','AbcDesk','AbcDesk Software','–','523','未啟用'),('關注 TestViewer','關注軟體','TestViewer','TestViewer GmbH','–','312','啟用'),('Chrome 最低版本 140','最低版本','Google Chrome','Google LLC','>= 140.0.7339.80','1,032','啟用'),('關注 9-Zip','關注軟體','9-Zip','Igor Page','–','892','啟用'),('禁止 uTable','禁止軟體','uTable','BitTable, Inc','–','98','未啟用')]
+    rows=[[a,ty(b),c,d,e,f_,st(g),'2026/11/20 10:30'] for a,b,c,d,e,f_,g in data]
+    left='<div class="filter-chips">'+chip('每頁顯示',['10 筆','50 筆','100 筆'],'100 筆')+chip('政策類型',['全部','禁止軟體','關注軟體','最低版本'],'全部')+chip('狀態',['全部','啟用','未啟用'],'全部')+'</div><span class="count-note">共 28 筆</span>'
+    right='<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增軟體政策報表</button><button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增政策</button>'
+    th=''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+'<th class="col-actions">操作</th>'
+    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span><span class="row-action action">編輯</span><span class="row-action danger">刪除</span></div></td></tr>' for r in rows)
+    body=f'<div class="sheet">{toolbar(left,right)}{k}<div style="height:16px"></div><div class="table scroll-x"><table style="min-width:1200px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
+    return page('swpolicy','軟體管理政策',body,'',after=row_drawer('禁止 AbcDesk',cols,rows[0]),pg='swpolicy',crumbs=['軟體管理','軟體管理政策'],tabs=False)
+def p_incident():
+    hours=[f'{h:02d}:00' for h in range(13,25)]
+    chart=f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">通報等級分佈圖</h3>{tools("exp")}</div>'+stacked(hours,[[0],[0],[0],[1,1],[0],[3,1],[3],[1],[0],[0],[1],[1]],[SEVC['低']],5,120)+legend([('低：36',SEVC['低']),('中：4',SEVC['中']),('高：3',SEVC['高']),('資訊：0',SEVC['資訊'])])+'</div>'
+    lv={'1':'success','2':'success','3':'warning','4':'danger'}
+    src=['Cortex','MDE','MDE','Cortex','Cortex','Cortex']; lvs=['1','2','3','4','4','4']
+    cols=['通報時間／系統事件編號','事件發生時間','事件說明','資料來源','通報等級']
+    rows=[['2026/11/06 15:35:20 CHR2026042801001','2026/11/06 15:35:20','使用者 user0023 嘗試登入裝置 yh-pc-0231，猜測 11 次密碼…',src[i],f'<span class="tag tag-{lv[lvs[i]]}">{lvs[i]} 級</span>'] for i in range(6)]
+    th=''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+'<th class="col-actions">操作</th>'
+    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span><span class="row-action action">編輯</span><span class="row-action danger">刪除</span></div></td></tr>' for r in rows)
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    body=f'<div class="sheet">{toolbar(left,"<button class=\"btn btn-sm btn-secondary\"><i class=\"fa-solid fa-plus\"></i> 新增通報</button>")}{chart}<div class="table scroll-x"><table style="min-width:1000px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
+    return page('incident','資安通報',body,'',after=row_drawer('通報詳細資訊',cols,rows[0]),pg='incident',crumbs=['資訊資產管理','資安通報'],tabs=False)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -367,8 +473,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
