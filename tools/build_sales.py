@@ -126,10 +126,10 @@ MENU='''[
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
 {child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},
 {child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
-{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單'},{icon:'fa-desktop',label:'設備總覽'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單',page:'caselist',href:'case-list.html'},{icon:'fa-desktop',label:'設備總覽',page:'devoverview',href:'device-overview.html'},
 {icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
 {icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'down'},
-{icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報'},
+{icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報',page:'threatintel',href:'threat-intel.html'},
 {icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
 {icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}]'''
 def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=None,tabs=True):
@@ -463,6 +463,38 @@ def p_incident():
     body=f'<div class="sheet">{toolbar(left,"<button class=\"btn btn-sm btn-secondary\"><i class=\"fa-solid fa-plus\"></i> 新增通報</button>")}{chart}<div class="table scroll-x"><table style="min-width:1000px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
     return page('incident','資安通報',body,'',after=row_drawer('通報詳細資訊',cols,rows[0]),pg='incident',crumbs=['資訊資產管理','資安通報'],tabs=False)
 
+
+def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊'):
+    th='<th class="cb-col"><input type="checkbox"></th>'+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)
+    tb=''.join('<tr><td class="cb-col"><input type="checkbox"></td>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
+    body=f'<div class="sheet">{toolbar(left,right)}{chart}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
+    return page(key,title,body,'',after=row_drawer(rowtitle,cols,rows[0]),pg=key,crumbs=[title],tabs=False)
+def chart_sec(title,inner,tl='exp'): return f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">{title}</h3>{tools(*tl.split(","))}</div>{inner}</div>'
+EXPORT='<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-download"></i> 案件匯出</button>'
+def p_devoverview():
+    cols=['設備名稱','設備狀態','最後事件時間','Organization','Type','Service','DLC','Direction','Frequency','IP','備註']
+    ok='<span class="tag tag-success">成功</span>'
+    rows=[['Defender For Cloud',ok,'2026/11/06 15:35:20','銀河市政府',tp,'Cloud Service','1.2.3',os_,fr,ip,'<span class="row-action detail">備註</span>'] for tp,os_,fr,ip in [('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows Server 2016','使用者電腦','4.18.2302.2'),('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows 10','使用者電腦','4.18.2302.4'),('<span class="tag tag-danger">待更新</span>','Windows 10','資通系統','4.18.2302.6')]]
+    ch=chart_sec('設備狀態分布',stacked(['11/02','11/03','11/04','11/05','11/06'],[[8,1],[9,0],[8,2],[9,1],[8,3]],[SEVC['低'],SEVC['高']],12,120)+legend([('成功',SEVC['低']),('待更新',SEVC['高'])]),'exp')
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    return simple_list('devoverview','device-overview','設備總覽',cols,rows,ch,left,EXPORT,1500)
+def p_threatintel():
+    cols=['編號','IP','Risk','VT_Value','VT_Total','Create Date','Update Date','Reg Org','Reg Country','Reg Name']
+    rk=lambda v:f'<span class="tag tag-{"danger" if v>=80 else "warning" if v>=10 else "success"}">{v}</span>'
+    data=[(440,'198.51.100.14',100,0,95,'BIZZ-ID','Indonesia','APNIC'),(441,'198.51.100.27',10,13,95,'Example Networks','United States','ARIN'),(442,'198.51.100.33',100,12,95,'Sample Technology Co.','Italy','RIPE'),(445,'198.51.100.58',10,9,5,'–','Taiwan','APNIC'),(554,'198.51.100.91',3,0,35,'Example Networks','EU','RIPE')]
+    rows=[[str(a),b,rk(r),str(v),str(t),'2026/11/05','2026/11/05',o,c,n] for a,b,r,v,t,o,c,n in data]
+    ch=chart_sec('風險等級分布',stacked(['11/02','11/03','11/04','11/05','11/06'],[[6,2,1],[5,1,0],[7,2,2],[4,3,1],[6,2,1]],[SEVC['低'],SEVC['中'],SEVC['高']],12,120)+legend([('低',SEVC['低']),('中',SEVC['中']),('高',SEVC['高'])]),'exp')
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    return simple_list('threatintel','threat-intel','威脅情報',cols,rows,ch,left,EXPORT,1500)
+def p_caselist():
+    cols=['事件編號','主單號','廠商','終端客戶','區域','群組','事件描述','威脅等級','帳號','事件來源','目的 IP']
+    th=lambda v:f'<span class="tag tag-{"critical" if v>=9 else "danger" if v>=7 else "warning" if v>=4 else "success"}">{v}</span>'
+    d=[('–','–',10,'–'),('4.18.34','1.1.20002.2',9.1,'198.51.100.37'),('–','–',8.1,'–'),('4.18.34','1.1.20004.4',5,'198.51.100.38'),('4.18.34','1.1.20008.8',3.9,'198.51.100.39')]
+    rows=[[a,b,'示範廠商','銀河市政府','台北' if False else '銀河市','資訊處群組','偵測到異常登入行為',th(l),'user%04d'%(23+i),['Windows 10','Windows Server 2016','Windows 10','Windows 10','Windows 10'][i],ip] for i,(a,b,l,ip) in enumerate(d)]
+    ch=chart_sec('高風險警示數',stacked(['05/02','05/03','05/04','05/05','05/06','05/07','05/08','05/09','05/10','05/11'],[[6,2],[3],[10],[3,4],[10],[1,9],[10],[6,2],[3],[10]],[CH[0],SEVC['中']],10,120)+legend([('P3',CH[0]),('P4',SEVC['中'])]),'exp')
+    left='<div class="filter-chips">'+chip('開始日期',['2026/11/01'],'2026/11/01')+chip('結束日期',['2026/11/11'],'2026/11/11')+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    return simple_list('caselist','case-list','案件清單',cols,rows,ch,left,EXPORT+'<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-rotate"></i> 資料同步</button>',1600)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -473,8 +505,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
