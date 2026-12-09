@@ -1079,21 +1079,25 @@ def tm_group(title,color,vals,flex):
     return f'<div class="tm-g" style="flex:{flex}"><div class="tm-h" style="background:{color}">{title}</div><div class="tm-b"><div class="tm-big" style="flex:3;background:{color}"><b>{big[0]}</b>{big[1]}</div><div class="tm-col" style="flex:2">{small}</div></div></div>'
 def p_vans():
     k=kpis(kpi('資通系統數量',('0','','',None)),kpi('使用者電腦數量',('15','','',None)),kpi('安全性更新率',('0%','已更新：0　未更新：15','is-success',None)),kpi('高風險設備數量',('14','','is-danger',None)))
-    c1=card(3,'安全性更新情形',tools('table','exp'),pie([('更新',0,CH[0]),('未更新',15,CH[2])],donut=False,size=132)+legend([('更新',CH[0]),('未更新',CH[2])]))
-    c2=card(3,'',tools('exp'),panels('v2',[stacked(['無','低','中','高','嚴重'],[[5000],[40],[30],[20],[10]],[CH[0]],6000,140),stacked(['無','低','中','高','嚴重'],[[100],[600],[300],[200],[800]],[CH[0]],1000,140)]),toggle=head_toggle(['資產風險分佈'],'v2x')).replace('<h3>資產風險分佈</h3>','<h3>資產風險分佈</h3><span class="dash-note">平均｜最高</span>') if False else card(3,'資產風險分佈',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">平均｜最高</div>'+stacked(['無','低','中','高','嚴重'],[[5000],[40],[30],[20],[10]],[CH[0]],6000,140))
-    c3=card(3,'裝置類別分布',tools('exp'),pie([('資通系統',0,CH[3]),('使用者電腦',15,CH[0])],donut=False,size=132)+legend([('資通系統',CH[3]),('使用者電腦',CH[0])]))
-    c4=card(3,'裝置風險分佈',tools('exp'),stacked(['無','低','中','高','嚴重'],[[1],[0],[1],[2],[13]],[CH[0]],14,140))
-    c5=card(3,'裝置作業系統分佈',tools('pie','exp'),stacked(['Windows 11','macOS 13','macOS 14','macOS 15','macOS 26'],[[3],[1],[4],[1],[4]],[CH[0]],4,150))
-    c6=card(3,'',tools('exp'),hbars([(v,n,CH[0] if i==0 else CH[3]) for i,(v,n) in enumerate(zip(VV,[4200,1500,300,150,60]))],4500),toggle=head_toggle(['弱點數量分析：依廠商'],'v6')).replace('<h3>弱點數量分析：依廠商</h3>','<h3>弱點數量分析</h3>') if False else card(3,'弱點數量分析',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">依廠商｜依產品</div>'+hbars([(v,n,CH[0] if i==0 else CH[3]) for i,(v,n) in enumerate(zip(VV,[4200,1500,300,150,60]))],4500))
-    sv={'嚴重':SEVC['嚴重'],'高':SEVC['高'],'中':SEVC['中'],'低':SEVC['低']}
-    tm='<div class="tm">'+tm_group('中：3042',sv['中'],[('Nova Software',1899),('–',767),('Orion Systems',128),('Helix',83),('Delta',48)],3042)+tm_group('高：2815',sv['高'],[('Nova Software',1829),('–',390),('Orion Systems',258),('Delta',104),('Helix',77)],2815)+'<div class="tm-g" style="flex:878;display:flex;flex-direction:column;gap:2px">'+tm_group('嚴重：499',sv['嚴重'],[('Nova Software',204),('–',163),('Orion',56)],499).replace('flex:499','flex:1')+tm_group('低：379',sv['低'],[('Nova Software',284),('–',66)],379).replace('flex:379','flex:1')+'</div></div>'
-    c7=card(6,'弱點風險指數分佈',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">依廠商｜依產品</div>'+tm)
-    hd=table(['項','裝置','風險指數'],[[i+1,n,'10'] for i,n in enumerate(['yh-pc-0231','yh-pc-0102','yh-nb-0788','yh-pc-0455'])],[ '48px',None,'100px'])
-    ha=table(['項','資產名稱','版本','廠商','裝置數量'],[[1,'Nova OS 15','15.7.3','–','1'],[2,'Nova Browser','17.6','Nova Software','1'],[3,'Nova OS 13','13.7.2','–','1'],[4,'Nova OS 26','26.5.2','–','3']],['48px',None,'120px','130px','80px'])
-    c8=card(3,'',tools('exp'),panels('v8',[hd,hd]),toggle=head_toggle(['高風險裝置','未完成安全性更新'],'v8'),cls='card')
-    c9=card(3,'',tools('exp'),panels('v9',[ha,ha]),toggle=head_toggle(['高風險資產 Top5','高風險弱點 Top5'],'v9'),cls='card')
-    css='.hb{display:flex;flex-direction:column;gap:var(--space-xs)}.hb-r{display:grid;grid-template-columns:140px 1fr;gap:var(--space-xs);align-items:center;font:var(--weight-regular) var(--text-caption2)}.hb-t{background:var(--bg-hover);height:16px;border-radius:2px;overflow:hidden}.hb-t i{display:block;height:100%}.tm{display:flex;gap:2px;height:240px}.tm-g{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-h{color:#fff;font:var(--weight-semibold) var(--text-caption2);padding:2px var(--space-xs)}.tm-b{display:flex;gap:2px;flex:1;min-height:0}.tm-big,.tm-s{color:#fff;font:var(--weight-regular) var(--text-cap3);padding:var(--space-xxs);overflow:hidden;filter:saturate(1.05)}.tm-big b,.tm-s b{display:block;font-weight:400}.tm-col{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-s{min-height:0}.tm-big{filter:brightness(1.05)}.tm-g .tm-g{flex:1}'
-    return page('vans','VANS 儀表板',dash(*[x for x in []])+k+dash(c1,c2,c3,c4,c5,c6,c7,c8,c9),css)
+    sub=lambda titles,g: '<div style="margin:0 0 var(--space-xs)">'+head_toggle(titles,g)+'</div>'
+    c1=card(1,'安全性更新情形',tools('col','exp'),pie([('更新',0,CH[0]),('未更新',15,CH[2])],donut=False,size=132))
+    c2=card(1,'資產風險分佈',tools('exp'),sub(['平均','最高'],'v2')+panels('v2',[stacked(['無','低','中','高','嚴重'],[[5000],[40],[30],[20],[10]],[CH[8]],6000,140),stacked(['無','低','中','高','嚴重'],[[100],[600],[300],[200],[800]],[CH[8]],1000,140)]))
+    c3=card(1,'裝置類別分佈',tools('exp'),pie([('資通系統',0,CH[3]),('使用者電腦',15,CH[0])],donut=False,size=132))
+    c4=card(1,'裝置風險分佈',tools('exp'),stacked(['無','低','中','高','嚴重'],[[1],[0],[1],[2],[13]],[CH[0]],14,140))
+    c5=card(3,'裝置作業系統分佈',tools('pie','exp'),stacked(['Windows 11','MacOS Ventura','MacOS Tahoe','MacOS Sonoma','MacOS Sequoia','MacOS Golden Gate'],[[3],[1],[4],[1],[4],[2]],[CH[0]],4,170))
+    hb=hbars([(v,CH[0] if i==0 else CH[3]) for i,v in enumerate([])],1) if False else ''
+    hv=lambda names:hbars([(n,v,CH[0] if i==0 else CH[3]) for i,(n,v) in enumerate(zip(names,[4200,1500,300,150,60]))],4500)
+    c6=card(3,'弱點數量分析',tools('exp'),sub(['依廠商','依產品'],'v6')+panels('v6',[hv(['Apple Inc.','–','Microsoft Corporation','Mozilla Corporation','Google LLC']),hv(['Safari','macOS','Edge','Firefox','Chrome'])]))
+    sv=SEVC
+    tm='<div class="tm">'+tm_group('中：3042',sv['中'],[('Apple Inc.',1899),('–',767),('Microsoft',128),('Google',83),('Mozilla',48)],3042)+tm_group('高：2815',sv['高'],[('Apple Inc.',1829),('–',390),('Microsoft',258),('Mozilla',104),('Google',77)],2815)+'<div class="tm-g" style="flex:878;display:flex;flex-direction:column;gap:2px">'+tm_group('嚴重：499',sv['嚴重'],[('Apple Inc.',204),('–',163),('Mozilla',56)],499).replace('flex:499','flex:1')+tm_group('低：379',sv['低'],[('Apple Inc.',284),('–',66)],379).replace('flex:379','flex:1')+'</div></div>'
+    c7=card(6,'弱點風險指數分佈',tools('exp'),sub(['依廠商','依產品'],'v7')+panels('v7',[tm,tm]))
+    hd=table(['裝置','風險指數'],[[n,'10'] for n in ['yh-pc-0231','yh-pc-0102','yh-nb-0788','yh-pc-0455']],[None,'120px'])
+    ha=table(['項','資產名稱','版本','廠商','裝置數量'],[[1,'MacOS Sequoia','15.7.3','–','1'],[2,'Safari','17.6 (19618.3.11.11.5)','Apple Inc.','1'],[3,'MacOS Ventura','13.7.2','–','1'],[4,'MacOS Tahoe','26.5.2','–','3']],['48px',None,'160px','110px','80px'])
+    hv2=table(['項','CVE 編號','曝險等級／分數','裝置數量'],[[1,'CVE-2017-0011','低 1.6','3'],[2,'CVE-2017-0012','低 0.4','2'],[3,'CVE-2017-0017','低 2.6','1']],['48px',None,'140px','80px'])
+    c8=ctog(3,'v8',['高風險設備','未完成安全性更新'],tools('exp'),[hd,hd]).replace('chart-card','card',1)
+    c9=ctog(3,'v9',['高風險資產 Top5','高風險弱點 Top5'],tools('exp'),[ha,hv2]).replace('chart-card','card',1)
+    css='.hb{display:flex;flex-direction:column;gap:var(--space-xs)}.hb-r{display:grid;grid-template-columns:140px 1fr;gap:var(--space-xs);align-items:center;font:var(--weight-regular) var(--text-caption2)}.hb-t{background:var(--bg-hover);height:16px;border-radius:2px;overflow:hidden}.hb-t i{display:block;height:100%}.tm{display:flex;gap:2px;height:240px}.tm-g{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-h{color:#fff;font:var(--weight-semibold) var(--text-caption2);padding:2px var(--space-xs)}.tm-b{display:flex;gap:2px;flex:1;min-height:0}.tm-big,.tm-s{color:#fff;font:var(--weight-regular) var(--text-cap3);padding:var(--space-xxs);overflow:hidden}.tm-big b,.tm-s b{display:block;font-weight:400}.tm-col{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-s{min-height:0}.vrow4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-xs);margin-bottom:var(--space-xs)}.vrow4>.chart-card{grid-column:auto}'
+    return page('vans','VANS 儀表板',k+'<div class="vrow4">'+c1+c2+c3+c4+'</div>'+dash(c5,c6,c7,c8,c9),css)
 
 # ---------------- 報表專區／VANS 管理／系統管理 ----------------
 def lt(cols,rows,act=True,sf=True,minw=900):
