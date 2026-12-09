@@ -508,6 +508,39 @@ def p_alertdetail():
     body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>yh-pc-0231 的詳細資訊</h1></div></div><div class="col-split"><dl class="def-list">{dd(L)}</dl><dl class="def-list">{dd(R)}</dl></div><div class="section"><h3 class="section-title">關聯使用者</h3>{users}</div><div class="section"><h3 class="section-title">警示備註內容</h3>{notes}</div><div class="section"><h3 class="section-title">證據清單</h3>{evt}</div><div class="sheet-footer"><a class="btn btn-secondary" href="alert-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
     return page('alertdetail','警示詳細資訊',body,'.col-split dl{margin:0}',pg='alertlist',crumbs=['資訊資產管理',{'label':'警示列表','href':'alert-list.html'},'yh-pc-0231 的詳細資訊'],tabs=False)
 
+
+def detail_page(key,pg,back,listname,title,crumb,tabs,extra_css=''):
+    bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="t{i}">{t}</button>' for i,(t,_) in enumerate(tabs))+'</div>'
+    pn=''.join(f'<section class="tab-panel" data-panel-id="t{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(tabs))
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>{title}</h1></div></div>{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="{back}"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    return page(key,title,body,'.col-split dl{margin:0}.ext-link{margin-right:var(--space-m)}'+extra_css,pg=pg,crumbs=['資訊資產管理',{'label':listname,'href':back},crumb],tabs=False)
+def ddl(pairs): return '<dl class="def-list">'+''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in pairs)+'</dl>'
+EXT=lambda t:f'<a class="row-action detail ext-link" href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i> {t}</a>'
+def aff_dev_table(): return table(['單位','裝置名稱','裝置類別','作業系統','風險等級／分數'],[[u,lnk(n),'使用者電腦' if 'pc' in n else '伺服器',os_,tag(sv)] for n,u,ip,os_,a,sv in HOSTS],None)
+def p_swdetail():
+    info=f'<div class="col-split">{ddl([("資產名稱","log4j"),("資產版本","2.13.1.0"),("資產廠商","apache"),("弱點數量","2")])}{ddl([("風險等級",sc("極高",20)),("CVSS",num("10")),("EPSS",pct("98%")),("KEV",yn("是"))])}</div>'
+    cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2021-4422{i}'),sc('極高',20),num('10'),pct('98%'),yn('是')] for i in range(2)],None)
+    return detail_page('swdetail','swlist','software-list.html','軟體列表','log4j','log4j',[('詳細資訊',info),('裝置列表',aff_dev_table()),('CVE 列表',cve)])
+def p_cvedetail():
+    refs=table(['連結','標籤'],[[lnk('https://example.org/advisory/'+str(i)+'…'),'<span class="tag tag-gray">'+a+'</span> <span class="tag tag-gray">'+b+'</span>'] for i,(a,b) in enumerate([('vulncheck','修補程式'),('CISA-CTI','威脅情報'),('CISA-ADP','廠商公告'),('vulncheck','廠商公告')])],None)
+    v4='<div class="tags">'+num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span></div>'
+    L=ddl([('CVE 編號','CVE-2021-44228'),('描述','Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints.'),('曝險等級',sc('極高',20)),('CVSS v3',num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span>'),('CVSS v4',num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span>'),('EPSS',pct('98%')),('KEV',yn('是')),('更新時間','2026-11-06 15:35:20'),('發布日期','2026-11-06 15:35:20')])
+    R=f'<h3 class="section-title" style="font-size:var(--text-body)">參考資料</h3>{refs}'+ddl([('弱點列舉 CWE',EXT('CWE-494')),('外部資源',EXT('NVD')+EXT('CVE Details'))])
+    info=f'<div class="col-split">{L}<div>{R}</div></div>'
+    sw=table(['軟體名稱','資產版本','供應商名稱','曝險等級／分數'],[[lnk('log4j'),'2.13.1.0','apache',sc('極高',20)]],None)
+    return detail_page('cvedetail','cvelist','cve-list.html','CVE 列表','CVE-2021-44228','CVE-2021-44228',[('詳細資訊',info),('裝置列表',aff_dev_table()),('軟體列表',sw)])
+def p_msdetail():
+    pk='<ul style="margin:0;padding-left:16px">'+''.join(f'<li>{lnk("Windows 10 Version 22H2 for "+x+" Systems")}</li>' for x in ['x64-based','ARM64-based','32-bit'])+'</ul>'
+    info=ddl([('KB ID','KB5075838'),('受影響套件 <span class="tag tag-gray">3</span>',pk),('標題','Security Update for Windows'),('弱點類型','<span class="tag tag-gray">Denial of Service</span>'),('嚴重程度',tag('中')),('修補',EXT('KB 官方說明')+EXT('微軟 Catalog')),('發布日期','2026-10-27 10:34:30'),('描述','Unspecified vulnerability in a Microsoft component. 此為示範用的說明文字。')])
+    cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2026-2001{i}'),sc('高',17.8),num('8.1'),pct('55%'),yn('否')] for i in range(3)],None)
+    return detail_page('msdetail','mslist','ms-update-list.html','微軟安全性更新列表','KB5075838 的詳細資訊','詳細資訊',[('詳細資訊',info),('受影響裝置列表',aff_dev_table()),('關聯 CVE 列表',cve)])
+def p_linuxdetail():
+    rel=''.join(f'<tr><td><i class="fa-solid fa-angle-right"></i> 24.04 noble</td></tr>' for _ in range(3))
+    pk=table(['Ubuntu 發行版'],[['24.04 noble'],['22.04 jammy'],['20.04 focal']],None)
+    info=ddl([('公告編號','8064-1'),('供應商','Ubuntu'),('標題','MongoDB vulnerabilities'),('嚴重程度',tag('中')),('發布日期','2026-10-27 10:34:30'),('描述','Unspecified vulnerability in a Linux component. 此為示範用的說明文字。')])+'<div class="section"><h3 class="section-title">受影響套件</h3>'+pk+'</div>'+ddl([('參考資料',EXT('原廠公告'))])
+    cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2026-3001{i}'),sc('中',17),num('5'),pct('1%'),yn('否')] for i in range(3)],None)
+    return detail_page('linuxdetail','linuxadv','linux-advisory-list.html','Linux 安全公告','8064-1 的詳細資訊','詳細資訊',[('詳細資訊',info),('受影響裝置列表',aff_dev_table()),('關聯 CVE 列表',cve)])
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -518,9 +551,14 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
+    D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
+    for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
+        k=f'raven/{n}.html'; F[k]=F[k].replace(D,f'<a class="row-action detail" href="{h}">詳細資訊</a>')
+    for n,h,t in [('ms-update-list','ms-update-detail.html','KB5075838'),('linux-advisory-list','linux-advisory-detail.html','8064-1')]:
+        k=f'raven/{n}.html'; F[k]=F[k].replace(f'<a class="row-action detail" href="#">{t}</a>',f'<a class="row-action detail" href="{h}">{t}</a>')
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
     if os.path.isdir(OUT): shutil.rmtree(OUT)
