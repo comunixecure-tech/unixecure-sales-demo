@@ -443,28 +443,52 @@ def p_cpe():
         rows+=f'<tr><td style="padding-left:{16+lv*24}px"{gray}>{ic}{n}</td><td>{ip}</td><td><button class="btn btn-sm btn-secondary">下載 <i class="fa-solid fa-angle-down"></i></button></td></tr>'
     body=f'<div class="sheet" style="max-width:880px;margin:0 auto"><div class="table"><table><thead><tr><th>組織名稱 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>拋轉器 IP <i class="fa-solid fa-sort"></i></th><th>操作</th></tr></thead><tbody>{rows}</tbody></table></div></div>'
     return page('cpe','軟體 CPE 列表',body,'',pg='cpe',crumbs=CR('軟體 CPE 列表'),tabs=False)
-def p_alertlist():
-    cols=['單位名稱','裝置名稱','裝置類別','警示編號','事件編號','警示名稱','嚴重等級','警示類型','警示狀態','偵測來源','指定處理者','警示建立時間']
-    st={'已解決':'info','未解決':'danger','解決中':'warning'}
-    sv=['高','中','低','資訊','高','中']; ss=['已解決','未解決','解決中','–','未解決','已解決']
-    rows=[[DEVS[i][1],lnk(DEVS[i][0]),'–',lnk('da6380192754'+str(i)+'3519159'),lnk('12'+str(i)),['Unfamiliar sign-in properties','External user file activity','Suspicious process','Impossible travel','Malware detected','Password spray'][i],tag(sv[i]),'Detection',('–' if ss[i]=='–' else f'<span class="tag tag-{st[ss[i]]}">{ss[i]}</span>'),['AAD Identity Protection','MDO','MDE','MDI','MDE','AAD'][i],'–','2026/11/06 15:35:20'] for i in range(6)]
-    h=list_page('alertlist','alert-list','警示列表',CR('警示列表'),cols,rows,cfg_chips(10,482),minw=1700,drawer=row_drawer('警示詳細資訊',cols,rows[0]))
-    return h.replace('<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>','<a class="row-action detail" href="alert-detail.html">詳細資訊</a>')
 SW=[('log4j','apache','–','極高',20,'10','98%','是'),('log4j','apache','–','極高',18,'9.1','71%','否'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','高',17.8,'8.1','55%','是'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','中',17,'5','1%','否'),('jre','oracle','oracle','低',10,'3.9','0','否')]
+
+def lab_list(key,fname,title,crumbs,cols,rows,row1,row2,score=False,minw=1100,op='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'):
+    th=''.join(f'<th>{c} <i class="fa-solid fa-sort"></i></th>' for c in cols)+'<th class="col-actions sticky-r">操作</th>'
+    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+f'<td class="col-actions sticky-r"><div class="row-actions">{o}</div></td></tr>' for r,o in rows)
+    body=f'<div class="sheet">{row1}{row2}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
+    first=[c for c in rows[0][0]]
+    after=row_drawer(title,cols,first)+(risk_overlays() if score else gen_filter())
+    return page(key,title,body,'',extra_js=DEMO_JS,after=after,pg=key,crumbs=crumbs,tabs=False)
+def lab_sel(c,o=('7 天','30 天','90 天')): return '<select class="input-native input-sm" style="width:160px">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
+MODEL='<span>風險模型</span><div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div>'
+def fbtn(score): return f'<button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#{"filterDrawer" if score else "genFilter"}"><i class="fa-solid fa-filter"></i></button>'
+SCOREBTN='<button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'
+DLBTN='<button class="btn btn-sm btn-secondary" data-demo="下載">下載</button>'
+def cnt(n,pp): return f'<span class="count-note">共 {n} 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆','100 筆'],f'{pp} 筆')+'</div>'
+def p_alertlist():
+    names=['Unfamiliar sign-in properties','External user file activity','Suspicious process','Impossible travel','Malware detected','Password spray']
+    st={'已解決':'info','未解決':'danger','解決中':'warning'}
+    sv=['高','中','低','資訊','高','中']; ss=['已解決','未解決','解決中','未解決','未解決','已解決']
+    src=['AAD Identity Protection','MDO','MDE','AAD Identity Protection','MDE','AAD Identity Protection']
+    rows=[([DEVS[i][0],f'12{i}'+'4',names[i],tag(sv[i]),'初始存取',f'<span class="tag tag-{st[ss[i]]}">{ss[i]}</span>',src[i],'–','2026/12/0%d 09:%d0:10'%(i+1,i)],'<a class="row-action detail" href="alert-detail.html">詳細資訊</a>') for i in range(6)]
+    r1='<div class="toolbar"><div class="toolbar-left">'+cnt(6,10)+'</div><div class="toolbar-actions">'+DLBTN+fbtn(False)+'</div></div>'
+    return lab_list('alertlist','alert-list','警示列表',CR('警示列表'),['主機名稱','事件編號','警示名稱','風險等級','類別','警示狀態','偵測來源','指定處理者','警示建立時間'],rows,r1,'',minw=1300)
+def swdev(names):
+    if len(names)<=3: return '、'.join(names)
+    return '、'.join(names[:3])+'<br><span class="row-action detail">更多 <i class="fa-solid fa-caret-down"></i></span>'
 def p_swlist():
-    cols=['軟體名稱','資產版本','供應商名稱','CPE 編號','軟體平台','資產數量','曝險等級／分數','弱點數量','CVSS V3','CVSS V2','EPSS','KEV','裝置列表']
-    rows=[[n,'1.%d.0'%(8-i),v,cpe,'application',f'<span class="row-action action">{[1,1,24,12,3][i]}</span>',sc(lv,s),f'<span class="row-action action">{[2,2,243,222,143][i]}</span>',num(c3),num(c3),pct(e),yn(k),'檢視'] for i,(n,v,cpe,lv,s,c3,e,k) in enumerate(SW)]
-    return list_page('swlist','software-list','軟體列表',CR('軟體列表'),cols,rows,cfg_chips(10,482),minw=1800,drawer=row_drawer('log4j',cols,rows[0]))
+    D=[d[0] for d in DEVS]
+    data=[('Nova Office','1.1.0 (38)','Nova Software','OS_WINDOWS','–','–','–',D[:1]),('Nova Browser','17.6','Nova Software','OS_MAC','中 5.7','8.58%','否',D[1:3]),('Orion Archive 26.03 (x64)','26.03','Orion Systems','OS_WINDOWS','–','–','–',D[:5]),('Helix Console','–','–','OS_MAC','–','–','–',D[3:4]),('log4j','–','apache','OS_LINUX','極高 20','98%','是',D[4:5])]
+    rows=[([n,v,vd,pf,(sc(sv.split()[0],sv.split()[1]) if sv!='–' else '–'),(pct(e) if e!='–' else '–'),(yn(k) if k!='–' else '–'),swdev(dv)],'<a class="row-action detail" href="software-detail.html">詳細資訊</a>') for n,v,vd,pf,sv,e,k,dv in data]
+    r1='<div class="toolbar"><div class="toolbar-left"><span>請選擇資料日期範圍</span>'+lab_sel('30 天')+MODEL+'</div><div class="toolbar-actions">'+SCOREBTN+'<button class="btn btn-sm btn-secondary" data-demo="下載">下載 <i class="fa-solid fa-angle-down"></i></button></div></div>'
+    r2='<div class="toolbar"><div class="toolbar-left">'+cnt(1762,5)+'</div><div class="toolbar-actions">'+fbtn(True)+'</div></div>'
+    return lab_list('swlist','software-list','軟體列表',CR('軟體列表'),['軟體名稱','資產版本','供應商名稱','軟體平台','曝險等級／分數','EPSS','KEV','裝置列表'],rows,r1,r2,score=True,minw=1300)
 def p_cvelist():
-    cols=['CVE 編號','描述','曝險等級／分數','類型','資產名稱','CVSS V3','CVSS V2','EPSS','KEV','發布日期']
-    rows=[[f'CVE-2023-4567{i}','Unspecified vulnerability in a widely used component…',sc(lv,s),'software',n,num(c3),num(c3),pct(e),yn(k),'2026/11/06 15:35:20'] for i,(n,v,cpe,lv,s,c3,e,k) in enumerate(SW)]
-    return list_page('cvelist','cve-list','CVE 列表',CR('CVE 列表'),cols,rows,cfg_chips(10,482),minw=1500,drawer=row_drawer('CVE-2023-45670',cols,rows[0]))
+    desc=['Nova Browser allows remote attackers to obtain sensitive information via a crafted web s…','Orion Explorer 11 and Nova Browser allow remote attackers to spoof web cont…','The RegEx class in the XSS filter in Nova Browser allows remote attackers to conduct cro…','The PDF library in Nova Browser; Nova OS 8.1; Nova Server 2012 and R2 allows remote…','Nova Explorer 11 and Nova Browser allow remote attackers to spoof web cont…']
+    lv=[('低',1.6,'36.77%'),('低',0.4,'8.58%'),('低',2.6,'41.80%'),('低',2.3,'31.23%'),('低',0.4,'9.15%')]
+    rows=[([f'CVE-2017-00{11+i}',f'<a class="row-action detail" href="cve-detail.html" style="text-decoration:underline">{d}</a>',sc(l,v),pct(e),yn('否'),'software','2017-03-17<br>00:59:00.0'],'<a class="row-action detail" href="cve-detail.html">詳細資訊</a>') for i,(d,(l,v,e)) in enumerate(zip(desc,lv))]
+    r='<div class="toolbar"><div class="toolbar-left">'+MODEL+cnt(10277,10)+'</div><div class="toolbar-actions">'+SCOREBTN+DLBTN+fbtn(True)+'</div></div>'
+    return lab_list('cvelist','cve-list','CVE 列表',CR('CVE 列表'),['CVE 編號','描述','曝險等級／分數','EPSS','KEV','類型','發布日期'],rows,r,'',score=True,minw=1200)
 def p_mslist():
-    cols=['KB ID','標題','弱點類型','嚴重程度','發布日期']
-    sv=[('高','danger'),('未知','gray'),('中','warning'),('低','success')]
-    rows=[[lnk('KB5075838'),t,'<span class="tag tag-gray">Denial of Service</span>',f'<span class="tag tag-{c}">{l}</span>','2026/11/06 15:35:20'] for t,(l,c) in zip(['MongoDB vulnerabilities']*3+['Linux kernel (FIPS) vulnerabilities'],sv)]
-    left='<div class="filter-chips">'+chip('日期範圍',['7 天','30 天','90 天'],'30 天')+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
-    return list_page('mslist','ms-update-list','微軟安全性更新列表',CR('微軟安全性更新列表'),cols,rows,left,cb=False,minw=900,hasact=False)
+    dv=['yh-pc-0231']*5
+    kb=[('KB5054156','2025-12-03 00:00:00.0',''),('KB5121794','',''),('KB5127694','',''),('KB5132688','2026-11-11 00:00:00.0',''),('KB5047486','2025-07-16 00:00:00.0','https://go.microsoft.com/fwlink/?linkid=2181179&amp;clcid=0x409')]
+    rows=[([d,k,t,(f'<a class="row-action action" href="#">{u}</a>' if u else '')],'<a class="row-action detail" href="ms-update-detail.html">詳細資訊</a>') for d,(k,t,u) in zip(dv,kb)]
+    r1='<div class="toolbar"><div class="toolbar-left"><span>請選擇資料日期範圍</span>'+lab_sel('30 天')+'</div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-demo="匯出當前">匯出當前 <i class="fa-solid fa-angle-down"></i></button>'+fbtn(False)+'</div></div>'
+    r2='<div class="toolbar"><div class="toolbar-left">'+cnt(81,5)+'</div></div>'
+    return lab_list('mslist','ms-update-list','安全性更新紀錄',CR('安全性更新紀錄'),['裝置名稱','安全性更新編號','安裝時間','安全性更新說明連結'],rows,r1,r2,minw=1000)
 def p_linuxadv():
     cols=['公告編號','供應商','標題','嚴重程度','發行日期','受影響套件']
     sv=[('高','danger'),('未知','gray'),('中','warning'),('低','success'),('低','success')]
