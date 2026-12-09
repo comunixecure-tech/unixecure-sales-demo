@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAVEN｜編輯</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="https://kit.fontawesome.com/ad292225f2.js" crossorigin="anonymous"></script>
+<style>
+.content>.page-tabs{margin:calc(-1*var(--space-m)) calc(-1*var(--space-m)) var(--space-m);padding:0 var(--space-m);background:var(--bg-default);box-shadow:var(--shadow-nav)}
+.content>.page-tabs .page-tab{margin-bottom:0;padding:var(--space-s) 2px}
+.table.scroll-x td{white-space:nowrap}
+.inline-legend{display:flex;flex-wrap:wrap;gap:var(--space-xxs) var(--space-s);font:var(--weight-regular) var(--text-caption2);color:var(--text-color);margin-top:var(--space-xs)}
+.inline-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.chart-bars.is-stacked .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:2px 2px 0 0;overflow:hidden}
+.pie{border-radius:50%;flex-shrink:0}
+.mitre{display:grid;grid-template-columns:72px repeat(14,minmax(0,1fr));gap:3px;align-items:center}
+.mitre .mt-l{font:var(--weight-regular) var(--text-cap3);text-align:right;padding-right:var(--space-xs);color:var(--text-color)}
+.mitre .mt-c{height:20px;border-radius:2px;color:var(--bg-default);font:var(--weight-semibold) var(--text-cap3);display:flex;align-items:center;justify-content:center}
+.mitre .mt-c.is-empty{background:var(--bg-hover)}
+.chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
+.kpi .kpi-line + .kpi-line{margin-top:0}
+.kpi-row.is-wrap{flex-wrap:wrap}
+.dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
+.menu-item:not(a){opacity:.45;cursor:not-allowed}
+.drawer .table td,.drawer .table th{white-space:nowrap}
+.mini-bar{display:block;height:12px;border-radius:2px;background:var(--bg-hover);min-width:96px}.mini-bar span{display:block;height:100%;border-radius:2px}.statlist{display:flex;flex-direction:column;gap:var(--space-xs)}.statlist .st{display:flex;gap:var(--space-xs);align-items:flex-start;font:var(--weight-regular) var(--text-caption)}.statlist .st .ok{color:var(--tag-green-text)}.statlist .st .bad{color:var(--tag-red-text)}.statlist .st small{display:block;color:var(--text-disable);font-size:var(--text-caption2)}.flex2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xs)}.risk-top{display:grid;grid-template-columns:2fr 4fr;gap:var(--space-xs);margin-bottom:var(--space-xs)}.risk-top .kpi-row{flex-wrap:wrap}.risk-top .kpi-row>.kpi{flex:1 1 40%}.xfer{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-m);margin-top:var(--space-xs)}.xfer-box{background:var(--bg-default);border:1px solid var(--border-default);border-radius:var(--radius-card);overflow:hidden;display:flex;flex-direction:column}
+.xfer-head{background:var(--table-title-bg);padding:var(--space-xxs) var(--space-xs);font:var(--weight-semibold) var(--text-caption2)}.xfer-search{padding:var(--space-xxs) var(--space-xs)}.xfer-list{height:200px;overflow:auto}
+.xfer-item{padding:var(--space-xs);cursor:pointer;font:var(--weight-regular) var(--text-caption);border-top:1px solid var(--border-table)}.xfer-item:hover{background:var(--bg-hover)}.xfer-item.on{background:var(--bg-focus)}
+.xfer-foot{display:flex;justify-content:space-around;background:var(--table-title-bg);padding:var(--space-xxs) 0}
+.os-tags{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin:var(--space-xs) 0}.narrow{max-width:720px;margin-left:auto;margin-right:auto}.auto-value{font:var(--weight-regular) var(--text-caption);color:var(--text-color)}.os-tags .tag{background:var(--btn-default);color:#fff}.hint{color:var(--text-disable);font:var(--weight-regular) var(--text-caption2);margin-top:var(--space-xxs)}</style>
+</head>
+<body data-page="advsch">
+<main class="content" hidden>
+<div class="sheet narrow"><div class="page-head"><div class="page-head-row"><h1>編輯</h1></div></div><form class="form-ll" onsubmit="return false"><p class="req-note"><span class="req">*</span>為必填選項</p><div class="ff mid"><label>指令名稱</label><div class="ff-control"><span class="auto-value">Windows 防毒軟體資訊查詢<div class="os-tags"><span class="tag tag-primary">Windows10</span><span class="tag tag-primary">Windows11</span><span class="tag tag-primary">WindowsServer2016</span></div></span></div></div><div class="ff mid"><label>指令說明</label><div class="ff-control"><span class="auto-value">default</span></div></div><div class="ff wide"><label>週期 <span class="req">*</span></label><div class="ff-control"><select class="input-native" style="width:100%"><option value="">請選擇週期</option><option selected>每日</option><option>每週</option><option>每月</option></select></div></div><div class="ff wide"><label>時區</label><div class="ff-control"><select class="input-native" style="width:100%"><option value="">請選擇時區</option><option selected>UTC+08:00（Asia/Taipei）</option><option>UTC+00:00（UTC）</option></select></div></div><div class="ff wide"><label>排程時間 <span class="req">*</span></label><div class="ff-control"><div style="display:flex;gap:var(--space-xs)"><select class="input-native" style="width:100%"><option value="">請選擇時</option><option>0 時</option><option>1 時</option><option>2 時</option><option>3 時</option><option>4 時</option><option>5 時</option><option>6 時</option><option>7 時</option><option>8 時</option><option selected>9 時</option><option>10 時</option><option>11 時</option><option>12 時</option><option>13 時</option><option>14 時</option><option>15 時</option><option>16 時</option><option>17 時</option><option>18 時</option><option>19 時</option><option>20 時</option><option>21 時</option><option>22 時</option><option>23 時</option></select><select class="input-native" style="width:100%"><option value="">請選擇分</option><option>0 分</option><option>15 分</option><option selected>30 分</option><option>45 分</option></select></div></div></div><div class="ff wide"><label>狀態 <span class="req">*</span></label><div class="ff-control"><div class="choice-group"><label class="radio-row"><input type="radio" name="st" checked> 啟用</label><label class="radio-row"><input type="radio" name="st"> 不啟用</label></div></div></div><div class="ff mid"><label>指派單位</label><div class="ff-control"><span class="auto-value">資訊處</span></div></div></form><div class="sheet-footer"><a class="btn btn-secondary" href="adv-schedule.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button class="btn btn-primary" id="ok">儲存</button></div></div></div>
+</main>
+<script>window.uiShell={menu:[
+{icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
+{icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
+{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},
+{child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單',page:'caselist',href:'case-list.html'},{icon:'fa-desktop',label:'設備總覽',page:'devoverview',href:'device-overview.html'},
+{icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
+{icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'up'},{child:true,label:'設備進階控制',page:'advctl',href:'adv-control.html'},{child:true,label:'進階控制排程管理',page:'advsch',href:'adv-schedule.html'},{child:true,label:'AI 模型設定',page:'aimodel',href:'ai-model.html'},
+{icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報',page:'threatintel',href:'threat-intel.html'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
+{icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}],pages:{advsch:{crumbs:['進階控制', {'label': '進階控制排程管理', 'href': 'adv-schedule.html'}, '編輯']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/kit.js"></script>
+<script>document.querySelectorAll('.menu-item:not(a)').forEach(function(b){if(/資訊資產管理|軟體管理$/.test(b.textContent.trim())){b.style.opacity=1;b.style.cursor='pointer'}else b.title='示範版未開放'})</script>
+<script>(function(){function toast(t,k,ms){var s=document.querySelector('.msg-stack');if(!s){s=document.createElement('div');s.className='msg-stack';document.body.appendChild(s)}var m=document.createElement('div');m.className='msg msg-'+(k||'success');m.innerHTML='<i class="fa-solid fa-'+({success:'circle-check',error:'circle-exclamation',info:'circle-exclamation',warning:'triangle-exclamation'}[k||'success'])+'"></i>'+t;s.appendChild(m);setTimeout(function(){m.remove()},ms||2400);return m}
+function openOv(id){document.querySelector(id).classList.add('open')}function closeOv(id){document.querySelector(id).classList.remove('open')}document.getElementById('ok').addEventListener('click',function(){toast('已儲存排程設定')});})();</script>
+</body>
+</html>

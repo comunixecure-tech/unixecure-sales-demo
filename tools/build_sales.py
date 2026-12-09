@@ -128,7 +128,7 @@ MENU='''[
 {child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單',page:'caselist',href:'case-list.html'},{icon:'fa-desktop',label:'設備總覽',page:'devoverview',href:'device-overview.html'},
 {icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
-{icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'down'},
+{icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'up'},{child:true,label:'設備進階控制',page:'advctl',href:'adv-control.html'},{child:true,label:'進階控制排程管理',page:'advsch',href:'adv-schedule.html'},{child:true,label:'AI 模型設定',page:'aimodel',href:'ai-model.html'},
 {icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報',page:'threatintel',href:'threat-intel.html'},
 {icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
 {icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}]'''
@@ -886,6 +886,120 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:var(--text-caption2)}cod
 .seq-wrap{overflow-x:auto}.seq{width:100%;min-width:1000px;font-family:inherit}.modal .field+.field{margin-top:var(--space-m)}'''
     return page('casedetail',title,body,css,extra_js=js,after=reply,pg='caselist',crumbs=[{'label':'案件清單','href':'case-list.html'},title],tabs=False)
 
+# ---------------- 進階控制 ----------------
+ADV_CR=lambda t:['進階控制',t]
+ADV_CSS='''.xfer{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-m);margin-top:var(--space-xs)}.xfer-box{background:var(--bg-default);border:1px solid var(--border-default);border-radius:var(--radius-card);overflow:hidden;display:flex;flex-direction:column}
+.xfer-head{background:var(--table-title-bg);padding:var(--space-xxs) var(--space-xs);font:var(--weight-semibold) var(--text-caption2)}.xfer-search{padding:var(--space-xxs) var(--space-xs)}.xfer-list{height:200px;overflow:auto}
+.xfer-item{padding:var(--space-xs);cursor:pointer;font:var(--weight-regular) var(--text-caption);border-top:1px solid var(--border-table)}.xfer-item:hover{background:var(--bg-hover)}.xfer-item.on{background:var(--bg-focus)}
+.xfer-foot{display:flex;justify-content:space-around;background:var(--table-title-bg);padding:var(--space-xxs) 0}
+.os-tags{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin:var(--space-xs) 0}.narrow{max-width:720px;margin-left:auto;margin-right:auto}.auto-value{font:var(--weight-regular) var(--text-caption);color:var(--text-color)}.os-tags .tag{background:var(--btn-default);color:#fff}.hint{color:var(--text-disable);font:var(--weight-regular) var(--text-caption2);margin-top:var(--space-xxs)}'''
+def xfer(units):
+    items=''.join(f'<div class="xfer-item" data-v="{u}">{u}</div>' for u in units)
+    box=lambda t,id,c,btns:f'<div class="xfer-box"><div class="xfer-head">{t}</div><div class="xfer-search"><div class="input input-sm"><input placeholder="篩選搜索" data-xs="{id}"><i class="fa-solid fa-magnifying-glass"></i></div></div><div class="xfer-list" id="{id}">{c}</div><div class="xfer-foot">{btns}</div></div>'
+    return '<div class="xfer">'+box('未選擇清單','xl','' if False else items,'<button type="button" class="btn btn-sm btn-text" data-xa="all"><i class="fa-solid fa-angles-right"></i> 全部選擇</button><button type="button" class="btn btn-sm btn-text" data-xa="add"><i class="fa-solid fa-plus"></i> 選擇</button>')+box('已選擇清單','xr','','<button type="button" class="btn btn-sm btn-text" data-xa="rall"><i class="fa-solid fa-angles-left"></i> 全部取消選擇</button><button type="button" class="btn btn-sm btn-text" data-xa="rem"><i class="fa-solid fa-minus"></i> 取消選擇</button>')+'</div>'
+XFER_JS='''var xl=document.getElementById('xl'),xr=document.getElementById('xr');
+if(xl){document.addEventListener('click',function(e){var it=e.target.closest('.xfer-item');if(it){it.classList.toggle('on');return}var b=e.target.closest('[data-xa]');if(!b)return;var a=b.dataset.xa;
+function mv(from,to,all){Array.from(from.querySelectorAll('.xfer-item')).forEach(function(i){if(all||i.classList.contains('on')){i.classList.remove('on');to.appendChild(i)}})}
+if(a=='all')mv(xl,xr,1);if(a=='add')mv(xl,xr);if(a=='rall')mv(xr,xl,1);if(a=='rem')mv(xr,xl)});
+document.querySelectorAll('[data-xs]').forEach(function(s){s.addEventListener('input',function(){var l=document.getElementById(s.dataset.xs);l.querySelectorAll('.xfer-item').forEach(function(i){i.hidden=i.textContent.indexOf(s.value)<0})})})}'''
+ADV_UNITS=['銀河市政府－資訊處','銀河市政府－民政處','銀河市政府－警務處','銀河市政府－衛生處','銀河市政府－教育處','銀河市政府－財政處','銀河市政府－工務處']
+CMDS={'Windows 防毒軟體資訊查詢':(['Windows10','Windows11','WindowsServer2016'],'Get-MpComputerStatus'),'Windows 網路連線資訊查詢':(['Windows10','Windows11'],'Get-NetTCPConnection'),'Windows 已安裝更新查詢':(['Windows10','Windows11','WindowsServer2016'],'Get-HotFix'),'Linux 套件清單查詢':(['Ubuntu 22.04','RHEL 9'],'dpkg -l')}
+def adv_list(key,fname,title,cols,rows,chart,add_label,act):
+    cc=''.join(th_sf(c) for c in cols)+'<th class="col-actions sticky-r">操作</th>'
+    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+f'<td class="col-actions sticky-r"><div class="row-actions">{act}</div></td></tr>' for r in rows)
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
+    body=f'<div class="sheet">{toolbar(left,add_label)}{chart}<div class="table scroll-x"><table style="min-width:1400px"><thead><tr>{cc}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
+    return body
+def p_advctl():
+    pc=lambda v:f'<span class="tag tag-gray">{v}</span>'
+    rk=lambda v:f'<span class="tag tag-{"danger" if float(v)>=7 else "warning"}">{v}</span>'
+    data=[(379,'Windows 防毒軟體資訊查詢','test','市府管理者','1','9.5000','10','2'),(378,'Windows 防毒軟體資訊查詢','測試','市府管理者','1','9.5000','10','2'),(377,'Windows 防毒軟體資訊查詢','test','市府管理者','1','7.2976','10','234'),(376,'Windows 已安裝更新查詢','test','市府管理者','1','7.2189','10','435'),(375,'Windows 防毒軟體資訊查詢','test','資訊處管理者','1','7.5045','10','456')]
+    rows=[[str(a),'銀河市政府－資訊處',b,c,d,pc('100%'),e,rk(f_),rk(g),f'<a class="row-action detail" href="adv-control-detail.html">{h}</a>'] for a,b,c,d,e,f_,g,h in [(x[0],x[1],x[2],x[3],x[4],x[5],x[6],x[7]) for x in data]]
+    ch=chart_sec('風險指數分佈圖',stacked(['0–2','2–4','4–6','6–8','8–10'],[[4],[9],[12],[30],[11]],[SEVC['高']],32,120),'exp')
+    body=adv_list('advctl','adv-control','設備進階控制',['項次','派送指令單位','指令名稱','指令說明','派送人員','完成進度','總設備數量','風險指數','最高風險指數','弱點數'],rows,ch,'<a class="btn btn-sm btn-secondary" href="adv-control-add.html"><i class="fa-solid fa-plus"></i> 新增指令</a>','<a class="row-action detail" href="adv-control-detail.html">詳細資訊</a>')
+    return page('advctl','設備進階控制',body,'',pg='advctl',crumbs=ADV_CR('設備進階控制'),tabs=False)
+def p_advctldetail():
+    st='<span class="tag tag-success">指令執行成功</span>'
+    rows=[['1','資訊處','yh-pc-0231','Windows 10','x64','21H1',st],['2','資訊處','yh-pc-0102','Windows 11','x64','23H2',st],['3','民政處','yh-pc-0088','Windows 10','x64','21H2','<span class="tag tag-danger">指令執行失敗</span>']]
+    rows=[[a,b,f'<a class="row-action detail" href="device-detail.html">{c}</a>',d,e,f_,g] for a,b,c,d,e,f_,g in rows]
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 3 筆</span>'
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>項次 379 的詳細資訊</h1></div></div><dl class="def-list is-stacked">'+''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in [('指令名稱','Windows 防毒軟體資訊查詢'),('指令說明','test')])+f'</dl><div class="section"><h3 class="section-title">任務設備詳細資訊</h3>{toolbar(left)}{mtable(["項次","單位名稱","設備名稱","作業系統","處理器","版本","執行狀態"],rows)}{PAGER}</div><div class="sheet-footer"><a class="btn btn-secondary" href="adv-control.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    return page('advctldetail','項次 379 的詳細資訊',body,'',pg='advctl',crumbs=ADV_CR(''), tabs=False).replace('進階控制 </','進階控制</') if False else page('advctldetail','項次 379 的詳細資訊',body,'',pg='advctl',crumbs=['進階控制',{'label':'設備進階控制','href':'adv-control.html'},'項次 379 的詳細資訊'],tabs=False)
+def cmd_fields(sel=None):
+    opts=''.join(f'<option{" selected" if k==sel else ""}>{k}</option>' for k in CMDS)
+    return ffw('指令名稱',f'<select class="input-native" id="cmd" style="width:100%"><option value="">請選擇指令名稱</option>{opts}</select><div class="os-tags" id="osTags"></div><select class="input-native" id="sub" style="width:100%" disabled><option>指令內容</option></select>',True)
+def p_advctladd():
+    cmds='{'+','.join(f'"{k}":["{ "|".join(v[0]) }","{v[1]}"]' for k,v in CMDS.items())+'}'
+    form=('<form class="form-ll" onsubmit="return false"><p class="req-note"><span class="req">*</span>為必填選項</p>'+cmd_fields()
+      +ffw('指令說明','<input class="input" id="desc" placeholder="請輸入指令說明">',True)
+      +ffw('指派單位','<select class="input-native" style="width:100%"><option>銀河市政府</option></select>'+xfer(ADV_UNITS),True)+'</form>')
+    js='<script>(function(){'+toast_js()+'var C='+cmds+'''; var cmd=document.getElementById('cmd'),sub=document.getElementById('sub'),tg=document.getElementById('osTags');
+cmd.addEventListener('change',function(){var c=C[cmd.value];tg.innerHTML='';if(!c){sub.innerHTML='<option>指令內容</option>';return}c[0].split('|').forEach(function(o){var s=document.createElement('span');s.className='tag tag-primary';s.textContent=o;tg.appendChild(s)});sub.innerHTML='<option>'+c[1]+'</option>'});'''+XFER_JS+'''
+document.getElementById('ok').addEventListener('click',function(){var m=[];if(!cmd.value)m.push('指令名稱');if(!document.getElementById('desc').value.trim())m.push('指令說明');if(!xr.children.length)m.push('指派單位');if(m.length){toast('請填寫：'+m.join('、'),'error');return}toast('已成功新增指令');setTimeout(function(){location.href='adv-control.html'},1200)})})();</script>'''
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>新增指令</h1></div></div>{form}<div class="sheet-footer"><a class="btn btn-secondary" href="adv-control.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button class="btn btn-primary" id="ok">新增</button></div></div></div>'
+    return page('advctladd','新增指令',body,ADV_CSS,extra_js=js,pg='advctl',crumbs=['進階控制',{'label':'設備進階控制','href':'adv-control.html'},'新增指令'],tabs=False)
+def p_advsch():
+    ok='<span class="tag tag-success">成功</span>'; bad='<span class="tag tag-danger">失敗（無對應執行設備）</span>'; en='<span class="tag tag-gray">啟用</span>'
+    data=[(379,'test','每日','9:30',ok),(378,'測試','每日','15:35',bad),(377,'test','每日','8:29',ok),(376,'test','每日','13:00',ok),(375,'test','每日','0:00',ok)]
+    rows=[[str(a),'銀河市政府－資訊處','Windows 防毒軟體資訊查詢',b,c,d,'UTC+08:00（Asia/Taipei）',en,'系統預設',e] for a,b,c,d,e in data]
+    ch=chart_sec('狀態分佈圖',stacked(['啟用','停用'],[[18],[4]],[SEVC['低']],20,120),'exp')
+    body=adv_list('advsch','adv-schedule','進階控制排程管理',['項次','單位名稱','指令名稱','指令說明','週期','排程時間','時區','狀態','類型','前次執行狀態'],rows,ch,'<a class="btn btn-sm btn-secondary" href="adv-schedule-add.html"><i class="fa-solid fa-plus"></i> 新增指令</a>','<a class="row-action detail" href="adv-schedule-edit.html">詳細資訊</a>')
+    js='<script>(function(){'+toast_js()+'''if(location.search.indexOf('ok=1')>-1)toast('已成功新增指令')})();</script>'''
+    return page('advsch','進階控制排程管理',body,'',extra_js=js,pg='advsch',crumbs=ADV_CR('進階控制排程管理'),tabs=False)
+def sch_fields(edit):
+    sel=lambda ph,opts,cur=None,w='100%':f'<select class="input-native" style="width:{w}"><option value="">{ph}</option>'+''.join(f'<option{" selected" if o==cur else ""}>{o}</option>' for o in opts)+'</select>'
+    hr=[f'{h} 時' for h in range(24)]; mn=[f'{m} 分' for m in (0,15,30,45)]
+    cyc=sel('請選擇週期',['每日','每週','每月'],'每日' if edit else None)
+    tz=sel('請選擇時區',['UTC+08:00（Asia/Taipei）','UTC+00:00（UTC）'],'UTC+08:00（Asia/Taipei）' if edit else None)
+    tm='<div style="display:flex;gap:var(--space-xs)">'+sel('請選擇時',hr,'9 時' if edit else None)+sel('請選擇分',mn,'30 分' if edit else None)+'</div>'
+    stt=radios_plain('st',['啟用','不啟用'],'啟用' if edit else '不啟用')
+    return cyc,tz,tm,stt
+def radios_plain(name,opts,cur): return '<div class="choice-group">'+''.join(f'<label class="radio-row"><input type="radio" name="{name}"{" checked" if o==cur else ""}> {o}</label>' for o in opts)+'</div>'
+def p_advschform(edit):
+    cyc,tz,tm,stt=sch_fields(edit)
+    if edit:
+        top=ffro('指令名稱','Windows 防毒軟體資訊查詢<div class="os-tags"><span class="tag tag-primary">Windows10</span><span class="tag tag-primary">Windows11</span><span class="tag tag-primary">WindowsServer2016</span></div>')+ffro('指令說明','default')
+        unit=ffro('指派單位','資訊處')
+    else:
+        top=cmd_fields()+ffw('指令說明','<input class="input" id="desc" placeholder="請輸入指令說明">',True)
+        unit=ffw('指派單位','<select class="input-native" style="width:100%"><option>銀河市政府</option></select>'+xfer(ADV_UNITS),True)
+    form='<form class="form-ll" onsubmit="return false"><p class="req-note"><span class="req">*</span>為必填選項</p>'+top+ffw('週期',cyc,True)+ffw('時區',tz)+ffw('排程時間',tm,True)+ffw('狀態',stt,True)+unit+'</form>'
+    title='編輯' if edit else '新增'
+    cmds='{'+','.join(f'"{k}":["{ "|".join(v[0]) }","{v[1]}"]' for k,v in CMDS.items())+'}'
+    js='<script>(function(){'+toast_js()
+    if edit: js+="document.getElementById('ok').addEventListener('click',function(){toast('已儲存排程設定')});"
+    else: js+='var C='+cmds+'''; var cmd=document.getElementById('cmd'),sub=document.getElementById('sub'),tg=document.getElementById('osTags');cmd.addEventListener('change',function(){var c=C[cmd.value];tg.innerHTML='';if(!c){sub.innerHTML='<option>指令內容</option>';return}c[0].split('|').forEach(function(o){var s=document.createElement('span');s.className='tag tag-primary';s.textContent=o;tg.appendChild(s)});sub.innerHTML='<option>'+c[1]+'</option>'});'''+XFER_JS+"document.getElementById('ok').addEventListener('click',function(){if(!cmd.value||!document.getElementById('desc').value.trim()||!xr.children.length){toast('請填寫必填欄位','error');return}toast('已成功新增指令');setTimeout(function(){location.href='adv-schedule.html?ok=1'},1000)});"
+    js+='})();</script>'
+    body=f'<div class="sheet{" narrow" if edit else ""}"><div class="page-head"><div class="page-head-row"><h1>{title}</h1></div></div>{form}<div class="sheet-footer"><a class="btn btn-secondary" href="adv-schedule.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button class="btn btn-primary" id="ok">{"儲存" if edit else "新增"}</button></div></div></div>'
+    return page('advsch'+('edit' if edit else 'add'),title,body,ADV_CSS,extra_js=js,pg='advsch',crumbs=['進階控制',{'label':'進階控制排程管理','href':'adv-schedule.html'},title],tabs=False)
+def p_aimodel():
+    sw=lambda on:f'<label class="switch"><input type="checkbox"{" checked" if on else ""}><span class="track" data-on="使用" data-off="不使用"></span></label>'
+    cn=lambda on:f'<span class="tag tag-{"success" if on else "gray"}">{"連接" if on else "未連接"}</span>'
+    data=[(1,'示範供應商 A','nova-large-1','$0.0100',1,'2,000,000'),(0,'示範供應商 B','nova-mini-1','$0.0100',0,'不限制'),(1,'本機部署','local-llm-8b（Local）','$0.0100',1,'不限制')]
+    rows=[[cn(a),b,c,d,sw(e),f_] for a,b,c,d,e,f_ in data]
+    act='<a class="row-action action" href="ai-model-edit.html">編輯</a><span class="row-action danger" data-open="#delM">刪除</span>'
+    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 3 筆</span>'
+    cc=''.join(th_sf(c) for c in ['連線狀態','供應商','模型名稱','費率估算 1k/Token','預設使用','月額度上限'])+'<th class="col-actions">操作</th>'
+    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+f'<td class="col-actions"><div class="row-actions">{act}</div></td></tr>' for r in rows)
+    body=f'<div class="sheet">{toolbar(left,"<a class=\"btn btn-sm btn-secondary\" href=\"ai-model-edit.html?mode=new\"><i class=\"fa-solid fa-plus\"></i> 新增模型</a>")}<div class="table"><table><thead><tr>{cc}</tr></thead><tbody>{tb}</tbody></table></div></div>'
+    dm='<div class="overlay" id="delM"><div class="modal modal-confirm"><div class="modal-body"><div class="confirm-title is-danger">確定要刪除此模型嗎？</div><p>刪除後，使用此模型的 AI 對話會改用預設模型</p></div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-danger" data-close id="delOk">刪除</button></div></div></div>'
+    js='<script>(function(){'+toast_js()+"document.getElementById('delOk').addEventListener('click',function(){toast('刪除成功')})})();</script>"
+    return page('aimodel','AI 模型設定',body,'',extra_js=js,after=dm,pg='aimodel',crumbs=ADV_CR('AI 模型設定'),tabs=False)
+def p_aimodeledit():
+    hp=lambda t:f'<div class="hint">{t}</div>'
+    form=('<form class="form-ll" onsubmit="return false">'
+      +ffw('供應商','<select class="input-native" style="width:100%"><option value="">請選擇供應商</option><option>示範供應商 A</option><option>示範供應商 B</option><option>本機部署</option></select>',True)
+      +ffw('API 模型名稱','<input class="input" id="mn" placeholder="請輸入 API 模型名稱">'+hp('呼叫 API 時傳遞的模型參數，例如：nova-large-1'),True)
+      +ffw('認證金鑰','<input class="input" type="password" id="mk" placeholder="請輸入認證金鑰">'+hp('若為空白代表不變更。系統已使用 AES-256-GCM 進行資料庫加密'),True)
+      +ffw('推論溫度','<input class="input" placeholder="請輸入推論溫度">'+hp('值在 0～2 間。數值越接近 0 輸出越穩定，越大則越多隨機性'))
+      +ffw('最大輸出限制','<input class="input" placeholder="請輸入最大輸出限制">'+hp('單次對話允許 AI 產出的字數上限，預防成本暴增'))
+      +ffw('費率估算基數','<input class="input" placeholder="請輸入費率估算基數">'+hp('USD／1K Tokens，基於該模型定價設定，用於 AI 用量統計中推算大概成本'))
+      +ffw('','<label class="checkbox-row"><input type="checkbox"> 設為預設模型，優先用於 AI 對話</label>')+'</form>')
+    js='<script>(function(){'+toast_js()+'''var t=document.querySelector('.page-head h1');if(location.search.indexOf('mode=new')<0){t.textContent='編輯';var w=document.createTreeWalker(document.querySelector('.nav')||document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){if(n.nodeValue.trim()=='新增')n.nodeValue='編輯'}document.getElementById('mn').value='nova-large-1';document.getElementById('mk').value='';document.querySelector('select').selectedIndex=1;document.getElementById('ok').textContent='儲存'}
+document.getElementById('ok').addEventListener('click',function(){var edit=t.textContent=='編輯';if(!document.querySelector('select').value||!document.getElementById('mn').value.trim()||(!edit&&!document.getElementById('mk').value)){toast('請填寫必填欄位','error');return}toast(edit?'已儲存模型設定':'已成功新增模型');setTimeout(function(){location.href='ai-model.html'},1000)})})();</script>'''
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>新增</h1></div></div>{form}<div class="sheet-footer"><a class="btn btn-secondary" href="ai-model.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button class="btn btn-primary" id="ok">新增</button></div></div></div>'
+    return page('aimodeledit','AI 模型設定',body,ADV_CSS,extra_js=js,pg='aimodel',crumbs=['進階控制',{'label':'AI 模型設定','href':'ai-model.html'},'新增'],tabs=False)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -896,8 +1010,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_casedetail()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','case-detail']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
