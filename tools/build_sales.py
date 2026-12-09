@@ -1,6 +1,6 @@
 """業務版 Demo 產生器：從 unixecure-ui-kit 的 HEAD 取樣式與元件，頁面內容與虛構資料都在這支檔案裡。
 用法：ESBUILD=<esbuild 路徑> python3 tools/build_sales.py [輸出資料夾]
-虛構情境：星河市政府（示範用，非真實機關），IP 一律 192.0.2.x"""
+虛構情境：銀河市政府（示範用，非真實機關），IP 一律 192.0.2.x"""
 import re, os, sys, subprocess, tarfile, io, shutil, math
 KIT=os.environ.get('KIT','/home/user/unixecure-ui-kit'); ES=os.environ.get('ESBUILD','esbuild')
 OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else os.path.abspath(os.path.join(os.path.dirname(__file__),'..','site'))
@@ -139,7 +139,7 @@ def page(key,title,body,extra_css='',extra_js=''):
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/kit.css">
 <script src="https://kit.fontawesome.com/ad292225f2.js" crossorigin="anonymous"></script>
-<style>{PAGE_CSS}{extra_css}</style>
+<style>{PAGE_CSS}{EXTRA_CSS}{CSS_RISK_TOP}{extra_css}</style>
 </head>
 <body data-page="dashboard">
 <main class="content" hidden>
@@ -155,10 +155,10 @@ def page(key,title,body,extra_css='',extra_js=''):
 </html>
 '''
 
-# ---------------- 虛構資料（星河市政府）----------------
+# ---------------- 虛構資料（銀河市政府）----------------
 import random
 random.seed(7)
-HOSTS=[('xh-pc-0231','資訊處','192.0.2.31','Windows 11',14,'高'),('xh-sv-0102','警務處','192.0.2.102','Windows Server 2016',6,'低'),('xh-pc-0788','民政處','192.0.2.88','Windows 10',2,'中'),('xh-sv-0007','衛生處','192.0.2.7','Linux',32,'嚴重'),('xh-pc-0455','教育處','192.0.2.55','Windows 11',23,'高'),('xh-pc-0912','財政處','192.0.2.112','Windows Server 2019',34,'高')]
+HOSTS=[('yh-pc-0231','資訊處','192.0.2.31','Windows 11',14,'高'),('yh-sv-0102','警務處','192.0.2.102','Windows Server 2016',6,'低'),('yh-pc-0788','民政處','192.0.2.88','Windows 10',2,'中'),('yh-sv-0007','衛生處','192.0.2.7','Linux',32,'嚴重'),('yh-pc-0455','教育處','192.0.2.55','Windows 11',23,'高'),('yh-pc-0912','財政處','192.0.2.112','Windows Server 2019',34,'高')]
 ACCTS=[('資訊處','user0023@example.org',14,'高'),('民政處','svc-backup@example.org',6,'低'),('警務處','user0235@example.org',2,'中'),('衛生處','user0453@example.org',32,'嚴重'),('教育處','admin-edu@example.org',23,'高'),('財政處','user0912@example.org',34,'高')]
 def dev_table(pre_cols=True):
     return table(['項','單位名稱','裝置名稱','IP','作業系統','警示數','風險等級'],[[i+1,u,n,ip,os,a,tag(s)] for i,(n,u,ip,os,a,s) in enumerate(HOSTS)],['48px','96px',None,'120px','150px','80px','96px'])
@@ -248,6 +248,49 @@ def p_risk():
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
     return page('risk','風險儀表板',f+top2+dash(sec1,sec2,sec3),css)
 
+PAGER='<div class="pagination"><button class="page" disabled><i class="fa-solid fa-angles-left"></i></button><button class="page" disabled><i class="fa-solid fa-angle-left"></i></button><button class="page current">1</button>'+''.join(f'<button class="page">{i}</button>' for i in range(2,6))+'<button class="page"><i class="fa-solid fa-angle-right"></i></button><button class="page"><i class="fa-solid fa-angles-right"></i></button><span class="jump">跳至 <span class="mini-input">1 <i class="fa-solid fa-angle-down"></i></span> 頁</span></div>'
+def bar(pct,color): return f'<span class="mini-bar"><span style="width:{pct}%;background:{color}"></span></span>'
+EXTRA_CSS='.mini-bar{display:block;height:12px;border-radius:2px;background:var(--bg-hover);min-width:96px}.mini-bar span{display:block;height:100%;border-radius:2px}.statlist{display:flex;flex-direction:column;gap:var(--space-xs)}.statlist .st{display:flex;gap:var(--space-xs);align-items:flex-start;font:var(--weight-regular) var(--text-caption)}.statlist .st .ok{color:var(--tag-green-text)}.statlist .st .bad{color:var(--tag-red-text)}.statlist .st small{display:block;color:var(--text-disable);font-size:var(--text-caption2)}.flex2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xs)}'
+def p_traffic():
+    f=filters('plain',(('僅顯示上架裝置',0),))
+    k=kpi('高風險警示數',('4,545','','is-danger',None))
+    r1=f'<div class="risk-top" style="grid-template-columns:1fr 3fr">{kpis(k)}'+card(6,'各縣市警示趨勢',tools(),area([[2,4,3,6,8,5,9,7],[1,2,5,3,2,4,3,2]],[CH[3],CH[0]],h=140)).replace('span-6','')+'</div>'
+    IPS=[('192.0.2.18',262034),('192.0.2.41',262000),('192.0.2.73',171000),('192.0.2.90',99000),('192.0.2.133',62000),('192.0.2.201',31000)]
+    donuts=''.join(card(1,t,tools('exp'),pie([(ip,v,CH[i]) for i,(ip,v) in enumerate(IPS)][:4],size=120)).replace('span-1','span-3 donut') for t in ['十大來源 IP','十大目標 IP','十大來源埠','十大目標埠'])
+    donuts='<div class="four">'+donuts.replace('dash-grid','')+'</div>'
+    lv1=card(3,'風險等級',tools(),stacked(['05/02','05/03','05/04','05/05','05/06','05/07','05/08'],[[10,5],[12,8],[30,10],[8,20],[25,12],[18,9],[22,14]],[CH[0],CH[2]],50,150)+legend([('P1',CH[0]),('P3',CH[2])]))
+    lv2=card(3,'風險等級（累計）',tools(),stacked(['05/02','05/03','05/04','05/05','05/06','05/07','05/08'],[[20,5],[22,8],[34,10],[18,20],[35,12],[28,9],[32,14]],[CH[0],CH[2]],60,150)+legend([('P1',CH[0]),('P3',CH[2])]))
+    ev=[['2026-10-06 17:34:00','銀河市','Q0','TW','192.0.2.22','0','192.0.2.102','0','remotecode-exec'] for _ in range(6)]
+    t1=card(6,'警示資料表',tools('exp'),table(['警示時間','城市','單位代碼','來源國','來源 IP','來源埠','目標 IP','目標埠','警示標題'],ev,['150px','80px','80px','70px','110px','70px','110px','70px',None])+PAGER,cls='card')
+    st=''.join(f'<div class="st"><i class="fa-solid {"fa-circle-check ok" if i!=1 else "fa-heart-crack bad"}"></i><div>銀河市（B{i}）AD 警示偵測 alert<small>{"ALERTING for 6 months" if i==1 else "OK for a year"}</small></div></div>' for i in range(7))
+    panel=card(2,'高風險警示狀態',tools('exp'),f'<div class="statlist">{st}</div>',cls='card')
+    mini=''.join(card(2,f'銀河市（B{i%3}）AD 警示偵測',tools('exp'),'<div class="dash-note" style="padding:var(--space-m) 0;text-align:center">No data</div>' if i%2 else area([[0,1,3,1,0]],[CH[0]],h=70),cls='card') for i in range(6))
+    ad=card(6,'AD 警示',tools('exp'),table(['警示時間','城市','單位代碼','來源 IP','來源埠','目標 IP','目標埠','紀錄類型','訊息'],[['2026-10-06 17:34:00','銀河市','Q0','192.0.2.22','0','192.0.2.102','0','eventlog','User account locked out'] for _ in range(6)],['150px','80px','80px','110px','70px','110px','70px','90px',None])+PAGER,cls='card')
+    return page('traffic','流量告警儀表板',f+r1+dash(lv1,lv2)+'<div style="height:8px"></div>'+donuts+dash(t1)+'<div class="flex2" style="grid-template-columns:1fr 3fr;margin-top:8px"><div>'+panel.replace('span-2','')+'</div><div class="dash-grid">'+mini+'</div></div>'+dash(ad),EXTRA_CSS+CSS_RISK_TOP+'.four{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-xs)}.four .chart-card{grid-column:auto}.four .chart-donut-wrap{flex-direction:column}')
+CSS_RISK_TOP='.risk-top{display:grid;grid-template-columns:2fr 4fr;gap:var(--space-xs);margin-bottom:var(--space-xs)}.risk-top .kpi-row{flex-wrap:wrap}.risk-top .kpi-row>.kpi{flex:1 1 40%}'
+def p_userportal():
+    f='<div class="dash-filters filter-chips">'+chip('日期範圍',['當日','7 天','30 天'],'當日：2026/01/12 – 2026/01/12')+chip('位置',['銀河市政府 A 棟','銀河市政府 B 棟'],'銀河市政府 A 棟')+'<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm"><i class="fa-solid fa-filter"></i></button></div>'
+    def ev(lbl,c,a,b): return kpi(lbl,(a,'已結案',c,None),(b,'未結案',c,'總數 3,454'))
+    row1=kpis(ev('嚴重事件 Critical','is-critical','1,800','2,832'),ev('高風險事件 High','is-danger','18','2'),ev('中風險事件 Warning','is-warning','18','2'),ev('低風險事件 Info','is-success','18','2'),cls='')
+    row2=kpis(kpi('已結案',('854','','',None)),kpi('未結案',('2,838','','',None)),kpi('平均處理時間',('999+','分鐘','',None)),kpi('平均通報時間',('999+','分鐘','',None)))
+    donut=card(2,'嚴重程度百分比',tools(),pie([(k,v,SEVC[k]) for k,v in [('嚴重',8800),('高',21000),('中',9400),('低',5254)]]))
+    top=f'<div class="risk-top" style="grid-template-columns:4fr 1.3fr"><div>{row1}<div style="height:8px"></div>{row2}</div>{donut.replace("span-2","")}</div>'
+    t=ctog(6,'up1',['觸發規則來源帳號','觸發規則來源 IP','觸發規則來源工作來源'],tools('pie','exp'),[dev_table(),dev_table(),dev_table()]).replace('chart-card','card',1)
+    trend=card(6,'案件趨勢',tools('table','exp','more'),'<div class="dash-filters filter-chips">'+chip('開始日期',['2026/01/01'],'2026/01/01')+'至'+chip('結束日期',['2026/01/12'],'2026/01/12')+chip('區間',['區間匯總 – 日','區間匯總 – 週'],'區間匯總 – 日')+'<button class="btn btn-sm btn-primary">送出</button></div>'+area([[1,2,3,2,4,1,2,3,2,3],[0,1,0,2,3,4,1,0,2,1],[1,1,2,3,1,2,2,1,3,2]],[SEVC['資訊'],SEVC['高'],SEVC['中']],h=220)+SEVLEG,cls='card')
+    return page('userportal','UserPortal',f+top+dash(t,trend),CSS_RISK_TOP)
+def p_heis():
+    yrs=lambda: '<span class="chip setting" data-field="年">2026 <i class="fa-solid fa-sort"></i><div class="chip-menu"><div>2025</div><div class="current">2026</div></div></span>'
+    mons=['01/21','02/21','03/21','04/21','05/21','06/21','07/21','08/21','09/21','10/21','11/21']
+    c1=card(3,'風險控制',tools('table','exp','more'),'<div style="margin-bottom:var(--space-xs)">'+yrs()+'</div>'+area([[13,13,13,16,16,16,10,10,20,22,26]],[CH[0]],h=200,ymax=50),cls='card')
+    c2=card(3,'觸發比例',tools('table','exp','more'),'<div style="margin-bottom:var(--space-xs)">'+yrs()+'</div>'+area([[10,18,14,10,20,12,48,30,36,20,32],[5,12,6,8,10,16,22,14,18,10,12],[10,5,3,8,12,16,20,12,14,8,6]],[CH[0],CH[2],CH[6]],h=200,ymax=50)+legend([('開啟信件',CH[0]),('點擊連結',CH[2]),('開啟附件',CH[6])]),cls='card')
+    drows=[['資訊處','18','安全 20%（19 人）',bar(60,'var(--danger-500)'),bar(60,'var(--danger-500)'),'13.33'],['民政處','20','安全 80%（16 人）',bar(20,'var(--warning-500)'),bar(20,'var(--warning-500)'),'20.5'],['衛生處','6','安全 80%（16 人）',bar(20,'var(--warning-500)'),bar(14,'var(--warning-500)'),'14.7'],['教育處','2','安全 83%（5 人）',bar(2,'var(--danger-500)'),bar(0,'var(--danger-500)'),'0']]
+    top=card(6,'Top 10 部門風險值',tools(),'<p class="dash-note" style="margin-bottom:var(--space-xs)">「危險人數」指部門內觸發高風險行為（點擊連結、開啟附件、釣魚觸發）的人數；「平均風險值」為綜合指標，經由加權平均得出</p>'+table(['部門名稱','人數','風險比例（人數）','~','~','平均風險值'],drows,[None,'80px','200px','200px','200px','120px']),cls='card')
+    kp=kpis(kpi('寄送成功',('0%','0 封','is-success',None)),kpi('待寄送',('0%','0 封','is-warning',None)),kpi('寄送失敗',('100%','6 封','is-danger',None)),kpi('演練受測人數',('2','','',None)))
+    people=[('張阿花','行政處','ADM003@example.org','Four hours to walk off pizza calories'),('陳小安','行政處','ADM003@example.org','Four hours to walk off pizza calories'),('趙美美','行政處','ADM003@example.org','Help Desk Notice'),('李小龍','行政處','ADM003@example.org','Help Desk Notice'),('黃曉雅','行政處','ADM003@example.org','FedEx Shipment Update')]
+    dl='<dl class="def-list is-stacked" style="margin-bottom:var(--space-m);grid-template-columns:1fr"><div><dt>任務開始時間</dt><dd>2026-02-26 09:00:00</dd></div><div><dt>任務結束時間</dt><dd>2026-04-30 09:00:00</dd></div><div><dt>每日通知時間</dt><dd>–</dd></div></dl>'
+    tk=card(6,'演練任務名稱：行政處＿長期演練',tools(),f'<div class="risk-top" style="grid-template-columns:1fr 2fr">{dl}{kp}</div><h3 style="margin:var(--space-xs) 0">任務狀態明細</h3>'+table(['姓名','部門','Email','信件主旨','寄送時間','狀態'],[[a,b,c,d,'2026-02-26 10:45:00','<span class="tag tag-danger">寄送失敗</span>'] for a,b,c,d in people],['90px','90px','190px',None,'170px','110px'])+PAGER,cls='card')
+    return page('heis','HEIS',dash(c1,c2,top,tk),CSS_RISK_TOP)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -256,10 +299,10 @@ def build():
     sh=kit['examples/assets/shell.js']
     sh=rep(sh,[('王小明 Peter｜系統管理員','示範帳號｜系統管理員')],'shell')
     i=sh.index('var items = ['); j=sh.index('];',i)
-    sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'xh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'xh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
+    sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_risk()]
-    names=['overview','alerts','devices','av','risk']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
