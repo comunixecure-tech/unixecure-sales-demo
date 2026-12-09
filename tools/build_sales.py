@@ -404,7 +404,13 @@ def pct(v):
     return f'<span class="tag tag-{cls}">{v}</span>'
 def yn(v): return f'<span class="tag tag-{"info" if v=="是" else "gray"}">{v}</span>'
 def lnk(t,href='#'): return f'<a class="row-action detail" href="{href}">{t}</a>'
-def toolbar(left,right=''): return f'<div class="toolbar"><div class="toolbar-left">{left}</div><div class="toolbar-actions">{right}<button class="btn btn-sm btn-secondary btn-icon" title="進階篩選"><i class="fa-solid fa-filter"></i></button></div></div>'
+
+def gen_filter():
+    f=lambda l,c:f'<div class="field"><label>{l}</label>{c}</div>'
+    sel=lambda o:'<select class="input-native" style="width:100%">'+''.join(f'<option>{x}</option>' for x in o)+'</select>'
+    body=f('關鍵字','<input class="input" placeholder="請輸入關鍵字">')+f('資料日期範圍',sel(['30 天','7 天','90 天']))+f('單位',sel(['請選擇單位']+UNITS))+f('曝險等級',sel(['請選擇曝險等級','嚴重','高','中','低']))+'<label class="checkbox-row"><input type="checkbox"> 包含子單位</label> <label class="checkbox-row"><input type="checkbox" checked> 僅顯示上架裝置</label> <label class="checkbox-row"><input type="checkbox"> KEV</label>'
+    return drawer('genFilter','內容篩選',body,'<span class="footer-left"><button class="btn btn-text" data-close>清空</button></span><button class="btn btn-secondary" data-close>關閉</button><button class="btn btn-primary" data-close>確認</button>')
+def toolbar(left,right=''): return f'<div class="toolbar"><div class="toolbar-left">{left}</div><div class="toolbar-actions">{right}<button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" data-open="#genFilter"><i class="fa-solid fa-filter"></i></button></div></div>'
 def cfg_chips(n=100,total=43): return f'<div class="filter-chips">'+chip('日期範圍',['7 天','30 天','90 天'],'30 天')+chip('單位',['全部']+UNITS,'全部')+chip('每頁顯示',['10 筆','20 筆','50 筆','100 筆'],f'{n} 筆')+f'</div><span class="count-note">共 {total} 筆</span>'
 def list_page(key,fname,title,crumbs,cols,rows,left,right='',cb=True,minw=1200,drawer=None,hasact=True,js='',css=''):
     th=('<th class="cb-col"><input type="checkbox"></th>' if cb else '')+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+('<th class="col-actions">操作</th>' if hasact else '')
@@ -412,7 +418,7 @@ def list_page(key,fname,title,crumbs,cols,rows,left,right='',cb=True,minw=1200,d
     for r in rows:
         tb+=f'<tr data-n="{re.sub("<[^>]+>","",str(r[1])) if len(r)>1 else ""}">'+('<td class="cb-col"><input type="checkbox"></td>' if cb else '')+''.join(f'<td>{c}</td>' for c in r)+('<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span></div></td>' if hasact else '')+'</tr>'
     dr=drawer or ''
-    return page(key,title,f'<div class="sheet">{toolbar(left,right)}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>',css,extra_js=js,after=dr,pg=key,crumbs=crumbs,tabs=False)
+    return page(key,title,f'<div class="sheet">{toolbar(left,right)}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>',css,extra_js=js,after=dr+gen_filter(),pg=key,crumbs=crumbs,tabs=False)
 def row_drawer(title,cols,row):
     return drawer('rowDrawer',title,dl(*zip(cols,row)),DETAIL_CLOSE)
 CR=lambda t:['資訊資產管理',t]
@@ -503,7 +509,7 @@ def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle
     th='<th class="cb-col"><input type="checkbox"></th>'+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+('<th class="col-actions sticky-r">操作</th>' if act else '')
     tb=''.join('<tr><td class="cb-col"><input type="checkbox"></td>'+''.join(f'<td>{c}</td>' for c in r)+(f'<td class="col-actions sticky-r"><div class="row-actions">{act}</div></td>' if act else '')+'</tr>' for r in rows)
     body=f'<div class="sheet">{toolbar(left,right)}{chart}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
-    return page(key,title,body,'',extra_js=js,after=row_drawer(rowtitle,cols,rows[0])+after,pg=key,crumbs=[title],tabs=False)
+    return page(key,title,body,'',extra_js=js,after=row_drawer(rowtitle,cols,rows[0])+after+gen_filter(),pg=key,crumbs=[title],tabs=False)
 def chart_sec(title,inner,tl='exp'): return f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">{title}</h3>{tools(*tl.split(","))}</div>{inner}</div>'
 EXPORT='<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-download"></i> 案件匯出</button>'
 def p_devoverview():
