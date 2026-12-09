@@ -465,9 +465,9 @@ def p_incident():
     return page('incident','資安通報',body,'',after=row_drawer('通報詳細資訊',cols,rows[0]),pg='incident',crumbs=['資訊資產管理','資安通報'],tabs=False)
 
 
-def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊'):
-    th='<th class="cb-col"><input type="checkbox"></th>'+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)
-    tb=''.join('<tr><td class="cb-col"><input type="checkbox"></td>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
+def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊',act=None):
+    th='<th class="cb-col"><input type="checkbox"></th>'+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+('<th class="col-actions sticky-r">操作</th>' if act else '')
+    tb=''.join('<tr><td class="cb-col"><input type="checkbox"></td>'+''.join(f'<td>{c}</td>' for c in r)+(f'<td class="col-actions sticky-r"><div class="row-actions">{act}</div></td>' if act else '')+'</tr>' for r in rows)
     body=f'<div class="sheet">{toolbar(left,right)}{chart}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
     return page(key,title,body,'',after=row_drawer(rowtitle,cols,rows[0]),pg=key,crumbs=[title],tabs=False)
 def chart_sec(title,inner,tl='exp'): return f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">{title}</h3>{tools(*tl.split(","))}</div>{inner}</div>'
@@ -494,7 +494,7 @@ def p_caselist():
     rows=[[a,b,'示範廠商','銀河市政府','台北' if False else '銀河市','資訊處群組','偵測到異常登入行為',th(l),'user%04d'%(23+i),['Windows 10','Windows Server 2016','Windows 10','Windows 10','Windows 10'][i],ip] for i,(a,b,l,ip) in enumerate(d)]
     ch=chart_sec('高風險警示數',stacked(['05/02','05/03','05/04','05/05','05/06','05/07','05/08','05/09','05/10','05/11'],[[6,2],[3],[10],[3,4],[10],[1,9],[10],[6,2],[3],[10]],[CH[0],SEVC['中']],10,120)+legend([('P3',CH[0]),('P4',SEVC['中'])]),'exp')
     left='<div class="filter-chips">'+chip('開始日期',['2026/11/01'],'2026/11/01')+chip('結束日期',['2026/11/11'],'2026/11/11')+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
-    return simple_list('caselist','case-list','案件清單',cols,rows,ch,left,EXPORT+'<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-rotate"></i> 資料同步</button>',1600)
+    return simple_list('caselist','case-list','案件清單',cols,rows,ch,left,EXPORT+'<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-rotate"></i> 資料同步</button>',1700,act='<a class="row-action detail" href="case-detail.html">詳細資訊</a>')
 
 
 def p_alertdetail():
@@ -820,6 +820,66 @@ a.addEventListener('click',function(){var ip=ins[1].value.trim();if(ip&&!/^\\d{1
 document.addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d){d.closest('tr').remove();toast('刪除成功')}})})();</script>'''
     return page('incsrc',f'{INC_ID} 的來源管理',body,INC_CSS,extra_js=js,pg='incident',crumbs=INC_CR+[{'label':f'編輯 {INC_ID}','href':'incident-edit.html'},'來源管理'],tabs=False)
 
+# ---------------- 案件清單詳細資訊 ----------------
+CASE_IPS=['198.51.100.34','192.0.2.1','198.51.100.32','192.0.2.200','198.51.100.38','198.51.100.103','198.51.100.244']
+def case_seq():
+    W=1160;n=len(CASE_IPS);xs=[60+i*(W-120)/(n-1) for i in range(n)];rows=[]
+    users=['sysadmin01','sysadmin1','sys_admin','sysadmin01','sysadmin1','sys_admin1','sysadmin1','sysadmin01','sys_admin','backupadmin','sysadmin01','sysadmin1']
+    t=['06:59:54','06:59:54','06:57:51','06:57:51','06:56:12','06:54:34','06:51:35','06:51:14','06:49:41','06:48:24','06:47:02','06:44:26']
+    y0=64;dy=36;H=y0+dy*len(users)+20
+    s=f'<svg viewBox="0 0 {W} {H}" class="seq" role="img" aria-label="攻擊時序圖">'
+    for x,ip in zip(xs,CASE_IPS): s+=f'<line x1="{x}" y1="36" x2="{x}" y2="{H}" stroke="var(--border-table)"/><rect x="{x-56}" y="8" width="112" height="28" rx="2" fill="var(--chart-1)"/><text x="{x}" y="27" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">{ip}</text>'
+    for i,(u,tt) in enumerate(zip(users,t)):
+        y=y0+i*dy; a,b=(xs[0],xs[1]) if u!='backupadmin' else (xs[2],xs[1])
+        s+=f'<line x1="{a}" y1="{y+8}" x2="{b}" y2="{y+8}" stroke="var(--text-link)" stroke-width="1.5" marker-end="url(#ar)"/><text x="{min(a,b)+8}" y="{y}" font-size="12"><tspan fill="var(--text-link)">Username: {u}</tspan><tspan fill="var(--text-color)"> &lt;Event: SSL user failed to logged in&gt; </tspan><tspan fill="var(--text-link)">[2026-11-06 {tt}]</tspan></text>'
+    return s+'<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L8,4L0,8z" fill="var(--text-link)"/></marker></defs></svg>'
+def p_casedetail():
+    ipbox=lambda ip,vt,xf:f'<div class="ip-row"><i class="fa-solid fa-angle-right"></i> {ip}<span class="tag tag-{"success" if vt!="–" else "gray"}">VT：{vt}</span><span class="tag tag-{"success" if xf!="–" else "gray"}">X-Force：{xf}</span></div>'
+    lst=lambda *a:'<div class="box-list">'+''.join(f'<div>{x}</div>' for x in a)+'</div>'
+    L=ddl([('Offense ID','262497'),('Description','VPN: Brute Force: Password Spraying (Automatically adds Source IP to blacklist) containing SSL user failed to logged in'),('Rules','<span class="tag tag-success">低</span> ［認證類］VPN：相同來源使用不同帳號登入失敗（自動聯防）'),('Offense Type','Destination IP'),('Offense Source','192.0.2.1'),
+      ('Source IPs','<div class="box-list">'+ipbox('198.51.100.34','0/93','10')+ipbox('198.51.100.32','–','–')+ipbox('198.51.100.38','0/93','10')+'</div>'),
+      ('Destination IPs','<div class="box-list">'+ipbox('192.0.2.1','0/93','10')+'<div class="kv"><span>預設群組</span><span>關閉即時保護</span></div></div>'),
+      ('Log Sources',lst('fw-edge-01','Custom Rule Engine :: siem-ep1')),('Events','75'),('Last Event','2026-11-06 06:59:54'),('Username','sys_admin<br>sys_admin2'),('Action','–'),('CVE','–'),('Source Workstation','–'),('Destination Workstation','–'),
+      ('Source Geographic Location',lst('NorthAmerica.UnitedStates','Asia.Turkey','Europe.Germany')),('Destination Geographic Location','other'),('Tactics','TA0006-Credential Access'),('Techniques','–'),('Source Network','other'),('Destination Networks','yh.HQ_LAN')])
+    resp='''<ol class="case-ol"><li>如來源 IP 為外部 IP，請確認外部 IP 對內部 IP 的連線行為，建議將此 IP 列入黑名單並確認是否封鎖。如來源 IP 為內部 IP，請確認來源 IP 對目的 IP 的連線行為，是否為使用者本人操作，如不是本人操作可能為惡意行為</li><li>本事件為相同 VPN 帳號於 10 分鐘內連線 VPN 失敗超過 10 次</li><li>請確認此 VPN 帳號的擁有者，是否有登入 VPN 失敗的狀況</li><li>VPN 登入安全防禦措施：<br>強化密碼原則：使用無規則且包含大小寫英文、數字的組合密碼<br>強化密碼原則：定期更換密碼</li></ol>
+<ol class="case-ol"><li>If the source IP is an external IP, please verify the connection behavior of the external IP to the internal IP. It is recommended to add this IP to the blacklist and confirm whether it is blocked.</li><li>This incident involves the same VPN account, which failed to connect more than 10 times within 10 minutes.</li><li>Please confirm whether the owner of this VPN account has experienced any login failures.</li><li>VPN login security measures: use a complex password and change it regularly.</li></ol>'''
+    t1=f'<div class="col-split"><div><h3 class="section-title">網路安全訊息與分析</h3>{L}</div><div><h3 class="section-title">事件回應</h3>{resp}</div></div>'
+    R=lambda a,b,c='',d='':f'<tr><th>{a}</th><td{" colspan=3" if not c else ""}>{b}</td>'+(f'<th>{c}</th><td>{d}</td>' if c else '')+'</tr>'
+    ticket=('<div class="ticket"><div class="t-title">資 安 調 查 事 件 單</div><div class="t-sub">此通報單包含重要的網路安全事件，請相關人員特別留意，並參考建議方案進行確認及處置</div><table>'
+      '<tr class="t-sec"><td colspan=4>事件資訊</td></tr>'+R('客戶名稱','銀河市政府')+R('事件單號','case_15_824')+R('風險等級','<span class="tag tag-danger">高</span>','目前流程','信件通知')+R('發生時間','2026/11/06 01:03:59（UTC）<br>2026/11/06 09:03:59（UTC+8）','通報時間','')+
+      '<tr class="t-sec"><td colspan=4>事件關聯彙整</td></tr>'+R('偵測設備名稱','fw-edge-01<br>DS:NGFW')+R('事件描述','Code-Execution (sh)')+R('日誌描述','1.Code-Execution (sh)')+R('事件類型','1.Vulnerability')+R('是否阻擋','BLOCKED_2','CVE 漏洞','[]')+R('來源 IP','198.51.100.216','目的 IP','192.0.2.84')+R('使用者帳號名稱','','威脅名稱','')+R('來源國家','TW','目的國家','NL')+R('來源網段','','目的網段','')+R('來源 Port','56818','目的 Port','443')+R('檔案路徑','')+R('URL','')+R('User Agent','')+R('Tactics','null')+R('Techniques','null')+
+      '<tr class="t-sec"><td colspan=4>影響評估與處置建議</td></tr><tr><td colspan=4 style="height:32px"></td></tr></table><div class="t-foot">通報內容可能包含敏感資訊，請妥善保管與處理</div></div>')
+    t2=f'<h3 class="section-title">預覽事件單</h3>{ticket}'
+    keys=['security_category_count','sha256','type','local_destination_count','logon_guid','domain_name','inactive','destination_workstation','protected','log_description','source_address_ids','writetime','id','mitre_techniques','incident_url','policy_category_count','relevance','flow_count','alert_severity','rules','mitre_tactics','domain_id','risk_last_updated_date_time','credibility','virus_name','closing_reason_id','rule_name','close_time','destination_assethostname','first_activity_date_time','destination_networks','start_time','last_updated_time','category_count','event_name','status']
+    vals={'security_category_count':'262497','domain_name':'75','relevance':'other','protected':'–','log_description':'–','writetime':'–','source_address_ids':'–'}
+    half=len(keys)//2
+    t3='<div class="col-split">'+ddl([(f'<code>{k}</code>',vals.get(k,'[]')) for k in keys[:half]])+ddl([(f'<code>{k}</code>',vals.get(k,'[]')) for k in keys[half:]])+'</div>'
+    log='"&lt;185&gt;date=2026-11-06 time=06:36:15 devname="fw-edge-01" devid="FGT-DEMO-0001" tz="+0800" logid="0101039426" type="event" subtype="vpn" level="alert" logdesc="SSL VPN login fail" action="ssl-login-fail" tunneltype="ssl-web" remip=198.51.100.34 user="sysadmin01" reason="sslvpn_login_permission_denied" msg="SSL user failed to logged in"'
+    t4='<div class="toolbar"><div class="toolbar-left"><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span></div></div>'+mtable(['日誌'],[[f'<code class="log">{log}</code>']]*5,sf=False)+PAGER
+    t5=mtable(['時間','類型','操作者','描述'],[['2026-11-06 05:38:50','offense','siem','首次時間'],['2026-11-06 06:59:54','offense','siem','發生時間'],['2026-11-06 17:21:06','offense','orchestrator','Capture Date'],['2026-11-06 17:35:14','incident','AUTO','開單時間']])
+    t6='<div class="toolbar"><div class="toolbar-left"></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-open="#caseReply"><i class="fa-solid fa-plus"></i> 新增回覆</button></div></div>'+mtable(['時間','人員','回覆內容'],[['2026-11-06 05:38:50','siem','首次時間'],['2026-11-06 06:59:54','siem','事件開始發生無法預期的錯誤'],['2026-11-06 17:21:06','orchestrator','Capture Date'],['2026-11-06 17:35:14','AUTO','系統在 2026/11/06 17:35:14 觸發警報']],idattr=' id="replyT"')
+    stix=[('事件單編號','20261106-262497'),('事件主旨','［認證類］VPN：相同來源使用不同帳號登入失敗（自動聯防）'),('單位名稱',''),('單位代碼',''),('單位所屬領域／區域',''),('資安監控單位',''),('事件類別','設備-VPN, Authentication, TA0006-Credential Access 憑證存取, VPN 事件, 入侵嘗試'),('設備代號','fw-edge-01'),('設備廠商',''),('資安防護類型',''),('觸發規則','［認證類］VPN：相同來源使用不同帳號登入失敗（自動聯防）'),('觸發事件量','75'),('開始時間','2026-11-06 05:38:50'),('結束時間','2026-11-06 06:59:54'),('來源 IP','198.51.100.34'),('來源通訊埠',''),('目的 IP',''),('目的通訊埠','')]
+    t7='<form class="form-ll" onsubmit="return false">'+''.join(ffw(k,f'<input class="input" value="{v}" placeholder="請輸入{k}">',cls='') for k,v in stix)+'</form>'
+    rel=mtable(['編號','描述','關聯（帳號、來源 IP、目的 IP、威脅名稱、來源工作站）','開單時間'],[[str(97487+i),'［認證類］VPN：相同來源使用不同帳號登入失敗','Destination IP',f'2026-11-0{1+i} 20:40:14'] for i in range(6)])
+    t8=rel.replace('</thead>','<tr class="search-row">'+''.join('<td><input class="input input-sm" placeholder="搜尋"></td>' for _ in range(4))+'</tr></thead>',1)
+    t9=f'<div class="seq-wrap">{case_seq()}</div>'
+    t10='<p class="dash-note" style="padding:var(--space-big) 0;text-align:center">目前沒有合併的關聯案件</p>'
+    tabs=[('案件摘要',t1),('資安調查事件單',t2),('構建資訊',t3),('日誌',t4),('歷程記錄',t5),('案件回覆',t6),('STIX',t7),('相關聯案件',t8),('攻擊時序圖',t9),('合併關聯案件',t10)]
+    bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="t{i}">{t}</button>' for i,(t,_) in enumerate(tabs))+'</div>'
+    pn=''.join(f'<section class="tab-panel" data-panel-id="t{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(tabs))
+    title='262497 ｜ 198.51.100.34 的詳細資料'
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>{title}</h1></div></div>{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="case-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    reply='<div class="overlay" id="caseReply"><div class="modal"><div class="modal-header">新增回覆</div><div class="modal-body"><div class="field"><label>回覆內容 <span class="req">*</span></label><textarea class="input" id="rpIn" placeholder="請輸入回覆內容"></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" id="rpOk" data-close>新增</button></div></div></div>'
+    js='<script>(function(){'+toast_js()+'''document.getElementById('rpOk').addEventListener('click',function(){var v=document.getElementById('rpIn').value.trim();if(!v)return;var tr=document.createElement('tr');tr.innerHTML='<td>剛剛</td><td>示範帳號</td><td></td>';tr.lastChild.textContent=v;document.querySelector('#replyT tbody').appendChild(tr);document.getElementById('rpIn').value='';toast('已新增回覆')})})();</script>'''
+    css='''.col-split dl{margin:0}.case-ol{padding-left:20px;margin:0 0 var(--space-m);font:var(--weight-regular) var(--text-caption)}.case-ol li{margin-bottom:var(--space-xxs)}
+.box-list{border:1px solid var(--border-default);border-radius:var(--radius-card)}.box-list>div{padding:var(--space-xxs) var(--space-xs)}.box-list>div+div{border-top:1px solid var(--border-table)}
+.ip-row{display:flex;gap:var(--space-xs);align-items:center}.ip-row .tag:first-of-type{margin-left:auto}.kv{display:grid;grid-template-columns:1fr 1fr}
+.ticket{max-width:720px;font:var(--weight-regular) var(--text-caption2)}.ticket .t-title{background:var(--gray-800,#222);color:#fff;text-align:center;font:var(--weight-semibold) var(--text-button);padding:var(--space-xs)}.ticket .t-sub{background:var(--bg-hover);text-align:center;padding:var(--space-xxs);margin-bottom:var(--space-m)}
+.ticket table{width:100%;border-collapse:collapse}.ticket th,.ticket td{border:1px solid var(--border-default);padding:var(--space-xxs) var(--space-xs);text-align:left;vertical-align:top}.ticket th{width:120px;background:var(--bg-hover);font-weight:var(--weight-semibold)}.ticket .t-sec td{background:var(--gray-800,#222);color:#fff;font-weight:var(--weight-semibold)}.ticket .t-foot{text-align:center;padding:var(--space-s);border-bottom:8px solid var(--gray-800,#222)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:var(--text-caption2)}code.log{white-space:normal;word-break:break-all;display:block}.search-row td{padding:var(--space-xxs) var(--space-xs);background:var(--bg-default)}
+.seq-wrap{overflow-x:auto}.seq{width:100%;min-width:1000px;font-family:inherit}.modal .field+.field{margin-top:var(--space-m)}'''
+    return page('casedetail',title,body,css,extra_js=js,after=reply,pg='caselist',crumbs=[{'label':'案件清單','href':'case-list.html'},title],tabs=False)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -830,8 +890,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_casedetail()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','case-detail']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
