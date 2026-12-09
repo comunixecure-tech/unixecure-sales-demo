@@ -38,11 +38,13 @@
 <script>window.uiShell={menu:[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
-{icon:'fa-file-lines',label:'報表專區'},
+{icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
 {child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'安全性更新紀錄',page:'mslist',href:'ms-update-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},
 {icon:'fa-shield-halved',label:'VANS 管理',chevron:'down'},
-{icon:'fa-gear',label:'系統管理',chevron:'down'}],pages:{alertlist:{crumbs:['資訊資產管理', {'label': '警示列表', 'href': 'alert-list.html'}, 'yh-pc-0231 的詳細資訊']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
+{child:true,label:'風險報告',page:'vansreport',href:'vans-report.html'},{child:true,label:'VANS 設定',page:'vansset',href:'vans-settings.html'},{child:true,label:'通知設定',page:'vansnotify',href:'vans-notify.html'},{child:true,label:'介接日誌',page:'vanslog',href:'vans-log.html'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'},
+{child:true,label:'組織管理',page:'org',href:'org.html'},{child:true,label:'群組管理',page:'group',href:'group.html'},{child:true,label:'重設密碼',page:'resetpw',href:'reset-password.html'},{child:true,label:'修改個人資料',page:'profile',href:'profile.html'},{child:true,label:'人員基本資料管理',page:'staff',href:'staff.html'},{child:true,label:'操作紀錄',page:'oplog',href:'op-log.html'},{child:true,label:'系統健康狀態檢查',page:'health',href:'system-health.html'},{child:true,label:'關於本系統',page:'about',href:'about.html'}],pages:{alertlist:{crumbs:['資訊資產管理', {'label': '警示列表', 'href': 'alert-list.html'}, 'yh-pc-0231 的詳細資訊']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
 <script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});

@@ -127,11 +127,13 @@ PAGE_CSS='''
 MENU='''[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
-{icon:'fa-file-lines',label:'報表專區'},
+{icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
 {child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'安全性更新紀錄',page:'mslist',href:'ms-update-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},
 {icon:'fa-shield-halved',label:'VANS 管理',chevron:'down'},
-{icon:'fa-gear',label:'系統管理',chevron:'down'}]'''
+{child:true,label:'風險報告',page:'vansreport',href:'vans-report.html'},{child:true,label:'VANS 設定',page:'vansset',href:'vans-settings.html'},{child:true,label:'通知設定',page:'vansnotify',href:'vans-notify.html'},{child:true,label:'介接日誌',page:'vanslog',href:'vans-log.html'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'},
+{child:true,label:'組織管理',page:'org',href:'org.html'},{child:true,label:'群組管理',page:'group',href:'group.html'},{child:true,label:'重設密碼',page:'resetpw',href:'reset-password.html'},{child:true,label:'修改個人資料',page:'profile',href:'profile.html'},{child:true,label:'人員基本資料管理',page:'staff',href:'staff.html'},{child:true,label:'操作紀錄',page:'oplog',href:'op-log.html'},{child:true,label:'系統健康狀態檢查',page:'health',href:'system-health.html'},{child:true,label:'關於本系統',page:'about',href:'about.html'}]'''
 def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=None,tabs=True):
     BUILT.add(key); crumbs=crumbs or ['資產狀態總覽']
     return f'''<!DOCTYPE html>
@@ -1052,6 +1054,83 @@ def p_vans():
     css='.hb{display:flex;flex-direction:column;gap:var(--space-xs)}.hb-r{display:grid;grid-template-columns:140px 1fr;gap:var(--space-xs);align-items:center;font:var(--weight-regular) var(--text-caption2)}.hb-t{background:var(--bg-hover);height:16px;border-radius:2px;overflow:hidden}.hb-t i{display:block;height:100%}.tm{display:flex;gap:2px;height:240px}.tm-g{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-h{color:#fff;font:var(--weight-semibold) var(--text-caption2);padding:2px var(--space-xs)}.tm-b{display:flex;gap:2px;flex:1;min-height:0}.tm-big,.tm-s{color:#fff;font:var(--weight-regular) var(--text-cap3);padding:var(--space-xxs);overflow:hidden;filter:saturate(1.05)}.tm-big b,.tm-s b{display:block;font-weight:400}.tm-col{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-s{min-height:0}.tm-big{filter:brightness(1.05)}.tm-g .tm-g{flex:1}'
     return page('vans','VANS 儀表板',dash(*[x for x in []])+k+dash(c1,c2,c3,c4,c5,c6,c7,c8,c9),css)
 
+# ---------------- 報表專區／VANS 管理／系統管理 ----------------
+def lt(cols,rows,act=True,sf=True,minw=900):
+    h=''.join(th_sf(c,sf) for c in cols)+('<th class="col-actions">操作</th>' if act else '')
+    b=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r[:len(cols)])+(f'<td class="col-actions"><div class="row-actions">{r[len(cols)]}</div></td>' if act else '')+'</tr>' for r in rows)
+    return f'<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+def ra(t,k='detail'): return f'<span class="row-action {k}" data-demo="{t}">{t}</span>'
+DEMO_JS='<script>'+toast_js()+'''document.addEventListener('click',function(e){var a=e.target.closest('[data-demo]');if(a){toast('示範版尚未開放「'+a.dataset.demo+'」','info')}})</script>'''
+def lab_page(key,title,crumbs,body,css='',after=''):
+    return page(key,title,body,css,extra_js=DEMO_JS,after=after,pg=key,crumbs=crumbs,tabs=False)
+def sheet(body): return f'<div class="sheet">{body}</div>'
+def count_chip(total,n=10): return f'<span class="count-note">共 {total} 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆','100 筆'],f'{n} 筆')+'</div>'
+def p_report():
+    ok='<span class="tag tag-info">可下載</span>'; no='<span class="tag tag-gray">尚未產生</span>'
+    rows=[]
+    for m in range(1,13):
+        if m in(1,2,6): rows.append([f'2026年 {m:02d} 月月報設定',ok,f'2026/0{m+1 if m<9 else 9}/19 18:3{m}:34','',ra('下載 PDF')+ra('重新產生','delete')])
+        else: rows.append([f'2026年 {m:02d} 月月報設定',no,'–','',ra('產生報表','delete')])
+    rows=[r[:3]+[r[4]] for r in rows]
+    top='<div class="page-head"><div class="page-head-row"><h1>報表專區</h1><div class="page-head-actions"><button class="btn btn-secondary" data-demo="語系">繁體中文 <i class="fa-solid fa-angle-down"></i></button><button class="btn btn-secondary" data-demo="報表設定"><i class="fa-solid fa-gear"></i> 報表設定</button></div></div><p class="page-desc">本報告係透過系統自動化機制，依據所彙整之原始資料產製，內容包含監控裝置數量、警示數量、資安事件、受影響裝置、高風險軟體等資訊，旨在提供資安態勢之初步參考。報告內容未經人工審核，部分指標可能受限於資料品質、收斂時間或偵測工具的特性，解讀時應注意其適用範圍與潛在誤差。針對資安事件之確認、研判與應處，仍應依賴資安監控團隊之專業分析與正式通報為準。</p></div>'
+    sel='<div class="filter-chips" style="margin-bottom:var(--space-m)">'+chip('年度',['2026','2025'],'2026')+'</div>'
+    return lab_page('report','報表專區',['統計報表','報表專區'],sheet(top+sel+lt(['月報設定','執行狀態','建立時間'],rows,minw=800)))
+def p_vansreport():
+    rows=[]
+    for d,a,b,c,e,f,g in [('2026-10-15 16:51','7.70','10.0','0','15','11042','–'),('2026-09-24 09:34','8.25','10.0','0','13','10174','–'),('2026-09-14 14:59','7.71','10.0','0','14','8987','–'),('2026-02-09 10:29','6.04','10.0','1','3','6086','–'),('2025-12-16 11:26','7.11','9.3','0','8','186','4/186')]:
+        t=lambda v:f'<span class="tag tag-{"danger" if float(v)>=7 else "success"}">{v}</span>'
+        rows.append([lnk(d),t(a),t(b),c,e,f,g,ra('下載')+ra('刪除','delete')])
+    left='<span class="count-note">共 6 筆資料</span><div class="filter-chips">'+chip('資料來源機關',['全部','銀河市政府'],'全部')+chip('每頁顯示',['5 筆','10 筆'],'5 筆')+'</div>'
+    right='<button class="btn btn-sm btn-secondary" data-demo="新增風險報告"><i class="fa-solid fa-plus"></i> 新增風險報告</button>'
+    note='<div class="msg msg-info" style="position:static;margin-bottom:var(--space-m)"><i class="fa-solid fa-circle-exclamation"></i> 新增風險報告因資料量會需耗時數分鐘到數十分鐘不等</div>'
+    return lab_page('vansreport','風險報告',['VANS 管理','風險報告'],sheet(note+toolbar(left,right)+lt(['報告日期','風險指數','風險指數（最高）','資通系統資產數量','使用者電腦資產數量','弱點數量','處理情形'],rows,minw=1100)+PAGER))
+def p_vansset():
+    f=lambda a,b:ffw(a,b)
+    inp=lambda p,v='':f'<input class="input" placeholder="{p}" value="{v}">'
+    s1=f'<div class="section"><div class="section-title">介接 VANS 系統設定</div>{f("VANS 機關 OID",inp("請輸入 VANS 機關 OID"))}{f("VANS 2.0 API Key",inp("VANS 2.0 API Key"))}{f("是否啟用介接技服 API 功能",radios_plain("a",["啟用","不啟用"],"啟用"))}{f("是否自動傳送",radios_plain("b",["是","否"],"否"))}{f("VANS API 版本",radios_plain("c",["2"],"2"))}</div>'
+    s2=f'<div class="section"><div class="section-title">其他設定</div>{f("特殊符號",inp("","&quot;;&amp;"))}</div>'
+    s3=f'<div class="section"><div class="section-title">介接 VANS API 網址設定</div>{f("API 網址",inp("https://vans.example.org/api"))}</div>'
+    ft='<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="儲存">儲存</button></div></div>'
+    return lab_page('vansset','VANS 設定',['VANS 管理','VANS 設定'],sheet(s1+s2+s3+ft))
+def p_vansnotify():
+    rows=[[f'<span class="tag tag-{c}">{l}</span>','<span class="tag tag-info">啟用</span>','security@example.org',ra('編輯分數','edit')+ra('管理信箱')+ra('刪除','delete')] for l,c in [('Low','success'),('Medium','warning'),('High','danger'),('Critical','critical')]]
+    rows=[r[:3]+[r[3]] for r in rows]
+    right='<button class="btn btn-sm btn-secondary" data-demo="查看 CvssRating">查看 CvssRating</button><button class="btn btn-sm btn-secondary" data-demo="新增分數"><i class="fa-solid fa-plus"></i> 新增分數</button>'
+    return lab_page('vansnotify','通知設定',['VANS 管理','通知設定'],sheet('<div class="toolbar"><div class="toolbar-left"><h3 class="section-title" style="margin:0">通知分數</h3></div><div class="toolbar-actions">'+right+'</div></div>'+lt(['嚴重程度','是否啟用','電子郵件'],rows,minw=800)))
+def p_vanslog():
+    return lab_page('vanslog','介接日誌',['VANS 管理','介接日誌'],sheet(toolbar('<span class="count-note">查無資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','100 筆'],'100 筆')+'</div>')+lt(['id','API','HTTP 方法','執行狀態','請求參數','回應','回應碼','IP 位置','執行時間'],[],act=False,minw=1100)+'<div class="empty-note" style="text-align:center;padding:var(--space-big);font:var(--weight-semibold) var(--text-body)">查無資料</div>'))
+def p_org():
+    rows=[[f'<b style="color:var(--text-link)">銀河市政府</b>','',ra('新增子單位')+ra('編輯','edit')+ra('刪除','delete')]]+[[f'<span style="padding-left:var(--space-big)">{n}</span>','銀河市政府',ra('新增子單位')+ra('編輯','edit')+ra('刪除','delete')] for n in ['資訊處','主計室']]
+    rows=[[r[0],r[1],r[2]] for r in rows]
+    return lab_page('org','組織管理',['系統管理','組織管理'],sheet(lt(['組織名稱','上層組織名稱'],[[a,b,c] for a,b,c in rows],sf=False,minw=800)))
+def p_group():
+    rows=[[f'<b style="color:var(--text-link)">銀河市政府</b>','',ra('編輯','edit')]]+[[f'<span style="padding-left:var(--space-big)">{n}</span>','',ra('編輯','edit')] for n in ['資訊處','主計室']]
+    return lab_page('group','群組管理',['系統管理','群組管理'],sheet(lt(['組織名稱','網段群組'],rows,sf=False,minw=800)))
+def p_staff():
+    us=[('demo01','示範使用者','demo01@example.org','組織管理者',0),('demo02','林小明','demo02@example.org','單位管理者',1),('demo03','陳小華','demo03@example.org','單位管理者',1),('demo04','王小美','demo04@example.org','組織管理者',1),('demo05','李小強','demo05@example.org','組織管理者',1)]
+    rows=[[a,b,c,d,'<span class="tag tag-info">使用中</span>',ra('編輯','edit')+(ra('刪除','delete') if x else '')] for a,b,c,d,x in us]
+    rows=[r[:5]+[r[5]] for r in rows]
+    left='<span class="count-note">共 5 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','20 筆'],'10 筆')+'</div>'
+    return lab_page('staff','人員基本資料管理',['系統管理','人員基本資料管理'],sheet(toolbar(left,'<button class="btn btn-sm btn-secondary" data-demo="新增人員"><i class="fa-solid fa-plus"></i> 新增人員</button>')+lt(['登入帳號','顯示名稱','電子郵件信箱','角色名稱','帳號狀態'],rows,minw=1000)+PAGER))
+def p_oplog():
+    ok='<span class="tag tag-success">Success</span>'
+    data=[(31898,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31899,'','','RunnableSyncSystemHealth','syncSystemHealth','Scan'),(31900,'','','Mail','Send','SendMail'),(31901,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31902,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31903,'','','Mail','Send','SendMail')]
+    rows=[[a,b,c,d,e,f,ok] for a,b,c,d,e,f in data]
+    left='<span class="count-note">共 1142 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','100 筆'],'100 筆')+'</div>'
+    return lab_page('oplog','操作紀錄',['系統管理','操作紀錄'],sheet(toolbar(left)+lt(['id','使用者登入帳號','IP 位置','應用程式名稱','程式名稱','執行動作','執行狀態'],rows,act=False,minw=1200)+PAGER))
+def p_health():
+    ok='<span class="tag tag-success">正常</span>'
+    def sec(t,rows): return f'<div class="section"><div class="section-title">{t}</div>'+lt(['編號','項目','狀態','說明'],[[i+1,a,ok,d] for i,(a,d) in enumerate(rows)],act=False,sf=False,minw=800)+'</div>'
+    return lab_page('health','系統健康狀態檢查',['系統管理','系統健康狀態檢查'],sheet(sec('Cortex API',[('連線狀態','–'),('授權配額狀態','已使用：2805 / 授權配額：5396（每日重置）'),('API 金鑰到期日','無到期日'),('Tenant 授權到期日','無到期日'),('呼叫狀態','–')])+sec('系統資訊',[('硬碟空間','總容量 95.9 GB，已使用 76.1 GB，使用率 79.4%'),('SSL 憑證到期日','SSL 憑證到期日：2027/04/18')])+sec('授權資訊',[('授權到期日','授權結束日期：2026/12/31'),('授權裝置數量','已安裝 13 / 授權 20')])))
+def p_about():
+    return lab_page('about','關於本系統',['系統管理','關於本系統'],sheet('<div class="page-head"><div class="page-head-row"><h1>關於本系統</h1></div></div>'+ffro('授權起始日期','2026/01/02 00:00:00')+ffro('授權結束日期','2026/12/31 23:59:59')+ffro('授權裝置數量','20')+ffro('已安裝數量','13')))
+def p_resetpw():
+    pw=lambda p:f'<input class="input" type="password" placeholder="{p}">'
+    return lab_page('resetpw','重設密碼',['系統管理','重設密碼'],sheet('<div class="page-head"><div class="page-head-row"><h1>重設密碼</h1></div></div>'+ffw('原密碼',pw('請輸入原密碼'))+ffw('新密碼',pw('請輸入新密碼'))+ffw('再次輸入新密碼',pw('請再次輸入新密碼'))+'<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="修改密碼">修改密碼</button></div></div>'))
+def p_profile():
+    i=lambda v:f'<input class="input" value="{v}">'
+    return lab_page('profile','修改個人資料',['系統管理','修改個人資料'],sheet('<div class="page-head"><div class="page-head-row"><h1>修改個人資料</h1></div></div>'+ffro('登入帳號','demo01')+ffw('顯示名稱',i('示範使用者'))+ffw('電子郵件信箱',i('demo01@example.org'))+ffro('角色名稱','組織管理者')+'<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="儲存">儲存</button></div></div>'))
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -1062,8 +1141,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_report(),p_vansreport(),p_vansset(),p_vansnotify(),p_vanslog(),p_org(),p_group(),p_staff(),p_oplog(),p_health(),p_about(),p_resetpw(),p_profile(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','report','vans-report','vans-settings','vans-notify','vans-log','org','group','staff','op-log','system-health','about','reset-password','profile','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
