@@ -116,7 +116,7 @@ PAGE_CSS='''
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
-.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.dash-filters .input-native{width:200px;flex:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
 .kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
@@ -267,8 +267,8 @@ def risk_overlays():
 
 def p_risk():
     f=filters('score',(('',0),)).replace('<label class="checkbox-row"><input type="checkbox"> </label>','')
-    donut=card(2,'風險總覽',tools('exp'),pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]))
-    k=kpis(kpi('高風險裝置',('18','','is-warning','總數 3,454')),kpi('高風險軟體',('1,094','','is-warning','總數 3,454')),kpi('KEV 指數',('4,234','','','總數 3,454')),kpi('EPSS ≥ 88%',('1,494','','is-danger','總數 3,454')),cls='is-wrap')
+    donut=card(2,'曝險弱點總覽',tools('exp'),pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]))
+    k=kpis(kpi('高曝險裝置',('18','','is-warning','總數 3,454')),kpi('高曝險軟體',('1,094','','is-warning','總數 3,454')),kpi('KEV 指數',('4,234','','','總數 3,454')),kpi('EPSS ≥ 88%',('1,494','','is-danger','總數 3,454')),cls='is-wrap')
     top=[('CVE-2023-45678','嚴重 20',None,10.0,'100%','+0%'),('CVE-2023-45679','嚴重 19','KEV',9.99,'99.9%','+99.1%'),('CVE-2023-45680','高 17.8','KEV',9.98,'88.8%','−2%'),('CVE-2023-45681','高 17','KEV',8.0,'28%','−2%'),('CVE-2023-45682','中 15','KEV',5,'55.2%','+3.2%'),('CVE-2023-45683','中 13',None,4.9,'12.2%','+10.5%'),('CVE-2023-45684','中 10','KEV',4.3,'1%','+0%'),('CVE-2023-45685','中 8','KEV',4,'55.9%','−34.5%'),('CVE-2023-45686','低 3',None,3.9,'12.1%','+3.2%'),('CVE-2023-45687','低 2','KEV',0.1,'0%','−9.5%')]
     def cve(i,t):
         c,sv,kev,cv,ep,d=t; lv=sv.split()[0]; col=dict(SEV)[lv]
@@ -277,18 +277,21 @@ def p_risk():
     sec1=card(6,'',tools(),cves,toggle=head_toggle(['Top 10 弱點','Top 10 弱點 EPSS 變動率'],'r1'),cls='card')
     drows=[[i+1,f'<span class="row-action detail" data-open="#devDrawer">{n}</span>',u,os,tag(s),f'{cv}',ep,kev,'高' if i<3 else '中' if i<5 else '普'] for i,((n,u,ip,os,a,s),cv,ep,kev) in enumerate(zip(HOSTS*2,[10.0,9.99,9.98,8.0,5,4.9,4.3,4,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['否','是','否','是','是','否','是','是','否','是']))]
     dt=lambda: table(['排名','裝置名稱','單位名稱','作業系統','風險等級／分數','CVSS','EPSS','KEV','裝置關鍵性'],drows[:10],['64px',None,'110px','160px','130px','80px','90px','70px','110px'])
-    sec2=card(6,'',tools('exp'),panels('r2',[dt(),dt()]),toggle=head_toggle(['Top 10 裝置風險','Top 10 裝置 EPSS 變動率'],'r2'),cls='card')
+    sec2=card(6,'',tools('exp'),panels('r2',[dt(),dt()]),toggle=head_toggle(['Top 10 裝置曝險評分','Top 10 裝置 EPSS 變動率'],'r2'),cls='card')
     SW=[('Threat Analyzer Pro','CyberDyne Systems'),('Malware Interceptor X','StellarGuard Technologies'),('Ransomware Shield','NetSphere Solutions'),('Data Breach Monitor','NovaTech Industries'),('Network Intrusion Guard','Apex Cybernetics'),('Vulnerability Scanner','Zenith Security Group'),('Endpoint Sentinel','Veridian Dynamics'),('Firewall Defender','Ironclad Defense Corp'),('Security Event Logger','Guardian AI'),('Compliance Auditor','Sentinel Prime')]
     srows=[[i+1,f'<span class="row-action detail" data-open="#swDrawer">{n}</span>',v,'Windows 10',tag(['高','高','高','中','中','中','低','低','低','低'][i]),f'{cv}',ep,kev] for i,((n,v),cv,ep,kev) in enumerate(zip(SW,[9.9,9.1,9,8.1,5,4.9,4.3,4.3,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['是','否','是','是','是','否','否','否','否','否']))]
     st=lambda: table(['排名','軟體名稱','廠商','版本','風險等級／分數','CVSS','EPSS','KEV'],srows,['64px',None,'200px','140px','130px','80px','90px','70px'])
-    sec3=card(6,'',tools('exp'),panels('r3',[st(),st()]),toggle=head_toggle(['Top 10 軟體風險','Top 10 軟體 EPSS 變動率'],'r3'),cls='card')
+    sec3=card(6,'',tools('exp'),panels('r3',[st(),st()]),toggle=head_toggle(['Top 10 軟體曝險評分','Top 10 軟體 EPSS 變動率'],'r3'),cls='card')
     css='.cve-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-xs)}.cve-card{background:var(--bg-hover);border-radius:var(--radius-card);padding:var(--space-xs) var(--space-s);display:flex;flex-direction:column;gap:var(--space-xxs)}.cve-top{display:flex;align-items:center;gap:var(--space-xs)}.cve-top b{font:var(--weight-semibold) var(--text-button)}.cve-row{display:flex;align-items:center;gap:var(--space-xs);font:var(--weight-regular) var(--text-caption)}.risk-top{display:grid;grid-template-columns:2fr 4fr;gap:var(--space-xs)}.risk-top .kpi-row{flex-wrap:wrap}.risk-top .kpi-row>.kpi{flex:1 1 40%}'
     f=f.replace('title="進階篩選" aria-label="進階篩選"','title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"').replace('<span class="spacer"></span>','<span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>')
-    for lbl,idn in (('高風險裝置','kpiDev'),('高風險軟體','kpiSw'),('KEV 指數','kpiKev')):
+    for lbl,idn in (('高曝險裝置','kpiDev'),('高曝險軟體','kpiSw'),('KEV 指數','kpiKev')):
         k=k.replace(f'<div class="kpi"><span class="kpi-label">{lbl}</span>',f'<div class="kpi" data-open="#{idn}" style="cursor:pointer"><span class="kpi-label">{lbl}</span>')
     donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
+    sel=lambda o,c:'<select class="input-native input-sm">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
+    f='<div class="dash-filters filter-chips"><span>資料日期範圍</span>'+sel(['1 個月','3 個月','6 個月','1 年'],'6 個月')+'<span>單位</span>'+sel(['請選擇單位']+UNITS,'請選擇單位')+'<span>風險模型</span><div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div><span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
+    crit=card(6,'關鍵性設備',tools('exp'),table(['單位名稱','端點名稱','IP','公共 IP 地址','操作系統','端點類型','曝險等級','Agent 狀態','運行狀態','CVSS','EPSS','KEV','裝置關鍵性','裝置報到時間'],[])+'<div class="dash-note" style="text-align:center;padding:var(--space-m)">無資料</div>',cls='card')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
-    return page('risk','曝險儀表板',f+top2+dash(sec1,sec2,sec3),css,after=risk_overlays())
+    return page('risk','曝險儀表板',f+top2+dash(crit)+dash(sec1,sec2,sec3),css,after=risk_overlays())
 
 PAGER='<div class="pagination"><button class="page" disabled><i class="fa-solid fa-angles-left"></i></button><button class="page" disabled><i class="fa-solid fa-angle-left"></i></button><button class="page current">1</button>'+''.join(f'<button class="page">{i}</button>' for i in range(2,6))+'<button class="page"><i class="fa-solid fa-angle-right"></i></button><button class="page"><i class="fa-solid fa-angles-right"></i></button><span class="jump">跳至 <span class="mini-input">1 <i class="fa-solid fa-angle-down"></i></span> 頁</span></div>'
 def bar(pct,color): return f'<span class="mini-bar"><span style="width:{pct}%;background:{color}"></span></span>'
