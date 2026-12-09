@@ -541,6 +541,114 @@ def p_linuxdetail():
     cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2026-3001{i}'),sc('中',17),num('5'),pct('1%'),yn('否')] for i in range(3)],None)
     return detail_page('linuxdetail','linuxadv','linux-advisory-list.html','Linux 安全公告','8064-1 的詳細資訊','詳細資訊',[('詳細資訊',info),('受影響裝置列表',aff_dev_table()),('關聯 CVE 列表',cve)])
 
+# ---------------- 軟體政策：新增／編輯、詳細資訊 ----------------
+SWP_SW=[('Nova Browser 3','Nova Labs','macOS'),('Nova Browser 4','Nova Labs','macOS'),('Nova Browser 5','Nova Labs','Linux'),('Nova Browser 6','Nova Labs','Windows')]
+SWP_KW=[('軟體名稱','快傳',12),('供應商','FastShare',8)]
+SWP_CR=['軟體管理',{'label':'軟體管理政策','href':'software-policy.html'}]
+def th_sf(c,f=True): return f'<th>{c} <i class="fa-solid fa-sort"></i>'+(' <i class="fa-solid fa-filter"></i>' if f else '')+'</th>'
+def mtable(cols,rows,act=None,idattr='',sf=True):
+    h=''.join(th_sf(c,sf) for c in cols)+('<th class="col-actions">操作</th>' if act else '')
+    b=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+(f'<td class="col-actions"><div class="row-actions">{act}</div></td>' if act else '')+'</tr>' for r in rows)
+    return f'<div class="table"{idattr}><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+def verdict(v): return f'<span class="tag tag-{"danger" if v=="違規" else "warning" if v=="已安裝" else "gray"}">{v}</span>'
+SWP_DEV=['yh-pc-0231','yh-pc-0788','yh-pc-0455','yh-sv-0102','yh-pc-0912']
+def swp_kpis(a,b,c):
+    return '<div class="kpi-row">'+''.join(kpi(l,(n,u,cl,None)) for l,n,u,cl in (a,b,c))+'</div>'
+def p_swpedit():
+    DEL='<span class="row-action danger" data-del>刪除</span>'
+    sw_rows=[[n,v,o] for n,v,o in SWP_SW]
+    kw_rows=[[f,k,str(c)] for f,k,c in SWP_KW]
+    op=lambda v:f'<select class="input-native input-sm" style="width:88px"><option{" selected" if v==">=" else ""}>&gt;=</option><option{" selected" if v==">" else ""}>&gt;</option><option>=</option></select>'
+    mv_rows=[[n,v,o,op('>='),f'<input class="input input-sm" value="140.0.7339.80" style="width:160px">'] for n,v,o in SWP_SW[1:]]
+    sw_t=mtable(['軟體名稱','供應商','作業系統'],sw_rows,DEL,' id="swT"')
+    kw_t=mtable(['比對欄位','關鍵字','目前符合軟體數'],kw_rows,DEL,' id="kwT"')
+    mv_t=mtable(['軟體名稱','供應商','作業系統','運算子','政策版本號'],mv_rows,DEL,' id="mvT"')
+    match=lambda kind:mtable(['裝置名稱','符合軟體','判定結果'],[[d,['快傳網盤','Nova Browser 5、快傳輸入法','快傳網盤','Nova Browser 4、快傳輸入法','Nova Browser 6、快傳輸入法'][i],verdict('無法判斷' if i==2 else kind)] for i,d in enumerate(SWP_DEV)])
+    mvres=mtable(['裝置名稱','軟體名稱','目前版本','最低版本','判定結果'],[[d,'Nova Browser '+str(4+i%3),['139.0.7258.12','140.0.7339.10','無法解析','140.0.7339.20','139.0.7258.12'][i],'>= 140.0.7339.80',verdict('無法判斷' if i==2 else '違規')] for i,d in enumerate(SWP_DEV)])
+    prev=(f'<div class="swp-prev" data-kind="DENY" hidden><h3 class="section-title">執行結果預估</h3>{swp_kpis(("檢查裝置數","1,032","台",""),("檢查軟體總數","34,034","套",""),("預估違規","276","台","is-danger"))}<div style="height:16px"></div>{match("違規")}{PAGER}</div>'
+          f'<div class="swp-prev" data-kind="WATCH" hidden><h3 class="section-title">執行結果預估</h3>{swp_kpis(("檢查裝置數","1,032","台",""),("檢查軟體總數","34,034","套",""),("已安裝","276","台","is-warning"))}<div style="height:16px"></div>{match("已安裝")}{PAGER}</div>'
+          f'<div class="swp-prev" data-kind="MIN_VERSION" hidden><h3 class="section-title">執行結果預估</h3>{swp_kpis(("已安裝裝置數","1,032","台",""),("預估違規","276","台","is-danger"),("無法判斷","3","台",""))}<div style="height:16px"></div>{mvres}{PAGER}</div>')
+    hint={'DENY':'禁止安裝的軟體，裝置上有安裝就判定為違規','WATCH':'關注軟體的安裝狀況，不進行攔截或限制','MIN_VERSION':'規範軟體需達到指定最低版本'}
+    form=f'''<p class="required-note"><span class="req">*</span> 為必填欄位</p>
+<form class="form-ll" onsubmit="return false">
+<div class="section"><div class="section-title">基本資訊</div>
+<div class="ff"><label>政策名稱 <span class="req">*</span></label><div class="ff-control"><input class="input" id="pName" placeholder="請輸入政策名稱"></div></div>
+<div class="ff"><label>狀態</label><div class="ff-control"><div class="choice-group"><label class="radio-row"><input type="radio" name="st" checked> 啟用</label><label class="radio-row"><input type="radio" name="st"> 不啟用</label></div></div></div>
+<div class="ff"><label>政策說明</label><div class="ff-control"><textarea class="input" id="pDesc" placeholder="請輸入政策說明"></textarea></div></div>
+</div>
+<div class="section"><div class="section-title">政策條件</div>
+<div class="ff"><label>政策類型 <span class="req">*</span></label><div class="ff-control"><select class="input-native" id="pType" style="width:100%"><option value="DENY">禁止軟體（DENY）</option><option value="WATCH" selected>關注軟體（WATCH）</option><option value="MIN_VERSION">最低版本（MIN_VERSION）</option></select><p class="help" id="pHint">{hint["WATCH"]}</p></div></div>
+<div class="ff wide"><label>對應條件 <span class="req">*</span></label><div class="ff-control">
+<div style="display:flex;gap:var(--space-xs)"><button type="button" class="btn btn-secondary" data-open="#addSw"><i class="fa-solid fa-plus"></i> 新增指定軟體</button><button type="button" class="btn btn-secondary swp-kw" data-open="#addKw"><i class="fa-solid fa-plus"></i> 新增關鍵字條件</button></div>
+<div class="swp-list swp-sw"><h4 class="swp-sub">指定軟體清單</h4>{sw_t}</div>
+<div class="swp-list swp-kw"><h4 class="swp-sub">關鍵字條件</h4>{kw_t}</div>
+<div class="swp-list swp-mv"><h4 class="swp-sub">軟體條件清單</h4>{mv_t}</div>
+<div style="margin-top:var(--space-m)"><button type="button" class="btn btn-secondary" id="runPrev">執行結果預估</button></div>
+</div></div>
+</div>
+{prev}
+</form>'''
+    foot='<div class="sheet-footer"><a class="btn btn-secondary" href="software-policy.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><span class="swp-note" hidden>此政策被 2 份報表使用，修改後下次產出會記錄變更</span><button class="btn btn-primary" id="saveBtn" data-open="#savedMsg">新增政策</button></div></div>'
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1 id="pTitle">新增政策</h1></div></div>{form}{foot}</div>'
+    pick=''.join(f'<tr><td class="cb-cell"><input type="checkbox" class="row-cb"></td><td>{n}</td><td>{v}</td><td>{o}</td></tr>' for n,v,o in SWP_SW+[('Nova Browser 7','Nova Labs','Windows')])
+    m_sw=f'''<div class="overlay" id="addSw"><div class="modal modal-wide" style="width:640px"><div class="modal-header">新增指定軟體</div><div class="modal-body">
+<div class="toolbar"><div class="toolbar-left"><div class="input input-sm toolbar-search"><input type="text" placeholder="關鍵字"><i class="fa-solid fa-magnifying-glass"></i></div><span class="count-note" id="pickNote">共 5 筆</span></div></div>
+<div class="table"><table><thead><tr><th class="cb-cell"><input type="checkbox"></th>{th_sf("軟體名稱")}{th_sf("供應商")}{th_sf("作業系統")}</tr></thead><tbody>{pick}</tbody></table></div>
+</div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" id="pickAdd" data-close>新增</button></div></div></div>'''
+    res=''.join(f'<tr><td>{n}</td><td>{v}</td><td>{o}</td></tr>' for n,v,o in SWP_SW)
+    m_kw=f'''<div class="overlay" id="addKw"><div class="modal" style="width:640px"><div class="modal-header">新增關鍵字條件</div><div class="modal-body">
+<div class="field"><label>比對欄位</label><div class="choice-group"><label class="radio-row"><input type="radio" name="kf" value="軟體名稱" checked> 軟體名稱</label><label class="radio-row"><input type="radio" name="kf" value="供應商"> 供應商名稱</label></div></div>
+<div class="field"><label>關鍵字</label><div style="display:flex;gap:var(--space-xs)"><input class="input" id="kwIn" placeholder="例如：Nova"><button class="btn btn-secondary" id="kwQ" disabled>查詢</button></div></div>
+<hr class="swp-hr"><h4 class="swp-sub" id="kwCnt">符合的軟體（0 套）</h4><p class="help" style="margin:0 0 var(--space-xs)">之後新出現的符合軟體也會自動納入</p>
+<div class="table"><table><thead><tr>{th_sf("軟體名稱")}{th_sf("供應商")}{th_sf("作業系統")}</tr></thead><tbody id="kwRes"><tr class="swp-empty"><td colspan="3">輸入關鍵字後按查詢</td></tr></tbody></table></div>
+</div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" id="kwAdd" disabled data-close>新增</button></div></div></div>
+<template id="kwTpl">{res}</template>'''
+    msg='<div class="overlay" id="savedMsg"><div class="modal modal-confirm"><div class="modal-body"><p class="confirm-title">政策已儲存</p><p>示範版不會真的寫入資料</p></div><div class="modal-footer"><a class="btn btn-primary" href="software-policy-detail.html">查看政策</a></div></div></div>'
+    js='''<script>(function(){
+var q=new URLSearchParams(location.search),edit=q.get('mode')==='edit';
+var hint=%s;var T=document.getElementById('pType');
+function apply(){var k=T.value;document.getElementById('pHint').textContent=hint[k];
+ document.querySelectorAll('.swp-kw').forEach(function(e){e.hidden=k==='MIN_VERSION'});
+ document.querySelector('.swp-sw').hidden=k==='MIN_VERSION';document.querySelector('.swp-mv').hidden=k!=='MIN_VERSION';
+ document.querySelectorAll('.swp-prev').forEach(function(p){if(p.dataset.kind!==k)p.hidden=true});
+ document.querySelectorAll('.swp-list').forEach(function(l){var n=l.querySelectorAll('tbody tr').length;if(!l.hidden)l.style.display=n?'':'none'});
+}
+T.addEventListener('change',apply);
+if(edit){document.getElementById('pTitle').textContent='編輯政策';document.getElementById('pName').value='禁止 AbcDesk';T.value='DENY';
+ document.getElementById('pDesc').value='禁止在所有裝置上安裝與使用 AbcDesk';document.getElementById('saveBtn').textContent='儲存';document.querySelector('.swp-note').hidden=false;
+ var w=document.createTreeWalker(document.querySelector('.nav')||document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){if(w.currentNode.nodeValue.trim()==='新增政策'){w.currentNode.nodeValue='編輯政策';break}};document.title='RAVEN｜編輯政策'}
+else{['swT','kwT','mvT'].forEach(function(i){document.querySelector('#'+i+' tbody').innerHTML=''})}
+apply();
+document.getElementById('runPrev').onclick=function(){document.querySelectorAll('.swp-prev').forEach(function(p){p.hidden=p.dataset.kind!==T.value});document.querySelector('.swp-prev[data-kind="'+T.value+'"]').scrollIntoView({behavior:'smooth'})};
+document.addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d){d.closest('tr').remove();apply()}});
+var pick=document.querySelector('#addSw');pick.addEventListener('change',function(){var n=pick.querySelectorAll('tbody .row-cb:checked').length;document.getElementById('pickNote').textContent='共 5 筆'+(n?' · 已選取 '+n+' 筆':'')});
+var DEL='<td class="col-actions"><div class="row-actions"><span class="row-action danger" data-del>刪除</span></div></td>';
+document.getElementById('pickAdd').addEventListener('click',function(){var mv=T.value==='MIN_VERSION';
+ pick.querySelectorAll('tbody .row-cb:checked').forEach(function(c){var td=[].slice.call(c.closest('tr').children,1).map(function(x){return '<td>'+x.textContent+'</td>'}).join('');
+  var tr=document.createElement('tr');tr.innerHTML=td+(mv?'<td><select class="input-native input-sm" style="width:88px"><option>&gt;=</option><option>&gt;</option><option>=</option></select></td><td><input class="input input-sm" placeholder="版本號" style="width:160px"></td>':'')+DEL;
+  document.querySelector((mv?'#mvT':'#swT')+' tbody').appendChild(tr);c.checked=false;c.closest('tr').classList.remove('selected')});apply()});
+var kin=document.getElementById('kwIn'),kq=document.getElementById('kwQ'),ka=document.getElementById('kwAdd');
+kin.addEventListener('input',function(){kq.disabled=!kin.value.trim()});
+kq.addEventListener('click',function(){document.getElementById('kwRes').innerHTML=document.getElementById('kwTpl').innerHTML;document.getElementById('kwCnt').textContent='符合的軟體（12 套）';ka.disabled=false});
+ka.addEventListener('click',function(){var f=document.querySelector('input[name=kf]:checked').value;var tr=document.createElement('tr');tr.innerHTML='<td>'+f+'</td><td>'+kin.value.replace(/</g,'&lt;')+'</td><td>12</td>'+DEL;document.querySelector('#kwT tbody').appendChild(tr);apply();
+ kin.value='';kq.disabled=true;ka.disabled=true;document.getElementById('kwRes').innerHTML='<tr class="swp-empty"><td colspan="3">輸入關鍵字後按查詢</td></tr>';document.getElementById('kwCnt').textContent='符合的軟體（0 套）'});
+})();</script>'''%(repr(hint).replace("'",'"'))
+    css='.swp-sub{font:var(--weight-semibold) var(--text-body);margin:var(--space-m) 0 var(--space-xs)}.swp-hr{border:0;border-top:1px solid var(--border-default);margin:var(--space-m) 0}.swp-empty td{color:var(--text-disable);text-align:center;height:120px}.swp-prev{margin-top:var(--space-big)}.swp-note{font:var(--weight-regular) var(--text-caption);color:var(--text-disable);align-self:center}.modal .field+.field{margin-top:var(--space-m)}.kpi-row{display:flex;gap:var(--space-xs)}.kpi-row>.kpi{flex:1}'
+    return page('swpedit','新增政策',body,css,extra_js=js,after=m_sw+m_kw+msg,pg='swpolicy',crumbs=SWP_CR+['新增政策'],tabs=False)
+def p_swpdetail():
+    info=ddl([('政策類型','禁止軟體（DENY）'),('建立者','admin'),('建立時間','2026/11/20 10:30'),('狀態','<span class="tag tag-info">啟用</span>'),('最後更新者','admin'),('最後更新時間','2026/11/20 10:30'),('描述','禁止在所有裝置上安裝與使用 AbcDesk，避免未經核准的遠端連線工具成為入侵管道。')])
+    right=f'<div><h3 class="swp-sub" style="margin-top:0">指定軟體清單</h3>{mtable(["軟體名稱","供應商"],[[n,v] for n,v,o in SWP_SW])}<h3 class="swp-sub">關鍵字條件</h3>{mtable(["比對欄位","關鍵字"],[[f,k] for f,k,c in SWP_KW])}</div>'
+    t1=f'<div class="col-split">{info}{right}</div>'
+    dev=mtable(['裝置名稱','軟體名稱','目前版本','判定結果'],[[d,'AbcDesk',['8.2.1','8.3.0','無法解析','8.3.0','8.2.1'][i],verdict('無法判斷' if i==2 else '違規')] for i,d in enumerate(SWP_DEV)])
+    t2=swp_kpis(('檢查裝置數','1,032','台',''),('檢查軟體總數','34,034','套',''),('違規','276','台','is-danger'))+f'<div style="height:16px"></div>{dev}{PAGER}<p class="help" style="text-align:right">資料檢查時間：2026/11/20 10:30</p>'
+    t3=mtable(['報表名稱','已排程週期','政策相關違規數','最後產出'],[['每週全市軟體報表','每週五 8:00','312','2026/11/06 15:35:20'],['各處室月報表','每月 1 號 8:00','312','2026/11/06 15:35:20']],'<span class="row-action detail">詳細資訊</span>')
+    tabs=[('詳細資訊',t1),('影響裝置',t2),('相關報表',t3)]
+    bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="t{i}">{t}</button>' for i,(t,_) in enumerate(tabs))+'</div>'
+    pn=''.join(f'<section class="tab-panel" data-panel-id="t{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(tabs))
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>禁止 AbcDesk</h1><div class="page-head-actions"><a class="btn btn-primary" href="software-policy-edit.html?mode=edit"><i class="fa-solid fa-pen"></i> 編輯</a></div></div></div>{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="software-policy.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    css='.col-split dl{margin:0}.swp-sub{font:var(--weight-semibold) var(--text-body);margin:var(--space-m) 0 var(--space-xs)}.kpi-row{display:flex;gap:var(--space-xs)}.kpi-row>.kpi{flex:1}'
+    return page('swpdetail','禁止 AbcDesk',body,css,pg='swpolicy',crumbs=SWP_CR+['禁止 AbcDesk'],tabs=False)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -551,14 +659,15 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
         k=f'raven/{n}.html'; F[k]=F[k].replace(D,f'<a class="row-action detail" href="{h}">詳細資訊</a>')
     for n,h,t in [('ms-update-list','ms-update-detail.html','KB5075838'),('linux-advisory-list','linux-advisory-detail.html','8064-1')]:
         k=f'raven/{n}.html'; F[k]=F[k].replace(f'<a class="row-action detail" href="#">{t}</a>',f'<a class="row-action detail" href="{h}">{t}</a>')
+    k='raven/software-policy.html'; F[k]=F[k].replace(D,'<a class="row-action detail" href="software-policy-detail.html">詳細資訊</a>').replace('<span class="row-action action">編輯</span>','<a class="row-action action" href="software-policy-edit.html?mode=edit">編輯</a>').replace('<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增政策</button>','<a class="btn btn-sm btn-secondary" href="software-policy-edit.html"><i class="fa-solid fa-plus"></i> 新增政策</a>')
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
     if os.path.isdir(OUT): shutil.rmtree(OUT)
