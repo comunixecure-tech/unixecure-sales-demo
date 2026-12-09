@@ -405,7 +405,8 @@ def p_alertlist():
     st={'已解決':'info','未解決':'danger','解決中':'warning'}
     sv=['高','中','低','資訊','高','中']; ss=['已解決','未解決','解決中','–','未解決','已解決']
     rows=[[DEVS[i][1],lnk(DEVS[i][0]),'–',lnk('da6380192754'+str(i)+'3519159'),lnk('12'+str(i)),['Unfamiliar sign-in properties','External user file activity','Suspicious process','Impossible travel','Malware detected','Password spray'][i],tag(sv[i]),'Detection',('–' if ss[i]=='–' else f'<span class="tag tag-{st[ss[i]]}">{ss[i]}</span>'),['AAD Identity Protection','MDO','MDE','MDI','MDE','AAD'][i],'–','2026/11/06 15:35:20'] for i in range(6)]
-    return list_page('alertlist','alert-list','警示列表',CR('警示列表'),cols,rows,cfg_chips(10,482),minw=1700,drawer=row_drawer('警示詳細資訊',cols,rows[0]))
+    h=list_page('alertlist','alert-list','警示列表',CR('警示列表'),cols,rows,cfg_chips(10,482),minw=1700,drawer=row_drawer('警示詳細資訊',cols,rows[0]))
+    return h.replace('<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>','<a class="row-action detail" href="alert-detail.html">詳細資訊</a>')
 SW=[('log4j','apache','–','極高',20,'10','98%','是'),('log4j','apache','–','極高',18,'9.1','71%','否'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','高',17.8,'8.1','55%','是'),('jdk','oracle','cpe:2.3:a:oracle:jdk:1.5.0:-:*:*:*:*:*:*','中',17,'5','1%','否'),('jre','oracle','oracle','低',10,'3.9','0','否')]
 def p_swlist():
     cols=['軟體名稱','資產版本','供應商名稱','CPE 編號','軟體平台','資產數量','曝險等級／分數','弱點數量','CVSS V3','CVSS V2','EPSS','KEV','裝置列表']
@@ -495,6 +496,18 @@ def p_caselist():
     left='<div class="filter-chips">'+chip('開始日期',['2026/11/01'],'2026/11/01')+chip('結束日期',['2026/11/11'],'2026/11/11')+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
     return simple_list('caselist','case-list','案件清單',cols,rows,ch,left,EXPORT+'<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-rotate"></i> 資料同步</button>',1600)
 
+
+def p_alertdetail():
+    L=[('單位名稱','銀河市政府－資訊處'),('設備名稱','yh-pc-0231'),('設備類別','使用者電腦'),('警示編號','da638019275453519159_1532348593'),('警示名稱','Unfamiliar sign-in properties'),('警示描述','使用者從不常見的位置登入'),('事件編號','643'),('調查編號','1015'),('調查狀態','<span class="tag tag-info">Benign</span>'),('指定處理者','–'),('警示建立時間','2026-10-27 10:34:30'),('事件最後觸發時間','2026-10-27 10:34:30'),('事件首次觸發時間','2026-10-27 10:34:30'),('警示前次更新時間','2026-10-27 10:34:30'),('解決時間','2026-10-27 10:34:30')]
+    R=[('設備群組名稱','–'),('偵測技術','T1036、T1543.003、T1569.002、T1547.011'),('嚴重等級',tag('中')),('警示狀態','<span class="tag tag-info">已解決</span>'),('警示誤確分類','–'),('警示分類','–'),('警示類型','Persistence'),('偵測來源','WindowDefenderAtp'),('威脅家族名稱','–'),('威脅名稱','–'),('MDE 設備名稱','cfe6f3cde603d2e1e73e8625eb62a9852fc70b6'),('設備名稱','yh-pc-0231.example.org'),('AzureAD 編號','a71b61b1-708c-50f4-9dc50bc9894cd353'),('觸擊檢測器編號','a71b61b1-708c-50f4-9dc50bc9894cd353')]
+    dd=lambda x: ''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in x)
+    users=table(['使用者名稱','使用者網域'],[['user0023','YH'],['user0045','YH']])
+    notes=table(['Evidence Creation Time','建立者','建立時間'],[['–','–','–']])
+    ev=[('ActorProcessInstanceId','Adswl05eNrYAABAUAAAAAA=='),('CausalityActorProcessExecutionTimeDateTime','C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p -s FDResPub'),('ActorProcessImageMd5','6d32c214dff967fc889a705d0b77cfa0'),('CausalityActorProcessImageSha256','89c291326e2017e25a206a4ed135267adbb5839cdf730936f3d4af948195256e'),('ContainsFeaturedUser','No'),('CausalityActorProcessImageName','System'),('CausalityActorProcessSignatureVendor','Microsoft Corporation'),('CausalityActorProcessCommandLine','C:\\WINDOWS\\system32\\svchost.exe -k LocalServiceAndNoImpersonation -p -s FDResPub')]
+    evt=table(['欄位','值'],[[f'<b>{a}</b>',b] for a,b in ev],['35%',None])
+    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>yh-pc-0231 的詳細資訊</h1></div></div><div class="col-split"><dl class="def-list">{dd(L)}</dl><dl class="def-list">{dd(R)}</dl></div><div class="section"><h3 class="section-title">關聯使用者</h3>{users}</div><div class="section"><h3 class="section-title">警示備註內容</h3>{notes}</div><div class="section"><h3 class="section-title">證據清單</h3>{evt}</div><div class="sheet-footer"><a class="btn btn-secondary" href="alert-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    return page('alertdetail','警示詳細資訊',body,'.col-split dl{margin:0}',pg='alertlist',crumbs=['資訊資產管理',{'label':'警示列表','href':'alert-list.html'},'yh-pc-0231 的詳細資訊'],tabs=False)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -505,8 +518,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
