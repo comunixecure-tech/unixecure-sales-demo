@@ -465,20 +465,23 @@ def p_incident():
     return page('incident','資安通報',body,'',after=row_drawer('通報詳細資訊',cols,rows[0]),pg='incident',crumbs=['資訊資產管理','資安通報'],tabs=False)
 
 
-def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊',act=None):
+def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊',act=None,after='',js=''):
     th='<th class="cb-col"><input type="checkbox"></th>'+''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+('<th class="col-actions sticky-r">操作</th>' if act else '')
     tb=''.join('<tr><td class="cb-col"><input type="checkbox"></td>'+''.join(f'<td>{c}</td>' for c in r)+(f'<td class="col-actions sticky-r"><div class="row-actions">{act}</div></td>' if act else '')+'</tr>' for r in rows)
     body=f'<div class="sheet">{toolbar(left,right)}{chart}<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
-    return page(key,title,body,'',after=row_drawer(rowtitle,cols,rows[0]),pg=key,crumbs=[title],tabs=False)
+    return page(key,title,body,'',extra_js=js,after=row_drawer(rowtitle,cols,rows[0])+after,pg=key,crumbs=[title],tabs=False)
 def chart_sec(title,inner,tl='exp'): return f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">{title}</h3>{tools(*tl.split(","))}</div>{inner}</div>'
 EXPORT='<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-download"></i> 案件匯出</button>'
 def p_devoverview():
     cols=['設備名稱','設備狀態','最後事件時間','Organization','Type','Service','DLC','Direction','Frequency','IP','備註']
     ok='<span class="tag tag-success">成功</span>'
-    rows=[['Defender For Cloud',ok,'2026/11/06 15:35:20','銀河市政府',tp,'Cloud Service','1.2.3',os_,fr,ip,'<span class="row-action detail">備註</span>'] for tp,os_,fr,ip in [('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows Server 2016','使用者電腦','4.18.2302.2'),('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows 10','使用者電腦','4.18.2302.4'),('<span class="tag tag-danger">待更新</span>','Windows 10','資通系統','4.18.2302.6')]]
+    rows=[['Defender For Cloud',ok,'2026/11/06 15:35:20','銀河市政府',tp,'Cloud Service','1.2.3',os_,fr,ip,'<span class="row-action detail" data-open="#rmk">備註</span>'] for tp,os_,fr,ip in [('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows Server 2016','使用者電腦','4.18.2302.2'),('–','Windows 10','資通系統','–'),('<span class="tag tag-danger">待更新</span>','Windows 10','使用者電腦','4.18.2302.4'),('<span class="tag tag-danger">待更新</span>','Windows 10','資通系統','4.18.2302.6')]]
     ch=chart_sec('設備狀態分布',stacked(['11/02','11/03','11/04','11/05','11/06'],[[8,1],[9,0],[8,2],[9,1],[8,3]],[SEVC['低'],SEVC['高']],12,120)+legend([('成功',SEVC['低']),('待更新',SEVC['高'])]),'exp')
     left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
-    return simple_list('devoverview','device-overview','設備總覽',cols,rows,ch,left,EXPORT,1500)
+    note='1 – VPN：相同帳號多次登入失敗\n發現超過 3 小時沒有日誌的設備\n共有 2 個設備異常\n事件單號：2634\n風險等級：低'
+    m=f'<div class="overlay" id="rmk"><div class="modal" style="width:640px"><div class="modal-header">備註</div><div class="modal-body"><textarea class="input" id="rmkIn" rows="8" aria-label="備註">{note}</textarea></div><div class="modal-footer"><div class="footer-left"><button class="btn btn-text" id="rmkClr">清空</button></div><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" id="rmkOk" data-close>儲存</button></div></div></div>'
+    js='<script>(function(){'+toast_js()+'''var t=document.getElementById('rmkIn'),c=document.getElementById('rmkClr');function u(){c.disabled=!t.value}t.addEventListener('input',u);u();c.addEventListener('click',function(){t.value='';u();t.focus()});document.getElementById('rmkOk').addEventListener('click',function(){toast('備註已儲存')})})();</script>'''
+    return simple_list('devoverview','device-overview','設備總覽',cols,rows,ch,left,EXPORT,1500,after=m,js=js)
 def p_threatintel():
     cols=['編號','IP','Risk','VT_Value','VT_Total','Create Date','Update Date','Reg Org','Reg Country','Reg Name']
     rk=lambda v:f'<span class="tag tag-{"danger" if v>=80 else "warning" if v>=10 else "success"}">{v}</span>'
