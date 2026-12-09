@@ -22,7 +22,7 @@
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
-.kpi{justify-content:space-between}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
 .kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
@@ -35,7 +35,7 @@
 <main class="content" hidden>
 <div class="sheet"><div class="toolbar"><div class="toolbar-left"><span class="count-note">查無資料</span><div class="filter-chips"><span class="chip setting" data-field="每頁顯示">每頁顯示：100 筆 <i class="fa-solid fa-sort"></i><div class="chip-menu"><div>10 筆</div><div class=current>100 筆</div></div></span></div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary btn-icon" title="進階篩選"><i class="fa-solid fa-filter"></i></button></div></div><div class="table scroll-x"><table style="min-width:1100px"><thead><tr><th>id <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>API <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>HTTP 方法 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>執行狀態 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>請求參數 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>回應 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>回應碼 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>IP 位置 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>執行時間 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th></tr></thead><tbody></tbody></table></div><div class="empty-note" style="text-align:center;padding:var(--space-big);font:var(--weight-semibold) var(--text-body)">查無資料</div></div>
 </main>
-<script>window.uiShell={menu:[
+<script>window.uiShell={brand:'',logo:'<img class="brand-logo" src="../assets/raven-logo.svg" alt="RAVEN">',menu:[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
 {icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},

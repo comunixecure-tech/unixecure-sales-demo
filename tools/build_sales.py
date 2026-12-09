@@ -116,7 +116,7 @@ PAGE_CSS='''
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
-.kpi{justify-content:space-between}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
 .kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
@@ -134,8 +134,9 @@ MENU='''[
 {child:true,label:'風險報告',page:'vansreport',href:'vans-report.html'},{child:true,label:'VANS 設定',page:'vansset',href:'vans-settings.html'},{child:true,label:'通知設定',page:'vansnotify',href:'vans-notify.html'},{child:true,label:'介接日誌',page:'vanslog',href:'vans-log.html'},
 {icon:'fa-gear',label:'系統管理',chevron:'down'},
 {child:true,label:'組織管理',page:'org',href:'org.html'},{child:true,label:'群組管理',page:'group',href:'group.html'},{child:true,label:'重設密碼',page:'resetpw',href:'reset-password.html'},{child:true,label:'修改個人資料',page:'profile',href:'profile.html'},{child:true,label:'人員基本資料管理',page:'staff',href:'staff.html'},{child:true,label:'操作紀錄',page:'oplog',href:'op-log.html'},{child:true,label:'系統健康狀態檢查',page:'health',href:'system-health.html'},{child:true,label:'關於本系統',page:'about',href:'about.html'}]'''
+LOGO_HTML='<img class="brand-logo" src="../assets/raven-logo.svg" alt="RAVEN">'
 def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=None,tabs=True):
-    BUILT.add(key); crumbs=crumbs or ['資產狀態總覽']
+    BUILT.add(key); crumbs=crumbs if crumbs is not None else ([] if tabs else ['資產狀態總覽'])
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="light">
 <head>
@@ -154,7 +155,7 @@ def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=
 {body}
 </main>
 {after}
-<script>window.uiShell={{menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
+<script>window.uiShell={{brand:'',logo:{LOGO_HTML!r},menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
 <script>(function(){{var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){{if(!el.classList.contains('child'))G.push({{h:el,k:[]}});else if(G.length)G[G.length-1].k.push(el)}});
@@ -1135,6 +1136,7 @@ def p_profile():
 def build():
     F={}
     F['assets/tokens.css']=es(kit['tokens.css'],'css'); F['assets/kit.css']=es(kit['examples/assets/kit.css'],'css')
+    F['assets/raven-logo.svg']=open('/tmp/raven_logo.svg').read() if os.path.exists('/tmp/raven_logo.svg') else open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'raven-logo.svg')).read()
     F['assets/kit.js']=es(kit['examples/assets/kit.js'],'js')
     sh=kit['examples/assets/shell.js']
     sh=rep(sh,[('王小明 Peter｜系統管理員','示範帳號｜系統管理員')],'shell')

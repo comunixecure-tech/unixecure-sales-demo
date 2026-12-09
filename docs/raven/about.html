@@ -22,7 +22,7 @@
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
-.kpi{justify-content:space-between}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
 .kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
@@ -35,7 +35,7 @@
 <main class="content" hidden>
 <div class="sheet"><div class="page-head"><div class="page-head-row"><h1>關於本系統</h1></div></div><div class="ff mid"><label>授權起始日期</label><div class="ff-control"><span class="auto-value">2026/01/02 00:00:00</span></div></div><div class="ff mid"><label>授權結束日期</label><div class="ff-control"><span class="auto-value">2026/12/31 23:59:59</span></div></div><div class="ff mid"><label>授權裝置數量</label><div class="ff-control"><span class="auto-value">20</span></div></div><div class="ff mid"><label>已安裝數量</label><div class="ff-control"><span class="auto-value">13</span></div></div></div>
 </main>
-<script>window.uiShell={menu:[
+<script>window.uiShell={brand:'',logo:'<img class="brand-logo" src="../assets/raven-logo.svg" alt="RAVEN">',menu:[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
 {icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},

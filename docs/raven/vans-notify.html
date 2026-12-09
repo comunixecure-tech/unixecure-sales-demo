@@ -22,7 +22,7 @@
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
-.kpi{justify-content:space-between}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:28px;width:auto}.sidebar .brand{display:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
 .kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
@@ -35,7 +35,7 @@
 <main class="content" hidden>
 <div class="sheet"><div class="toolbar"><div class="toolbar-left"><h3 class="section-title" style="margin:0">通知分數</h3></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-demo="查看 CvssRating">查看 CvssRating</button><button class="btn btn-sm btn-secondary" data-demo="新增分數"><i class="fa-solid fa-plus"></i> 新增分數</button></div></div><div class="table scroll-x"><table style="min-width:800px"><thead><tr><th>嚴重程度 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>是否啟用 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th>電子郵件 <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th><th class="col-actions">操作</th></tr></thead><tbody><tr><td><span class="tag tag-success">Low</span></td><td><span class="tag tag-info">啟用</span></td><td>security@example.org</td><td class="col-actions"><div class="row-actions"><span class="row-action edit" data-demo="編輯分數">編輯分數</span><span class="row-action detail" data-demo="管理信箱">管理信箱</span><span class="row-action delete" data-demo="刪除">刪除</span></div></td></tr><tr><td><span class="tag tag-warning">Medium</span></td><td><span class="tag tag-info">啟用</span></td><td>security@example.org</td><td class="col-actions"><div class="row-actions"><span class="row-action edit" data-demo="編輯分數">編輯分數</span><span class="row-action detail" data-demo="管理信箱">管理信箱</span><span class="row-action delete" data-demo="刪除">刪除</span></div></td></tr><tr><td><span class="tag tag-danger">High</span></td><td><span class="tag tag-info">啟用</span></td><td>security@example.org</td><td class="col-actions"><div class="row-actions"><span class="row-action edit" data-demo="編輯分數">編輯分數</span><span class="row-action detail" data-demo="管理信箱">管理信箱</span><span class="row-action delete" data-demo="刪除">刪除</span></div></td></tr><tr><td><span class="tag tag-critical">Critical</span></td><td><span class="tag tag-info">啟用</span></td><td>security@example.org</td><td class="col-actions"><div class="row-actions"><span class="row-action edit" data-demo="編輯分數">編輯分數</span><span class="row-action detail" data-demo="管理信箱">管理信箱</span><span class="row-action delete" data-demo="刪除">刪除</span></div></td></tr></tbody></table></div></div>
 </main>
-<script>window.uiShell={menu:[
+<script>window.uiShell={brand:'',logo:'<img class="brand-logo" src="../assets/raven-logo.svg" alt="RAVEN">',menu:[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
 {icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
 {icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},
