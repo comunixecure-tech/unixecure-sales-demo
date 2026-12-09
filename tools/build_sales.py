@@ -118,6 +118,7 @@ PAGE_CSS='''
 .kpi-row.is-wrap{flex-wrap:wrap}
 .dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
 .menu-item:not(a){opacity:.45;cursor:not-allowed}
+.drawer .table td,.drawer .table th{white-space:nowrap}
 '''
 MENU='''[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
@@ -127,7 +128,7 @@ MENU='''[
 {icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報'},
 {icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
 {icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準'}]'''
-def page(key,title,body,extra_css='',extra_js=''):
+def page(key,title,body,extra_css='',extra_js='',after=''):
     BUILT.add(key)
     return f'''<!DOCTYPE html>
 <html lang="zh-Hant" data-theme="light">
@@ -146,6 +147,7 @@ def page(key,title,body,extra_css='',extra_js=''):
 {tabbar(key)}
 {body}
 </main>
+{after}
 <script>window.uiShell={{menu:{MENU},pages:{{dashboard:{{crumbs:['資產狀態總覽']}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
@@ -227,6 +229,34 @@ def p_av():
     c5=ctog(6,'a5',['防毒軟體未更新裝置','防毒軟體未安裝裝置'],tools('pie','exp'),[tbl(),tbl()]).replace('chart-card','card',1)
     return page('av','防毒軟體儀表板',f+dash(c1,c2,c3,c4,c5),'')
 
+
+def drawer(i,title,body,foot,wide=False):
+    return f'<div class="overlay" id="{i}" style="justify-content:flex-end"><div class="drawer{" drawer-wide" if wide else ""}"><div class="drawer-header">{title}<button class="close" data-close title="關閉" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div><div class="drawer-body">{body}</div><div class="drawer-footer">{foot}</div></div></div>'
+CLOSE='<button class="btn btn-secondary" data-close>關閉</button>'
+DETAIL_CLOSE='<button class="btn btn-secondary">詳細資訊</button>'+CLOSE
+def dl(*pairs): return '<dl class="def-list cols-2">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in pairs)+'</dl>'
+def sevtags(*t): return ''.join(f'<span class="tag tag-{c}">{n}</span> ' for n,c in t)
+def dtbl(h):
+    h=h.replace('table cols-fixed scroll-y" style="--table-max-h:260px"','table scroll-x"')
+    return re.sub(r'<colgroup>.*?</colgroup>','',h)
+def rel_dev(): return dtbl(table(['單位','裝置名稱','風險等級／分數','裝置關鍵性'],[[u,f'<span class="row-action detail" data-open="#devDrawer">{n}</span>',tag(s),'高' if i<3 else '中'] for i,(n,u,ip,os,a,s) in enumerate(HOSTS)],['80px',None,'120px','90px']))
+def rel_cve(): return dtbl(table(['弱點名稱','風險等級／分數','CVSS','EPSS','KEV'],[[f'<span class="row-action detail" data-open="#cveDrawer">CVE-2023-4567{i}</span>',tag(['高','高','高','中','中'][i]),c,e,k_] for i,(c,e,k_) in enumerate([('10','98%','是'),('9.1','71%','否'),('9','82%','是'),('8.1','2%','是'),('5','55%','否')])],[None,'120px','70px','70px','60px']))
+def rel_sw(): return dtbl(table(['軟體名稱','版本','廠商','風險等級／分數'],[[f'<span class="row-action detail" data-open="#swDrawer">Threat Analyzer Pro</span>','1.2.3','CyberDyne Systems',tag(['高','高','高','中','中'][i])] for i in range(5)],[None,'70px','140px','120px']))
+def sec(title,count,tags,tbl): return f'<div class="section"><h3 class="section-title">{title}</h3><p style="margin-bottom:var(--space-xs)">{count} {tags}</p>{tbl}</div>'
+def risk_overlays():
+    o=drawer('cveDrawer','CVE-2023-45678',dl(('風險等級',tag('嚴重').replace('嚴重','嚴重 20')),('KEV','<span class="tag tag-info">是</span>'),('CVSS','<span class="tag tag-danger">10.0</span>'),('EPSS','<span class="tag tag-critical">98%</span> <span style="color:var(--tag-red-text)">+99.1%</span>'))+sec('關聯裝置','34',sevtags(('高 4','danger'),('中 15','warning'),('低 15','success')),rel_dev())+sec('關聯軟體','100',sevtags(('高 25','danger'),('中 50','warning'),('低 25','success')),rel_sw()),DETAIL_CLOSE)
+    o+=drawer('devDrawer','yh-sv-0007',dl(('單位','衛生處'),('作業系統','Windows Server 2016'),('風險等級','<span class="tag tag-danger">高 17</span>'),('KEV','<span class="tag tag-info">是</span>'),('CVSS','<span class="tag tag-danger">10.0</span>'),('EPSS','<span class="tag tag-critical">98%</span> <span style="color:var(--tag-red-text)">+99.1%</span>'),('裝置關鍵性','<span class="tag tag-danger">高</span>'))+sec('關聯軟體','100',sevtags(('高 25','danger'),('中 50','warning'),('低 25','success')),rel_sw())+sec('關聯弱點','23,493',sevtags(('高 10,432','danger'),('中 305','warning'),('低 234,304','success')),rel_cve()),DETAIL_CLOSE)
+    o+=drawer('swDrawer','windows_server_2022',dl(('廠商','microsoft'),('資產版本','10.0.20348.2113'),('風險等級','<span class="tag tag-danger">高 17</span>'),('KEV','<span class="tag tag-info">是</span>'),('CVSS','<span class="tag tag-danger">10.0</span>'),('EPSS','<span class="tag tag-critical">98%</span> <span style="color:var(--tag-red-text)">+99.1%</span>'))+sec('關聯裝置','100',sevtags(('高 25','danger'),('中 50','warning'),('低 25','success')),rel_dev())+sec('關聯弱點','23,493',sevtags(('高 10,432','danger'),('中 305','warning'),('低 234,304','success')),rel_cve()),DETAIL_CLOSE)
+    def kd(i,title,label,num,tot,name):
+        tb=table(['排名',name,'風險等級／分數','CVSS','EPSS'],[[j+1,f'<span class="row-action detail" data-open="#cveDrawer">CVE-2023-4567{j}</span>',tag(['高','高','高','中','中','中','低','低','低','中'][j]),c,e] for j,(c,e) in enumerate([('10','100%'),('9.1','99.9%'),('9','88.8%'),('8.1','28%'),('5','55.5%'),('4.5','12.2%'),('3.2','1%'),('2.8','55.9%'),('1.5','12.1%'),('1','0%')])],['64px',None,'120px','70px','80px'])
+        return drawer(i,title,f'<h3 class="section-title">{label}</h3><p style="margin-bottom:var(--space-xs)"><span class="kpi-num is-warning" style="font:var(--weight-semibold) var(--text-heading)">{num}</span> <span class="dash-note">總數 {tot}</span></p><p style="margin-bottom:var(--space-m)">{sevtags(("嚴重 0","critical"),("高 0","danger"),("中 18","warning"),("低 3,499","success"))}</p><h3 class="section-title">Top 10 {name}</h3>{tb}',DETAIL_CLOSE)
+    o+=kd('kpiDev','高風險裝置','高風險裝置數','18','3,454','弱點')+kd('kpiSw','高風險軟體','高風險軟體數','1,094','33,454','弱點')+kd('kpiKev','KEV 指數','KEV 弱點數','4,234','33,454','弱點')
+    o+=drawer('chartDrawer','作業系統及版本分佈 － 圖表詳細資訊',dl(('作業系統','WindowServer2019'),('單位','資訊處'),('數量','20'))+'<div class="section"><h3 class="section-title">裝置</h3>'+table(['IP','裝置名稱','風險等級','警示編號'],[['192.0.2.'+str(30+i),f'<span class="row-action detail" data-open="#devDrawer">yh-pc-0{230+i}</span>','–','da63'+str(i)] for i in range(5)],['120px',None,'90px','100px'])+'</div>','<button class="btn btn-secondary" data-close>返回</button>'+CLOSE)
+    o+=drawer('filterDrawer','內容篩選','<div class="field"><label>關鍵字</label><input class="input" placeholder="請輸入關鍵字"></div><div class="field"><label>資料日期範圍</label><div class="selector"><span>30 天</span><i class="fa-solid fa-angle-down"></i></div></div><div class="field"><label>單位</label><div class="selector"><span class="dash-note">請選擇單位</span><i class="fa-solid fa-angle-down"></i></div></div><div class="field"><label>群組</label><div class="selector"><span class="dash-note">請選擇群組</span><i class="fa-solid fa-angle-down"></i></div></div><div class="field"><label>自訂標籤</label><div class="selector"><span class="dash-note">請選擇標籤</span><i class="fa-solid fa-angle-down"></i></div></div><div class="choice-group"><label class="checkbox-row"><input type="checkbox"> 僅顯示上架裝置</label><label class="checkbox-row"><input type="checkbox"> 包含子單位</label></div><div class="section"><h3 class="section-title">風險模型</h3><div class="choice-group"><label class="radio-row"><input type="radio" name="rm"> CVSS</label><label class="radio-row"><input type="radio" name="rm" checked> EPSS</label></div></div>','<span class="footer-left"><button class="btn btn-text">清空</button></span><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close>確認</button>')
+    sc=table(['嚴重程度','CVSS 分數級距','EPSS 分數級距（軟體、弱點）','EPSS 分數級距（裝置）'],[['<span class="tag tag-info">None 無</span>']+['0 – 0']*3,['<span class="tag tag-success">Low 低</span>']+['0.1 – 3.9']*3,['<span class="tag tag-warning">Medium 中</span>']+['4 – 6.9']*3,['<span class="tag tag-danger">High 高</span>']+['7 – 8.9']*3,['<span class="tag tag-critical">Critical 嚴重</span>']+['9 – 10']*3])
+    o+=f'<div class="overlay" id="scoreModal"><div class="modal" style="width:720px"><div class="modal-header">風險等級分數表</div><div class="modal-body">{sc}</div><div class="modal-footer"><button class="btn btn-primary" data-close>關閉</button></div></div></div>'
+    return o
+
 def p_risk():
     f=filters('score',(('',0),)).replace('<label class="checkbox-row"><input type="checkbox"> </label>','')
     donut=card(2,'風險總覽',tools('exp'),pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]))
@@ -234,19 +264,23 @@ def p_risk():
     top=[('CVE-2023-45678','嚴重 20',None,10.0,'100%','+0%'),('CVE-2023-45679','嚴重 19','KEV',9.99,'99.9%','+99.1%'),('CVE-2023-45680','高 17.8','KEV',9.98,'88.8%','−2%'),('CVE-2023-45681','高 17','KEV',8.0,'28%','−2%'),('CVE-2023-45682','中 15','KEV',5,'55.2%','+3.2%'),('CVE-2023-45683','中 13',None,4.9,'12.2%','+10.5%'),('CVE-2023-45684','中 10','KEV',4.3,'1%','+0%'),('CVE-2023-45685','中 8','KEV',4,'55.9%','−34.5%'),('CVE-2023-45686','低 3',None,3.9,'12.1%','+3.2%'),('CVE-2023-45687','低 2','KEV',0.1,'0%','−9.5%')]
     def cve(i,t):
         c,sv,kev,cv,ep,d=t; lv=sv.split()[0]; col=dict(SEV)[lv]
-        return f'<div class="cve-card"><div class="cve-top"><b>{i+1}</b><a href="#" class="row-action detail">{c}</a></div><div class="cve-row"><span class="dash-note">風險等級</span><span class="tag tag-{col}">{sv}</span>'+('<span class="tag tag-info">KEV</span>' if kev else '')+f'</div><div class="cve-row"><span class="dash-note">影響裝置</span>23,493</div><div class="cve-row"><span class="tag tag-gray">CVSS {cv}</span><span class="tag tag-gray">EPSS {ep}</span><span class="dash-note">{d}</span></div></div>'
+        return f'<div class="cve-card"><div class="cve-top"><b>{i+1}</b><span class="row-action detail" data-open="#cveDrawer">{c}</span></div><div class="cve-row"><span class="dash-note">風險等級</span><span class="tag tag-{col}">{sv}</span>'+('<span class="tag tag-info">KEV</span>' if kev else '')+f'</div><div class="cve-row"><span class="dash-note">影響裝置</span>23,493</div><div class="cve-row"><span class="tag tag-gray">CVSS {cv}</span><span class="tag tag-gray">EPSS {ep}</span><span class="dash-note">{d}</span></div></div>'
     cves='<div class="cve-grid">'+''.join(cve(i,t) for i,t in enumerate(top))+'</div>'
     sec1=card(6,'',tools(),cves,toggle=head_toggle(['Top 10 弱點','Top 10 弱點 EPSS 變動率'],'r1'),cls='card')
-    drows=[[i+1,n,u,os,tag(s),f'{cv}',ep,kev,'高' if i<3 else '中' if i<5 else '普'] for i,((n,u,ip,os,a,s),cv,ep,kev) in enumerate(zip(HOSTS*2,[10.0,9.99,9.98,8.0,5,4.9,4.3,4,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['否','是','否','是','是','否','是','是','否','是']))]
+    drows=[[i+1,f'<span class="row-action detail" data-open="#devDrawer">{n}</span>',u,os,tag(s),f'{cv}',ep,kev,'高' if i<3 else '中' if i<5 else '普'] for i,((n,u,ip,os,a,s),cv,ep,kev) in enumerate(zip(HOSTS*2,[10.0,9.99,9.98,8.0,5,4.9,4.3,4,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['否','是','否','是','是','否','是','是','否','是']))]
     dt=lambda: table(['排名','裝置名稱','單位名稱','作業系統','風險等級／分數','CVSS','EPSS','KEV','裝置關鍵性'],drows[:10],['64px',None,'110px','160px','130px','80px','90px','70px','110px'])
     sec2=card(6,'',tools('exp'),panels('r2',[dt(),dt()]),toggle=head_toggle(['Top 10 裝置風險','Top 10 裝置 EPSS 變動率'],'r2'),cls='card')
     SW=[('Threat Analyzer Pro','CyberDyne Systems'),('Malware Interceptor X','StellarGuard Technologies'),('Ransomware Shield','NetSphere Solutions'),('Data Breach Monitor','NovaTech Industries'),('Network Intrusion Guard','Apex Cybernetics'),('Vulnerability Scanner','Zenith Security Group'),('Endpoint Sentinel','Veridian Dynamics'),('Firewall Defender','Ironclad Defense Corp'),('Security Event Logger','Guardian AI'),('Compliance Auditor','Sentinel Prime')]
-    srows=[[i+1,n,v,'Windows 10',tag(['高','高','高','中','中','中','低','低','低','低'][i]),f'{cv}',ep,kev] for i,((n,v),cv,ep,kev) in enumerate(zip(SW,[9.9,9.1,9,8.1,5,4.9,4.3,4.3,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['是','否','是','是','是','否','否','否','否','否']))]
+    srows=[[i+1,f'<span class="row-action detail" data-open="#swDrawer">{n}</span>',v,'Windows 10',tag(['高','高','高','中','中','中','低','低','低','低'][i]),f'{cv}',ep,kev] for i,((n,v),cv,ep,kev) in enumerate(zip(SW,[9.9,9.1,9,8.1,5,4.9,4.3,4.3,3.9,0.1],['100%','99.9%','88.8%','28%','55.5%','12.2%','1%','55.9%','12.1%','0'],['是','否','是','是','是','否','否','否','否','否']))]
     st=lambda: table(['排名','軟體名稱','廠商','版本','風險等級／分數','CVSS','EPSS','KEV'],srows,['64px',None,'200px','140px','130px','80px','90px','70px'])
     sec3=card(6,'',tools('exp'),panels('r3',[st(),st()]),toggle=head_toggle(['Top 10 軟體風險','Top 10 軟體 EPSS 變動率'],'r3'),cls='card')
     css='.cve-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-xs)}.cve-card{background:var(--bg-hover);border-radius:var(--radius-card);padding:var(--space-xs) var(--space-s);display:flex;flex-direction:column;gap:var(--space-xxs)}.cve-top{display:flex;align-items:center;gap:var(--space-xs)}.cve-top b{font:var(--weight-semibold) var(--text-button)}.cve-row{display:flex;align-items:center;gap:var(--space-xs);font:var(--weight-regular) var(--text-caption)}.risk-top{display:grid;grid-template-columns:2fr 4fr;gap:var(--space-xs)}.risk-top .kpi-row{flex-wrap:wrap}.risk-top .kpi-row>.kpi{flex:1 1 40%}'
+    f=f.replace('title="進階篩選" aria-label="進階篩選"','title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"').replace('<span class="spacer"></span>','<span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>')
+    for lbl,idn in (('高風險裝置','kpiDev'),('高風險軟體','kpiSw'),('KEV 指數','kpiKev')):
+        k=k.replace(f'<div class="kpi"><span class="kpi-label">{lbl}</span>',f'<div class="kpi" data-open="#{idn}" style="cursor:pointer"><span class="kpi-label">{lbl}</span>')
+    donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
-    return page('risk','風險儀表板',f+top2+dash(sec1,sec2,sec3),css)
+    return page('risk','風險儀表板',f+top2+dash(sec1,sec2,sec3),css,after=risk_overlays())
 
 PAGER='<div class="pagination"><button class="page" disabled><i class="fa-solid fa-angles-left"></i></button><button class="page" disabled><i class="fa-solid fa-angle-left"></i></button><button class="page current">1</button>'+''.join(f'<button class="page">{i}</button>' for i in range(2,6))+'<button class="page"><i class="fa-solid fa-angle-right"></i></button><button class="page"><i class="fa-solid fa-angles-right"></i></button><span class="jump">跳至 <span class="mini-input">1 <i class="fa-solid fa-angle-down"></i></span> 頁</span></div>'
 def bar(pct,color): return f'<span class="mini-bar"><span style="width:{pct}%;background:{color}"></span></span>'
