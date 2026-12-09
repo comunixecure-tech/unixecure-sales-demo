@@ -125,15 +125,12 @@ PAGE_CSS='''
 '''
 MENU='''[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
+{icon:'fa-file-lines',label:'報表專區'},
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
-{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},
-{child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
-{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單',page:'caselist',href:'case-list.html'},{icon:'fa-desktop',label:'設備總覽',page:'devoverview',href:'device-overview.html'},
-{icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
-{icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'up'},{child:true,label:'設備進階控制',page:'advctl',href:'adv-control.html'},{child:true,label:'進階控制排程管理',page:'advsch',href:'adv-schedule.html'},{child:true,label:'AI 模型設定',page:'aimodel',href:'ai-model.html'},
-{icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報',page:'threatintel',href:'threat-intel.html'},
-{icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
-{icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}]'''
+{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'安全性更新紀錄',page:'mslist',href:'ms-update-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},
+{icon:'fa-shield-halved',label:'VANS 管理',chevron:'down'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'}]'''
 def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=None,tabs=True):
     BUILT.add(key); crumbs=crumbs or ['資產狀態總覽']
     return f'''<!DOCTYPE html>
@@ -814,7 +811,12 @@ def p_incdetail():
     chg=f'<div class="overlay" id="chgSt"><div class="modal"><div class="modal-header">變更處理情形</div><div class="modal-body"><div class="field"><label>分類</label><select class="input-native" style="width:100%"><option>未設定</option><option selected>帳號安全</option><option>惡意程式</option><option>網路攻擊</option></select></div><div class="field"><label>狀態</label><select class="input-native" style="width:100%"><option>待處理</option><option>已通知</option><option>處理中</option><option selected>已完成</option></select></div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close>儲存</button></div></div></div>'
     mail=f'<div class="overlay" id="mailNote"><div class="modal" style="width:640px"><div class="modal-header">註記通知信範例</div><div class="modal-body">{mail_note()}</div><div class="modal-footer"><button class="btn btn-secondary" data-close>關閉</button></div></div></div>'
     js='<script>(function(){'+toast_js()+'''document.getElementById('noteAdd').addEventListener('click',function(){var v=document.getElementById('noteIn').value.trim();if(!v)return;var d=document.createElement('div');d.className='talk';d.innerHTML='<span class="avatar">示</span><div class="talk-main"><div class="talk-head"><span class="talk-name">示範帳號｜系統管理員</span><span class="talk-time">剛剛</span></div><div class="talk-body"></div></div>';d.querySelector('.talk-body').textContent=v;document.querySelector('.inc-thread').prepend(d);document.getElementById('noteIn').value='';toast('已新增註記並通知相關人員')})})();</script>'''
-    return page('incdetail',f'{INC_ID} 詳細資訊',s1+s2+s3+s4+s5,INC_CSS+'.swp-sub{font:var(--weight-semibold) var(--text-caption);margin:var(--space-m) 0 var(--space-xs)}.mail .inc-ol{padding-left:20px}.modal .field+.field{margin-top:var(--space-m)}'+MAIL_CSS,extra_js=js,after=chg+mail,pg='incident',crumbs=INC_CR+[f'{INC_ID} 詳細資訊'],tabs=False)
+    inner=lambda x:x[len('<div class="sheet">'):-6]
+    T=[('基本資料',main),('處理情形',inner(s2)),('處理註記',inner(s3)),('報告說明',inner(s4)),('註記',inner(s5))]
+    bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="i{i}">{t}</button>' for i,(t,_) in enumerate(T))+'</div>'
+    pn=''.join(f'<section class="tab-panel" data-panel-id="i{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(T))
+    s1=f'<div class="sheet">{head}{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="incident-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    return page('incdetail',f'{INC_ID} 詳細資訊',s1,INC_CSS+'.swp-sub{font:var(--weight-semibold) var(--text-caption);margin:var(--space-m) 0 var(--space-xs)}.mail .inc-ol{padding-left:20px}.modal .field+.field{margin-top:var(--space-m)}'+MAIL_CSS,extra_js=js,after=chg+mail,pg='incident',crumbs=INC_CR+[f'{INC_ID} 詳細資訊'],tabs=False)
 MAIL_CSS='.mail{background:var(--bg-surface);padding:var(--space-big);font:var(--weight-regular) var(--text-caption);color:var(--text-color);border-radius:var(--radius-card)}.mail .m-tip{color:var(--text-disable);font-size:var(--text-caption2)}.mail .m-logo{text-align:center;font:var(--weight-semibold) var(--text-heading);letter-spacing:2px;margin:var(--space-m) 0 var(--space-xs)}.mail .m-logo i{color:var(--danger-500)}.mail h2{text-align:center;font:var(--weight-semibold) var(--text-subheading);margin:0 0 var(--space-m)}.mail h3{font:var(--weight-semibold) var(--text-button);margin:var(--space-m) 0 var(--space-xs)}.mail h4{font:var(--weight-semibold) var(--text-caption);margin:var(--space-s) 0 var(--space-xxs)}.mail hr{border:0;border-top:1px solid var(--border-default);margin:var(--space-m) 0}.mail .m-grid{display:grid;grid-template-columns:80px 1fr 96px 1fr;gap:var(--space-xs) var(--space-s)}.mail .m-grid b{font-weight:var(--weight-semibold)}.mail .m-foot{color:var(--text-disable);font-size:var(--text-caption2)}.mail .m-card{background:var(--bg-default);border-radius:var(--radius-card);padding:var(--space-s) var(--space-m);display:flex;gap:var(--space-s);margin:var(--space-s) 0}'
 def mail_head(t): return f'<p class="m-tip">如無法檢視圖片，請登入系統查看，謝謝！</p><div class="m-logo"><i class="fa-solid fa-shield-halved"></i> RAVEN</div><h2>{t}</h2>'
 def mail_note():

@@ -37,15 +37,12 @@
 <div class="overlay" id="rowDrawer" style="justify-content:flex-end"><div class="drawer"><div class="drawer-header">通報詳細資訊<button class="close" data-close title="關閉" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div><div class="drawer-body"><dl class="def-list cols-2"><div><dt>通報時間／系統事件編號</dt><dd>2026/11/06 15:35:20 CHR2026042801001</dd></div><div><dt>事件發生時間</dt><dd>2026/11/06 15:35:20</dd></div><div><dt>事件說明</dt><dd>使用者 user0023 嘗試登入裝置 yh-pc-0231，猜測 11 次密碼…</dd></div><div><dt>資料來源</dt><dd>Cortex</dd></div><div><dt>通報等級</dt><dd><span class="tag tag-success">1 級</span></dd></div></dl></div><div class="drawer-footer"><button class="btn btn-secondary">詳細資訊</button><button class="btn btn-secondary" data-close>關閉</button></div></div></div>
 <script>window.uiShell={menu:[
 {icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
+{icon:'fa-file-lines',label:'報表專區'},
 {icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
-{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},
-{child:true,label:'防毒軟體管理',page:'avmgmt',href:'av-mgmt.html'},{child:true,label:'軟體 CPE 列表',page:'cpe',href:'cpe-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},{child:true,label:'微軟安全性更新列表',page:'mslist',href:'ms-update-list.html'},{child:true,label:'Linux 安全公告',page:'linuxadv',href:'linux-advisory-list.html'},
-{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},{icon:'fa-list',label:'案件清單',page:'caselist',href:'case-list.html'},{icon:'fa-desktop',label:'設備總覽',page:'devoverview',href:'device-overview.html'},
-{icon:'fa-box-open',label:'軟體管理',chevron:'up'},{child:true,label:'軟體管理政策',page:'swpolicy',href:'software-policy.html'},
-{icon:'fa-file-lines',label:'統計報表',chevron:'down'},{icon:'fa-sliders',label:'進階控制',chevron:'up'},{child:true,label:'設備進階控制',page:'advctl',href:'adv-control.html'},{child:true,label:'進階控制排程管理',page:'advsch',href:'adv-schedule.html'},{child:true,label:'AI 模型設定',page:'aimodel',href:'ai-model.html'},
-{icon:'fa-shield-halved',label:'Cortex XDR',chevron:'down'},{icon:'fa-bug',label:'威脅情報',page:'threatintel',href:'threat-intel.html'},
-{icon:'fa-gear',label:'系統管理',chevron:'down'},{icon:'fa-diagram-project',label:'關聯性分析'},
-{icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}],pages:{incident:{crumbs:['資訊資產管理', '資安通報']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
+{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'安全性更新紀錄',page:'mslist',href:'ms-update-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},
+{icon:'fa-shield-halved',label:'VANS 管理',chevron:'down'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'}],pages:{incident:{crumbs:['資訊資產管理', '資安通報']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
 <script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});
