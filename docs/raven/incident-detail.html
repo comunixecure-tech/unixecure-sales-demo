@@ -22,6 +22,8 @@
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
+.kpi{justify-content:space-between}
+.menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
 .dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
 .menu-item:not(a){opacity:.45;cursor:not-allowed}
@@ -53,7 +55,8 @@
 {icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}],pages:{incident:{crumbs:['資訊資產管理', {'label': '資安通報', 'href': 'incident-list.html'}, 'CHR2026110601001 詳細資訊']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
-<script>document.querySelectorAll('.menu-item:not(a)').forEach(function(b){if(/資訊資產管理|軟體管理$/.test(b.textContent.trim())){b.style.opacity=1;b.style.cursor='pointer'}else b.title='示範版未開放'})</script>
+<script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});
+G.forEach(function(g){var h=g.h;if(!g.k.length){if(h.tagName!='A')h.title='示範版未開放';return}h.classList.add('grp');h.style.opacity=1;h.style.cursor='pointer';var open=g.k.some(function(k){return k.classList.contains('current')});function set(o){g.k.forEach(function(k){k.style.display=o?'':'none'});h.classList.toggle('is-open',o)}set(open);h.addEventListener('click',function(e){e.preventDefault();open=!open;set(open)})})})()</script>
 <script>(function(){function toast(t,k,ms){var s=document.querySelector('.msg-stack');if(!s){s=document.createElement('div');s.className='msg-stack';document.body.appendChild(s)}var m=document.createElement('div');m.className='msg msg-'+(k||'success');m.innerHTML='<i class="fa-solid fa-'+({success:'circle-check',error:'circle-exclamation',info:'circle-exclamation',warning:'triangle-exclamation'}[k||'success'])+'"></i>'+t;s.appendChild(m);setTimeout(function(){m.remove()},ms||2400);return m}
 function openOv(id){document.querySelector(id).classList.add('open')}function closeOv(id){document.querySelector(id).classList.remove('open')}document.getElementById('noteAdd').addEventListener('click',function(){var v=document.getElementById('noteIn').value.trim();if(!v)return;var d=document.createElement('div');d.className='talk';d.innerHTML='<span class="avatar">示</span><div class="talk-main"><div class="talk-head"><span class="talk-name">示範帳號｜系統管理員</span><span class="talk-time">剛剛</span></div><div class="talk-body"></div></div>';d.querySelector('.talk-body').textContent=v;document.querySelector('.inc-thread').prepend(d);document.getElementById('noteIn').value='';toast('已新增註記並通知相關人員')})})();</script>
 </body>

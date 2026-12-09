@@ -22,6 +22,8 @@
 .mitre .mt-c.is-empty{background:var(--bg-hover)}
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
+.kpi{justify-content:space-between}
+.menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
 .dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
 .menu-item:not(a){opacity:.45;cursor:not-allowed}
@@ -45,6 +47,7 @@
 {icon:'fa-cloud',label:'雲端日誌'},{icon:'fa-chart-pie',label:'安全基準',page:'baseline',href:'baseline.html'}],pages:{advctl:{crumbs:['進階控制', {'label': '設備進階控制', 'href': 'adv-control.html'}, '項次 379 的詳細資訊']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
-<script>document.querySelectorAll('.menu-item:not(a)').forEach(function(b){if(/資訊資產管理|軟體管理$/.test(b.textContent.trim())){b.style.opacity=1;b.style.cursor='pointer'}else b.title='示範版未開放'})</script>
+<script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});
+G.forEach(function(g){var h=g.h;if(!g.k.length){if(h.tagName!='A')h.title='示範版未開放';return}h.classList.add('grp');h.style.opacity=1;h.style.cursor='pointer';var open=g.k.some(function(k){return k.classList.contains('current')});function set(o){g.k.forEach(function(k){k.style.display=o?'':'none'});h.classList.toggle('is-open',o)}set(open);h.addEventListener('click',function(e){e.preventDefault();open=!open;set(open)})})})()</script>
 </body>
 </html>
