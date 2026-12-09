@@ -90,7 +90,7 @@ def radar(labels,vals):
     return f'<svg class="chart-radar" viewBox="0 0 220 220">{rings}{spokes}<polygon points="{poly}" fill="var(--chart-1)" opacity=".25"/><polygon points="{poly}" fill="none" stroke="var(--chart-1)" stroke-width="2"/>{txt}</svg>'
 
 # ---------------- 頁面外框 ----------------
-TABS=[('overview','總覽'),('alerts','警示儀表板'),('devices','裝置儀表板'),('av','防毒軟體儀表板'),('traffic','流量告警儀表板'),('risk','風險儀表板'),('userportal','UserPortal'),('heis','HEIS')]
+TABS=[('overview','總覽'),('alerts','警示儀表板'),('devices','裝置儀表板'),('vans','VANS 儀表板'),('risk','曝險儀表板')]
 BUILT=set()
 def tabbar(active):
     return '<div class="page-tabs">'+''.join(f'<a class="page-tab{" active" if k==active else ""}" href="{k}.html">{n}</a>' for k,n in TABS)+'</div>'
@@ -117,6 +117,7 @@ PAGE_CSS='''
 .chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
 .kpi .kpi-line + .kpi-line{margin-top:0}
 .kpi{justify-content:space-between}
+.kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
 .menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
 .kpi-row.is-wrap{flex-wrap:wrap}
 .dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
@@ -284,7 +285,7 @@ def p_risk():
         k=k.replace(f'<div class="kpi"><span class="kpi-label">{lbl}</span>',f'<div class="kpi" data-open="#{idn}" style="cursor:pointer"><span class="kpi-label">{lbl}</span>')
     donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
-    return page('risk','風險儀表板',f+top2+dash(sec1,sec2,sec3),css,after=risk_overlays())
+    return page('risk','曝險儀表板',f+top2+dash(sec1,sec2,sec3),css,after=risk_overlays())
 
 PAGER='<div class="pagination"><button class="page" disabled><i class="fa-solid fa-angles-left"></i></button><button class="page" disabled><i class="fa-solid fa-angle-left"></i></button><button class="page current">1</button>'+''.join(f'<button class="page">{i}</button>' for i in range(2,6))+'<button class="page"><i class="fa-solid fa-angle-right"></i></button><button class="page"><i class="fa-solid fa-angles-right"></i></button><span class="jump">跳至 <span class="mini-input">1 <i class="fa-solid fa-angle-down"></i></span> 頁</span></div>'
 def bar(pct,color): return f'<span class="mini-bar"><span style="width:{pct}%;background:{color}"></span></span>'
@@ -1025,6 +1026,32 @@ document.getElementById('ok').addEventListener('click',function(){var edit=t.tex
     body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>新增</h1></div></div>{form}<div class="sheet-footer"><a class="btn btn-secondary" href="ai-model.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button class="btn btn-primary" id="ok">新增</button></div></div></div>'
     return page('aimodeledit','AI 模型設定',body,ADV_CSS,extra_js=js,pg='aimodel',crumbs=['進階控制',{'label':'AI 模型設定','href':'ai-model.html'},'新增'],tabs=False)
 
+# ---------------- VANS 儀表板 ----------------
+VV=['Nova Software','Orion Systems','Delta Browser Inc.','Helix Labs','Polar Soft']
+def hbars(rows,mx):
+    return '<div class="hb">'+''.join(f'<div class="hb-r"><span class="hb-l">{n}</span><span class="hb-t"><i style="width:{v/mx*100:.1f}%;background:{c}"></i></span></div>' for n,v,c in rows)+'</div>'
+def tm_group(title,color,vals,flex):
+    big=vals[0]; rest=vals[1:]
+    small=''.join(f'<div class="tm-s" style="flex:{v};background:{color}"><b>{n}</b>{v}</div>' for n,v in rest)
+    return f'<div class="tm-g" style="flex:{flex}"><div class="tm-h" style="background:{color}">{title}</div><div class="tm-b"><div class="tm-big" style="flex:3;background:{color}"><b>{big[0]}</b>{big[1]}</div><div class="tm-col" style="flex:2">{small}</div></div></div>'
+def p_vans():
+    k=kpis(kpi('資通系統數量',('0','','',None)),kpi('使用者電腦數量',('15','','',None)),kpi('安全性更新率',('0%','已更新：0　未更新：15','is-success',None)),kpi('高風險設備數量',('14','','is-danger',None)))
+    c1=card(3,'安全性更新情形',tools('table','exp'),pie([('更新',0,CH[0]),('未更新',15,CH[2])],donut=False,size=132)+legend([('更新',CH[0]),('未更新',CH[2])]))
+    c2=card(3,'',tools('exp'),panels('v2',[stacked(['無','低','中','高','嚴重'],[[5000],[40],[30],[20],[10]],[CH[0]],6000,140),stacked(['無','低','中','高','嚴重'],[[100],[600],[300],[200],[800]],[CH[0]],1000,140)]),toggle=head_toggle(['資產風險分佈'],'v2x')).replace('<h3>資產風險分佈</h3>','<h3>資產風險分佈</h3><span class="dash-note">平均｜最高</span>') if False else card(3,'資產風險分佈',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">平均｜最高</div>'+stacked(['無','低','中','高','嚴重'],[[5000],[40],[30],[20],[10]],[CH[0]],6000,140))
+    c3=card(3,'裝置類別分布',tools('exp'),pie([('資通系統',0,CH[3]),('使用者電腦',15,CH[0])],donut=False,size=132)+legend([('資通系統',CH[3]),('使用者電腦',CH[0])]))
+    c4=card(3,'裝置風險分佈',tools('exp'),stacked(['無','低','中','高','嚴重'],[[1],[0],[1],[2],[13]],[CH[0]],14,140))
+    c5=card(3,'裝置作業系統分佈',tools('pie','exp'),stacked(['Windows 11','macOS 13','macOS 14','macOS 15','macOS 26'],[[3],[1],[4],[1],[4]],[CH[0]],4,150))
+    c6=card(3,'',tools('exp'),hbars([(v,n,CH[0] if i==0 else CH[3]) for i,(v,n) in enumerate(zip(VV,[4200,1500,300,150,60]))],4500),toggle=head_toggle(['弱點數量分析：依廠商'],'v6')).replace('<h3>弱點數量分析：依廠商</h3>','<h3>弱點數量分析</h3>') if False else card(3,'弱點數量分析',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">依廠商｜依產品</div>'+hbars([(v,n,CH[0] if i==0 else CH[3]) for i,(v,n) in enumerate(zip(VV,[4200,1500,300,150,60]))],4500))
+    sv={'嚴重':SEVC['嚴重'],'高':SEVC['高'],'中':SEVC['中'],'低':SEVC['低']}
+    tm='<div class="tm">'+tm_group('中：3042',sv['中'],[('Nova Software',1899),('–',767),('Orion Systems',128),('Helix',83),('Delta',48)],3042)+tm_group('高：2815',sv['高'],[('Nova Software',1829),('–',390),('Orion Systems',258),('Delta',104),('Helix',77)],2815)+'<div class="tm-g" style="flex:878;display:flex;flex-direction:column;gap:2px">'+tm_group('嚴重：499',sv['嚴重'],[('Nova Software',204),('–',163),('Orion',56)],499).replace('flex:499','flex:1')+tm_group('低：379',sv['低'],[('Nova Software',284),('–',66)],379).replace('flex:379','flex:1')+'</div></div>'
+    c7=card(6,'弱點風險指數分佈',tools('exp'),'<div class="dash-note" style="margin-bottom:var(--space-xs)">依廠商｜依產品</div>'+tm)
+    hd=table(['項','裝置','風險指數'],[[i+1,n,'10'] for i,n in enumerate(['yh-pc-0231','yh-pc-0102','yh-nb-0788','yh-pc-0455'])],[ '48px',None,'100px'])
+    ha=table(['項','資產名稱','版本','廠商','裝置數量'],[[1,'Nova OS 15','15.7.3','–','1'],[2,'Nova Browser','17.6','Nova Software','1'],[3,'Nova OS 13','13.7.2','–','1'],[4,'Nova OS 26','26.5.2','–','3']],['48px',None,'120px','130px','80px'])
+    c8=card(3,'',tools('exp'),panels('v8',[hd,hd]),toggle=head_toggle(['高風險裝置','未完成安全性更新'],'v8'),cls='card')
+    c9=card(3,'',tools('exp'),panels('v9',[ha,ha]),toggle=head_toggle(['高風險資產 Top5','高風險弱點 Top5'],'v9'),cls='card')
+    css='.hb{display:flex;flex-direction:column;gap:var(--space-xs)}.hb-r{display:grid;grid-template-columns:140px 1fr;gap:var(--space-xs);align-items:center;font:var(--weight-regular) var(--text-caption2)}.hb-t{background:var(--bg-hover);height:16px;border-radius:2px;overflow:hidden}.hb-t i{display:block;height:100%}.tm{display:flex;gap:2px;height:240px}.tm-g{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-h{color:#fff;font:var(--weight-semibold) var(--text-caption2);padding:2px var(--space-xs)}.tm-b{display:flex;gap:2px;flex:1;min-height:0}.tm-big,.tm-s{color:#fff;font:var(--weight-regular) var(--text-cap3);padding:var(--space-xxs);overflow:hidden;filter:saturate(1.05)}.tm-big b,.tm-s b{display:block;font-weight:400}.tm-col{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-s{min-height:0}.tm-big{filter:brightness(1.05)}.tm-g .tm-g{flex:1}'
+    return page('vans','VANS 儀表板',dash(*[x for x in []])+k+dash(c1,c2,c3,c4,c5,c6,c7,c8,c9),css)
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -1035,8 +1062,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
@@ -1047,6 +1074,8 @@ def build():
     k='raven/incident-list.html'; F[k]=F[k].replace(D,'<a class="row-action detail" href="incident-detail.html">詳細資訊</a>').replace('<span class="row-action action">編輯</span>','<a class="row-action action" href="incident-edit.html">編輯</a>').replace('<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增通報</button>','<a class="btn btn-sm btn-secondary" href="incident-edit.html?mode=new"><i class="fa-solid fa-plus"></i> 新增通報</a>')
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
+    DROP=['av','traffic','userportal','heis','av-mgmt','cpe-list','linux-advisory-list','linux-advisory-detail','baseline','software-policy','software-policy-edit','software-policy-detail','device-overview','threat-intel','case-list','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
+    for n in DROP: F.pop(f'raven/{n}.html',None)
     if os.path.isdir(OUT): shutil.rmtree(OUT)
     for p,s in F.items():
         q=os.path.join(OUT,p); os.makedirs(os.path.dirname(q),exist_ok=True); open(q,'w',encoding='utf8').write(s)
