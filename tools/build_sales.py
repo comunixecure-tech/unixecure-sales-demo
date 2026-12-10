@@ -1178,8 +1178,20 @@ def p_resetpw():
     pw=lambda p:f'<input class="input" type="password" placeholder="{p}">'
     return lab_page('resetpw','重設密碼',['系統管理','重設密碼'],sheet('<div class="page-head"><div class="page-head-row"><h1>重設密碼</h1></div></div>'+ffw('原密碼',pw('請輸入原密碼'))+ffw('新密碼',pw('請輸入新密碼'))+ffw('再次輸入新密碼',pw('請再次輸入新密碼'))+'<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="修改密碼">修改密碼</button></div></div>'))
 def p_profile():
-    i=lambda v:f'<input class="input" value="{v}">'
-    return lab_page('profile','修改個人資料',['系統管理','修改個人資料'],sheet('<div class="page-head"><div class="page-head-row"><h1>修改個人資料</h1></div></div>'+ffro('登入帳號','demo01')+ffw('顯示名稱',i('示範使用者'))+ffw('電子郵件信箱',i('demo01@example.org'))+ffro('角色名稱','組織管理者')+'<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="儲存">儲存</button></div></div>'))
+    i=lambda v,ph:f'<input class="input" value="{v}" placeholder="{ph}">'
+    sel=lambda o,c:'<select class="input-native" style="width:100%">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
+    lk=lambda t:f'<span class="lk">{t}</span>'
+    form=(ffw('顯示名稱',i('示範使用者','請輸入顯示名稱'),True,'')+ffw('電子郵件信箱',i('demo01@example.org','請輸入電子郵件信箱'),True,'')
+      +ffw('時區',sel(['UTC+08:00','UTC+09:00','UTC+00:00'],'UTC+08:00'),cls='')+ffw('列表預設顯示數',sel(['5','10','20','100'],'10'),cls='')+ffw('風險視角',sel(['待處置弱點','全部弱點'],'待處置弱點'),cls='')
+      +'<div class="prof-act"><button class="btn btn-primary" data-save>儲存</button></div>')
+    def sec(title,state,steps):
+        return (f'<div class="prof-sec"><div class="prof-head"><h2 class="section-title">{title}</h2><span class="tag tag-danger">{state}</span></div><ol class="prof-steps">'+''.join(f'<li>{x}</li>' for x in steps)+'</ol><div class="prof-act"><button class="btn btn-secondary" data-demo="啟用">啟用</button></div></div>')
+    tfa=sec('雙因子認證目前狀態','不啟用雙因子認證',[f'按下 {lk("啟用")} 按鈕',f'將畫面 {lk("金鑰")} 或 {lk("QRCode")} 輸入於雙因子驗證掃碼器以取得 {lk("驗證碼")}。',f'於畫面 {lk("請輸入驗證碼")} 欄位，輸入從掃碼器取得的 {lk("驗證碼")}，並按下 {lk("送出")} 按鈕。','驗證成功後，雙因子認證開啟。',f'請務必安全保存 {lk("一次性救援碼")}，以便雙因子驗證裝置遺失時使用。'])
+    ms=sec('微軟綁定','不啟用微軟綁定',[f'按下 {lk("啟用")} 按鈕','畫面會切換至登入微軟帳號頁面，請登入您的微軟帳號。','等待更新後會切換回本頁面。'])
+    css='.prof-sec{border-top:1px solid var(--border-default);margin-top:var(--space-xl);padding-top:var(--space-xl)}.prof-head{display:flex;align-items:center;gap:var(--space-s);margin-bottom:var(--space-m)}.prof-head .section-title{margin:0}.prof-steps{margin:0 0 var(--space-m);padding-left:var(--space-xl);font:var(--weight-regular) var(--text-caption)}.prof-steps li{margin:0 0 var(--space-xs)}.prof-steps .lk{color:var(--text-link)}.prof-act{display:flex;justify-content:flex-end;margin-top:var(--space-m)}.prof-steps+.prof-act{margin-top:0}.prof-hint{font:var(--weight-regular) var(--text-caption);color:var(--text-color);margin-left:auto}'
+    head='<div class="page-head"><div class="page-head-row"><h1>修改個人資料</h1><span class="prof-hint"><span class="req" style="color:var(--tag-red-text)">*</span>為必填選項</span></div></div>'
+    js='<script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){toast("已儲存個人資料")}})</script>'
+    return page('profile','修改個人資料',sheet(head+'<form class="form-ll" onsubmit="return false">'+form+'</form>'+tfa+ms),css,extra_js=DEMO_JS+js,pg='profile',crumbs=['系統管理','修改個人資料'],tabs=False)
 
 # ---------------- 產生 ----------------
 def build():
