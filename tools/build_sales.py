@@ -158,6 +158,12 @@ def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=
 <script>window.uiShell={{brand:'',logo:{LOGO_HTML!r},menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
+<script>(function(){{var K='rv_pp';function tbl(chip){{var bar=chip.closest('.toolbar,.bulk-bar,.toolbar-flow,.dash-filters')||chip.parentElement,el=bar.nextElementSibling;while(el&&!(el.classList.contains('table')||el.querySelector('.table')))el=el.nextElementSibling;return el&&(el.classList.contains('table')?el:el.querySelector('.table'))}}
+function lim(chip,n){{var t=tbl(chip);if(!t)return;[].slice.call(t.querySelectorAll('tbody>tr')).filter(function(r){{return !r.classList.contains('subrow')&&!r.classList.contains('group-row')}}).forEach(function(r,i){{r.style.display=i<n?'':'none'}})}}
+function chips(){{return document.querySelectorAll('.chip.setting[data-field="每頁顯示"]')}}
+var n=parseInt(localStorage.getItem(K)||'',10);
+if(n)chips().forEach(function(c){{var tn=c.firstChild;if(tn&&tn.nodeType==3)tn.nodeValue='每頁顯示：'+n+' 筆 ';[].forEach.call(c.querySelectorAll('.chip-menu div'),function(d){{d.classList.toggle('current',d.textContent.trim()==n+' 筆')}});lim(c,n)}});
+document.addEventListener('click',function(e){{var d=e.target.closest('.chip-menu div'),c=d&&d.closest('.chip.setting[data-field="每頁顯示"]');if(c){{var v=parseInt(d.textContent,10);if(v)lim(c,v)}}}})}})()</script>
 <script>(function(){{var t=document.querySelector(".content>.page-tabs"),n=document.querySelector(".nav"),b=n&&n.querySelector(".breadcrumb");if(t&&b){{b.replaceWith(t)}}}})()</script>
 <script>(function(){{var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){{if(!el.classList.contains('child'))G.push({{h:el,k:[]}});else if(G.length)G[G.length-1].k.push(el)}});
 G.forEach(function(g){{var h=g.h;if(!g.k.length){{if(h.tagName!='A')h.title='示範版未開放';return}}h.classList.add('grp');h.style.opacity=1;h.style.cursor='pointer';var open=g.k.some(function(k){{return k.classList.contains('current')}});function set(o){{g.k.forEach(function(k){{k.style.display=o?'':'none'}});h.classList.toggle('is-open',o)}}set(open);h.addEventListener('click',function(e){{e.preventDefault();open=!open;set(open)}})}})}})()</script>
@@ -1182,7 +1188,7 @@ def p_profile():
     sel=lambda o,c:'<select class="input-native" style="width:100%">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
     lk=lambda t:f'<span class="lk">{t}</span>'
     form=(ffw('顯示名稱',i('示範使用者','請輸入顯示名稱'),True,'')+ffw('電子郵件信箱',i('demo01@example.org','請輸入電子郵件信箱'),True,'')
-      +ffw('時區',sel(['UTC+08:00','UTC+09:00','UTC+00:00'],'UTC+08:00'),cls='')+ffw('列表預設顯示數',sel(['5','10','20','100'],'10'),cls='')+ffw('風險視角',sel(['待處置弱點','全部弱點'],'待處置弱點'),cls='')
+      +ffw('時區',sel(['UTC+08:00','UTC+09:00','UTC+00:00'],'UTC+08:00'),cls='')+ffw('列表預設顯示數',sel(['5','10','20','100'],'10').replace('<select','<select id="ppSel"'),cls='')+ffw('風險視角',sel(['待處置弱點','全部弱點'],'待處置弱點'),cls='')
       +'<div class="prof-act"><button class="btn btn-primary" data-save>儲存</button></div>')
     def sec(title,state,steps):
         return (f'<div class="prof-sec"><div class="prof-head"><h2 class="section-title">{title}</h2><span class="tag tag-danger">{state}</span></div><ol class="prof-steps">'+''.join(f'<li>{x}</li>' for x in steps)+'</ol><div class="prof-act"><button class="btn btn-secondary" data-demo="啟用">啟用</button></div></div>')
@@ -1190,7 +1196,7 @@ def p_profile():
     ms=sec('微軟綁定','不啟用微軟綁定',[f'按下 {lk("啟用")} 按鈕','畫面會切換至登入微軟帳號頁面，請登入您的微軟帳號。','等待更新後會切換回本頁面。'])
     css='.prof-sec{border-top:1px solid var(--border-default);margin-top:var(--space-xl);padding-top:var(--space-xl)}.prof-head{display:flex;align-items:center;gap:var(--space-s);margin-bottom:var(--space-m)}.prof-head .section-title{margin:0}.prof-steps{margin:0 0 var(--space-m);padding-left:var(--space-xl);font:var(--weight-regular) var(--text-caption)}.prof-steps li{margin:0 0 var(--space-xs)}.prof-steps .lk{color:var(--text-link)}.prof-act{display:flex;justify-content:flex-end;margin-top:var(--space-m)}.prof-steps+.prof-act{margin-top:0}.prof-hint{font:var(--weight-regular) var(--text-caption);color:var(--text-color);margin-left:auto}'
     head='<div class="page-head"><div class="page-head-row"><h1>修改個人資料</h1><span class="prof-hint"><span class="req" style="color:var(--tag-red-text)">*</span>為必填選項</span></div></div>'
-    js='<script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){toast("已儲存個人資料")}})</script>'
+    js='<script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){localStorage.setItem("rv_pp",document.getElementById("ppSel").value);toast("已儲存個人資料")}});var v=localStorage.getItem("rv_pp");if(v)document.getElementById("ppSel").value=v</script>'
     return page('profile','修改個人資料',sheet(head+'<form class="form-ll" onsubmit="return false">'+form+'</form>'+tfa+ms),css,extra_js=DEMO_JS+js,pg='profile',crumbs=['系統管理','修改個人資料'],tabs=False)
 
 # ---------------- 產生 ----------------
