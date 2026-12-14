@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../assets/kit.css">
 <script src="https://kit.fontawesome.com/ad292225f2.js" crossorigin="anonymous"></script>
 <style>
+.app.is-slim{grid-template-columns:64px 1fr}.is-slim .menu-base{justify-content:center;padding:0;gap:0;cursor:pointer}.is-slim .menu-base .logo{width:auto}.is-slim .brand-text,.is-slim .menu-base .collapse,.is-slim .menu-item .label,.is-slim .menu-item .chevron,.is-slim .menu-item.child{display:none}.is-slim .menu-item{justify-content:center;padding-left:0;padding-right:0}.is-slim .menu-item :is(.fa-solid,svg):first-child{width:auto;font-size:16px}.is-slim .menu-list{overflow-x:hidden}
 .content>.page-tabs{margin:calc(-1*var(--space-m)) calc(-1*var(--space-m)) var(--space-m);padding:0 var(--space-m);background:var(--bg-default);box-shadow:var(--shadow-nav)}
 .content>.page-tabs .page-tab{margin-bottom:0;padding:var(--space-s) 2px}
 .table.scroll-x td{white-space:nowrap}
@@ -47,6 +48,14 @@
 {child:true,label:'組織管理',page:'org',href:'org.html'},{child:true,label:'群組管理',page:'group',href:'group.html'},{child:true,label:'重設密碼',page:'resetpw',href:'reset-password.html'},{child:true,label:'修改個人資料',page:'profile',href:'profile.html'},{child:true,label:'人員基本資料管理',page:'staff',href:'staff.html'},{child:true,label:'操作紀錄',page:'oplog',href:'op-log.html'},{child:true,label:'系統健康狀態檢查',page:'health',href:'system-health.html'},{child:true,label:'關於本系統',page:'about',href:'about.html'}],pages:{alertlist:{crumbs:['資訊資產管理', {'label': '警示列表', 'href': 'alert-list.html'}, 'yh-pc-0231 的詳細資訊']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
+<script>(function(){[].forEach.call(document.querySelectorAll('.table'),function(w){var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={},x=0;hs.forEach(function(h){off[h.cellIndex]=x;x+=h.getBoundingClientRect().width});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){c.style.left=off[c.cellIndex]+'px'})})})()</script>
+<script>(function(){var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
+function set(v){app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}
+[].forEach.call(document.querySelectorAll('.menu-list>.menu-item:not(.child)'),function(m){var l=m.querySelector('.label');if(l)m.title=l.textContent});
+if(localStorage.getItem(K))set(true);
+document.addEventListener('click',function(e){var c=e.target.closest('.menu-base .collapse');if(c){e.preventDefault();set(true);return}
+if(app.classList.contains('is-slim')){if(e.target.closest('.menu-base')){set(false);return}
+var m=e.target.closest('.menu-list>.menu-item:not(.child)');if(m&&m.tagName!='A'){var n=m.nextElementSibling;if(n&&n.classList.contains('child')&&n.href){e.stopImmediatePropagation();e.preventDefault();location.href=n.href}}}},true)})()</script>
 <script>(function(){var K='rv_pp';function tbl(chip){var bar=chip.closest('.toolbar,.bulk-bar,.toolbar-flow,.dash-filters')||chip.parentElement,el=bar.nextElementSibling;while(el&&!(el.classList.contains('table')||el.querySelector('.table')))el=el.nextElementSibling;return el&&(el.classList.contains('table')?el:el.querySelector('.table'))}
 function lim(chip,n){var t=tbl(chip);if(!t)return;[].slice.call(t.querySelectorAll('tbody>tr')).filter(function(r){return !r.classList.contains('subrow')&&!r.classList.contains('group-row')}).forEach(function(r,i){r.style.display=i<n?'':'none'})}
 function chips(){return document.querySelectorAll('.chip.setting[data-field="每頁顯示"]')}

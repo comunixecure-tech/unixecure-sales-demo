@@ -103,6 +103,7 @@ def filters(kind='full',cbs=(('僅顯示上架裝置',1),('包含子單位',0)))
     tg='<div class="view-toggle"><button class="btn btn-sm btn-primary">CVSS</button><button class="btn btn-sm btn-secondary">EPSS</button></div>' if kind=='score' else ''
     return f'<div class="dash-filters filter-chips">{tg}{date}{unit}{cb}<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="進階篩選" aria-label="進階篩選"><i class="fa-solid fa-filter"></i></button></div>'
 PAGE_CSS='''
+.app.is-slim{grid-template-columns:64px 1fr}.is-slim .menu-base{justify-content:center;padding:0;gap:0;cursor:pointer}.is-slim .menu-base .logo{width:auto}.is-slim .brand-text,.is-slim .menu-base .collapse,.is-slim .menu-item .label,.is-slim .menu-item .chevron,.is-slim .menu-item.child{display:none}.is-slim .menu-item{justify-content:center;padding-left:0;padding-right:0}.is-slim .menu-item :is(.fa-solid,svg):first-child{width:auto;font-size:16px}.is-slim .menu-list{overflow-x:hidden}
 .content>.page-tabs{margin:calc(-1*var(--space-m)) calc(-1*var(--space-m)) var(--space-m);padding:0 var(--space-m);background:var(--bg-default);box-shadow:var(--shadow-nav)}
 .content>.page-tabs .page-tab{margin-bottom:0;padding:var(--space-s) 2px}
 .table.scroll-x td{white-space:nowrap}
@@ -158,6 +159,14 @@ def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=
 <script>window.uiShell={{brand:'',logo:{LOGO_HTML!r},menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
+<script>(function(){{[].forEach.call(document.querySelectorAll('.table'),function(w){{var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={{}},x=0;hs.forEach(function(h){{off[h.cellIndex]=x;x+=h.getBoundingClientRect().width}});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){{c.style.left=off[c.cellIndex]+'px'}})}})}})()</script>
+<script>(function(){{var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
+function set(v){{app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}}
+[].forEach.call(document.querySelectorAll('.menu-list>.menu-item:not(.child)'),function(m){{var l=m.querySelector('.label');if(l)m.title=l.textContent}});
+if(localStorage.getItem(K))set(true);
+document.addEventListener('click',function(e){{var c=e.target.closest('.menu-base .collapse');if(c){{e.preventDefault();set(true);return}}
+if(app.classList.contains('is-slim')){{if(e.target.closest('.menu-base')){{set(false);return}}
+var m=e.target.closest('.menu-list>.menu-item:not(.child)');if(m&&m.tagName!='A'){{var n=m.nextElementSibling;if(n&&n.classList.contains('child')&&n.href){{e.stopImmediatePropagation();e.preventDefault();location.href=n.href}}}}}}}},true)}})()</script>
 <script>(function(){{var K='rv_pp';function tbl(chip){{var bar=chip.closest('.toolbar,.bulk-bar,.toolbar-flow,.dash-filters')||chip.parentElement,el=bar.nextElementSibling;while(el&&!(el.classList.contains('table')||el.querySelector('.table')))el=el.nextElementSibling;return el&&(el.classList.contains('table')?el:el.querySelector('.table'))}}
 function lim(chip,n){{var t=tbl(chip);if(!t)return;[].slice.call(t.querySelectorAll('tbody>tr')).filter(function(r){{return !r.classList.contains('subrow')&&!r.classList.contains('group-row')}}).forEach(function(r,i){{r.style.display=i<n?'':'none'}})}}
 function chips(){{return document.querySelectorAll('.chip.setting[data-field="每頁顯示"]')}}
@@ -850,7 +859,7 @@ def p_incdetail():
       +f'<div class="section inc-sec"><div class="section-title">資安事件通報事項</div>'+ddl([('資料來源','MDE'),('事件編號','254545 <button class="btn btn-sm btn-secondary" style="margin-left:var(--space-xs)">查看關聯分析圖</button>'),('監控人員','資安監控中心 值班人員'),('事件發生時間','2026/11/06 15:35:20'),('事件說明',INC_DESC)])+f'<h4 class="swp-sub">來源</h4>{src_table()}'+ddl([('可能影響範圍及損失評估','帳號遭冒用，可能造成內部資料外洩'),('建議應變措施',SUGG)])+'</div>'
       +S('資通安全事件資料',[('機密性衝擊',lv('機密性衝擊',2)),('完整性衝擊',lv('完整性衝擊',2)),('可用性衝擊',lv('可用性衝擊',2)),('事件分類','非法入侵'),('破壞程度','其他')],'<p class="inc-note-hint">資安事件影響等級為機密性、完整性以及可用性衝擊最嚴重者</p>')
       +f'<div class="section inc-sec"><div class="section-title">附件</div>{files}</div>')
-    head=f'<div class="page-head"><div class="page-head-row"><h1>{INC_ID} 詳細資訊</h1><div class="page-head-actions"><span class="dash-note" style="font-size:var(--text-caption2)">上次發送時間 2026/11/06 16:02</span><a class="btn btn-secondary" href="incident-edit.html"><i class="fa-solid fa-pen"></i> 編輯</a><a class="btn btn-primary" href="incident-send.html"><i class="fa-solid fa-paper-plane"></i> 發送通報</a></div></div></div>'
+    head=f'<div class="page-head"><div class="page-head-row"><h1>{INC_ID} 詳細資訊</h1><div class="page-head-actions"><span class="dash-note" style="font-size:var(--text-caption2)">上次發送時間 2026/11/06 16:02</span></div></div></div>'
     s1=f'<div class="sheet">{head}{main}<div class="sheet-footer"><a class="btn btn-secondary" href="incident-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
     st=lambda t,c:f'<span class="tag tag-{c}">{t}</span>'
     hist=mtable(['變更時間','人員','狀態'],[['2026/11/06 15:40','林專員｜資安服務台',st('待處理','info')],['2026/11/06 16:02','林專員｜資安服務台',st('已通知','gray')],['2026/11/06 17:15','陳工程師｜維運人員',st('處理中','warning')],['2026/11/07 10:20','林專員｜資安服務台',st('已完成','success')]])
@@ -1199,6 +1208,32 @@ def p_profile():
     js='<script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){localStorage.setItem("rv_pp",document.getElementById("ppSel").value);toast("已儲存個人資料")}});var v=localStorage.getItem("rv_pp");if(v)document.getElementById("ppSel").value=v</script>'
     return page('profile','修改個人資料',sheet(head+'<form class="form-ll" onsubmit="return false">'+form+'</form>'+tfa+ms),css,extra_js=DEMO_JS+js,pg='profile',crumbs=['系統管理','修改個人資料'],tabs=False)
 
+
+FREEZE={'device-list':[0,1,2],'alert-list':[0],'software-list':[0],'cve-list':[0],'ms-update-list':[0],'report':[0],'vans-report':[0],'vans-log':[0],'org':[0],'group':[0],'staff':[0],'incident-list':[0]}
+def add_cls(attrs,c):
+    m=re.search(r'class="([^"]*)"',attrs)
+    if m:
+        if c in m.group(1).split(): return attrs
+        return attrs.replace(m.group(0),f'class="{m.group(1)} {c}"',1)
+    return attrs+f' class="{c}"'
+def freeze_main(html,left):
+    """主表格：名稱欄（含它左邊的勾選欄）凍結在最左、操作欄凍結在最右"""
+    i=html.find('<div class="table scroll-x"')
+    if i<0: return html
+    a=html.find('<table',i); b=html.find('</table>',a)
+    t=html[a:b]
+    def row(m):
+        cells=[0]
+        def cell(c):
+            k=cells[0]; cells[0]+=1
+            attrs=c.group(2)
+            if k in left: attrs=add_cls(attrs,'sticky-l')
+            if 'col-actions' in attrs: attrs=add_cls(attrs,'sticky-r')
+            return f'<{c.group(1)}{attrs}>'
+        return re.sub(r'<(th|td)([^>]*)>',cell,m.group(0))
+    t=re.sub(r'<tr[^>]*>.*?</tr>',row,t,flags=re.S)
+    return html[:a]+t+html[b:]
+
 # ---------------- 產生 ----------------
 def build():
     F={}
@@ -1214,16 +1249,18 @@ def build():
     pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_report(),p_vansreport(),p_vansset(),p_vansnotify(),p_vanslog(),p_org(),p_group(),p_staff(),p_oplog(),p_health(),p_about(),p_resetpw(),p_profile(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
     names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','report','vans-report','vans-settings','vans-notify','vans-log','org','group','staff','op-log','system-health','about','reset-password','profile','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
+    for n,l in FREEZE.items():
+        if f'raven/{n}.html' in F: F[f'raven/{n}.html']=freeze_main(F[f'raven/{n}.html'],l)
     D='<span class="row-action detail" data-open="#rowDrawer">詳細資訊</span>'
     for n,h in [('software-list','software-detail.html'),('cve-list','cve-detail.html')]:
         k=f'raven/{n}.html'; F[k]=F[k].replace(D,f'<a class="row-action detail" href="{h}">詳細資訊</a>')
     for n,h,t in [('ms-update-list','ms-update-detail.html','KB5075838'),('linux-advisory-list','linux-advisory-detail.html','8064-1')]:
         k=f'raven/{n}.html'; F[k]=F[k].replace(f'<a class="row-action detail" href="#">{t}</a>',f'<a class="row-action detail" href="{h}">{t}</a>')
     k='raven/software-policy.html'; F[k]=F[k].replace(D,'<a class="row-action detail" href="software-policy-detail.html">詳細資訊</a>').replace('<span class="row-action action">編輯</span>','<a class="row-action action" href="software-policy-edit.html?mode=edit">編輯</a>').replace('<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增政策</button>','<a class="btn btn-sm btn-secondary" href="software-policy-edit.html"><i class="fa-solid fa-plus"></i> 新增政策</a>')
-    k='raven/incident-list.html'; F[k]=F[k].replace(D,'<a class="row-action detail" href="incident-detail.html">詳細資訊</a>').replace('<span class="row-action action">編輯</span>','<a class="row-action action" href="incident-edit.html">編輯</a>').replace('<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增通報</button>','<a class="btn btn-sm btn-secondary" href="incident-edit.html?mode=new"><i class="fa-solid fa-plus"></i> 新增通報</a>')
+    k='raven/incident-list.html'; F[k]=F[k].replace(D,'<a class="row-action detail" href="incident-detail.html">詳細資訊</a>').replace('<span class="row-action action">編輯</span>','').replace('<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增通報</button>','')
     # 還沒做的分頁連到第一頁，之後補
     F['index.html']='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=raven/overview.html"><title>RAVEN 示範</title></head><body></body></html>\n'
-    DROP=['av','traffic','userportal','heis','av-mgmt','cpe-list','linux-advisory-list','linux-advisory-detail','baseline','software-policy','software-policy-edit','software-policy-detail','device-overview','threat-intel','case-list','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
+    DROP=['incident-edit','incident-send','incident-sources','av','traffic','userportal','heis','av-mgmt','cpe-list','linux-advisory-list','linux-advisory-detail','baseline','software-policy','software-policy-edit','software-policy-detail','device-overview','threat-intel','case-list','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n in DROP: F.pop(f'raven/{n}.html',None)
     if os.path.isdir(OUT): shutil.rmtree(OUT)
     for p,s in F.items():
