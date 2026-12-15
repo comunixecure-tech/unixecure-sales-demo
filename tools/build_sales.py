@@ -181,6 +181,7 @@ nodes.forEach(function(x){{x[0].textContent=sc(x[1],f,x[0].classList.contains('k
 [].forEach.call(document.querySelectorAll('.table'),function(w){{var ths=[].slice.call(w.querySelectorAll('thead th'));var k=-1;ths.forEach(function(h,i){{if(k<0&&h.textContent.trim().indexOf('單位名稱')==0)k=i}});if(k<0)return;[].forEach.call(w.querySelectorAll('tbody>tr'),function(r){{var c=r.children[k];if(!c)return;r.style.display=(!us.length||us.indexOf(c.textContent.trim())>-1)?'':'none'}})}})}}
 document.addEventListener('click',function(e){{var t=e.target.closest('.dash-filters .chip.tgl');if(t){{t.classList.toggle('on');setTimeout(run,0);return}}if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .chip-menu label,.dash-filters .view-toggle .btn'))setTimeout(run,0)}});
 bar.addEventListener('change',function(){{setTimeout(run,0)}})}})()</script>
+{chart_js()}
 <script>(function(){{[].forEach.call(document.querySelectorAll('.table'),function(w){{var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={{}},x=0;hs.forEach(function(h){{off[h.cellIndex]=x;x+=h.getBoundingClientRect().width}});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){{c.style.left=off[c.cellIndex]+'px'}})}})}})()</script>
 <script>(function(){{var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
 function set(v){{app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}}
@@ -232,19 +233,37 @@ def wire(body,kpimap):
     body=re.sub(r'(<td[^>]*>)(yh-(?:pc|sv)-\d+)(</td>)',r'\1<span class="row-action detail" data-open="#devDrawer">\2</span>\3',body)
     return body
 def wire_alert_names(h): return h
+def ch(h,key):
+    return re.sub(r'<(div|svg) class="(chart-bars is-stacked|chart-area|chart-donut-wrap)"',lambda m:f'<{m.group(1)} data-ch="{key}" class="{m.group(2)}"',h,count=1)
+def chart_js():
+    import random as _r
+    r=_r.Random(20261215)
+    w=[9,8,7,6,5,5,4,3]  # 各單位權重
+    al=[]
+    for _ in range(300):
+        d=min(89,int(r.expovariate(1/38)))
+        u=r.choices(range(8),weights=w)[0]
+        sev=r.choices(range(5),weights=[5,14,28,35,18])[0]
+        al.append([d,u,sev,r.randrange(6),r.choices(range(4),weights=[8,5,6,3])[0]])
+    devs=[]
+    for _ in range(120):
+        u=r.choices(range(8),weights=w)[0]
+        devs.append([u,r.choices(range(6),weights=[4,2,1,2,1,5])[0],r.choices(range(4),weights=[2,6,8,10])[0]]+[int(r.expovariate(1/x)) for x in (40,320,520,380)])
+    data=_json.dumps({'units':UNITS,'alerts':al,'devs':devs,'srcs':['AAD','MDO','MDE','MDI'],'cats':['探索','憑證存取','威脅管理','外流','資訊控管','初始存取'],'oss':['MacOS Sequoia','MacOS Golden Gate','MacOS Sonoma','MacOS Tahoe','MacOS Ventura','Windows 11']},ensure_ascii=False,separators=(',',':'))
+    return '<script>'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'dash_charts.js'),encoding='utf-8').read().replace('__DATA__',data)+'</script>'
 def p_overview():
     k=kpis(kpi('今日警示',('5','高風險','is-danger','總數 35')),
            kpi('總警示數',('35','高風險','is-danger','總數 3,454')),
            kpi('裝置總數',('11','高曝險','is-danger','總數 13')),
            kpi('Agent 狀態',('2','異常','is-danger','總數 13')))
-    dist=card(3,'警示數量分佈',tools('table','pie','exp'),stacked(DAYS,ALERT_DAY,SEVCOL,5,200)+SEVLEG)
-    trend=card(3,'警示數量趨勢圖',tools('table','exp'),area([[1,2,3,2,4,1,2,3],[0,1,0,2,3,4,1,0],[1,1,2,3,1,2,2,1]],[SEVC['資訊'],SEVC['高'],SEVC['中']],h=200)+SEVLEG)
+    dist=card(3,'警示數量分佈',tools('table','pie','exp'),ch(stacked(DAYS,ALERT_DAY,SEVCOL,5,200),'alertday')+SEVLEG)
+    trend=card(3,'警示數量趨勢圖',tools('table','exp'),ch(area([[1,2,3,2,4,1,2,3],[0,1,0,2,3,4,1,0],[1,1,2,3,1,2,2,1]],[SEVC['資訊'],SEVC['高'],SEVC['中']],h=200),'alerttrend')+SEVLEG)
     ev=[('Unfamiliar sign-in properties','214','高','初始存取','AAD Identity Protection','帳戶 1'),('External user file activity','232','低','初始存取','MDO','信箱 1'),('Unfamiliar sign-in properties','352','中','資訊控管','AAD Identity Protection','帳戶 1'),('External user file activity','923','嚴重','資訊控管','MDO','信箱 1')]
     tt=table(['項','警示名稱','事件編號','風險等級','類別','偵測來源','受影響'],[[i+1,'<span class="row-action detail" data-open="#alertDrawer2">'+a_+'</span>',b_,tag(c_),d_,e_,f_] for i,(a_,b_,c_,d_,e_,f_) in enumerate(ev)],['48px',None,'96px','96px','110px','190px','96px'])
     alist=ctog(3,'ova',['警示資料列表','受影響裝置'],tools('exp'),[dtbl(tt),dev_table()]).replace('chart-card','card',1)
     heat=card(3,'MITRE ATT&CK 攻擊技術類型',tools('exp'),mitre())
-    src=card(3,'警示來源類型分布',tools('table','pie','exp'),stacked(['AAD','MDO','MDE','MDI'],[[8],[5],[6],[3]],[CH[1]],9,200))
-    osd=card(3,'作業系統及版本分佈',tools('table','pie','exp'),pie([('MacOS Sequoia',4,CH[0]),('MacOS Golden Gate',2,CH[1]),('MacOS Sonoma',1,CH[2]),('MacOS Tahoe',2,CH[3]),('MacOS Ventura',1,CH[4]),('Windows 11',3,CH[5])],donut=False,size=160))
+    src=card(3,'警示來源類型分布',tools('table','pie','exp'),ch(stacked(['AAD','MDO','MDE','MDI'],[[8],[5],[6],[3]],[CH[1]],9,200),'alertsrc'))
+    osd=card(3,'作業系統及版本分佈',tools('table','pie','exp'),ch(pie([('MacOS Sequoia',4,CH[0]),('MacOS Golden Gate',2,CH[1]),('MacOS Sonoma',1,CH[2]),('MacOS Tahoe',2,CH[3]),('MacOS Ventura',1,CH[4]),('Windows 11',3,CH[5])],donut=False,size=160),'osdist'))
     trend=trend.replace('<div class="chart-card"','<div class="chart-card" data-open="#alertDrawer2" style="cursor:pointer"',1) if '<div class="chart-card"' in trend else trend
     osd=osd.replace('<div class="chart-donut-wrap"','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer"',1)
     return page('overview','資產狀態總覽',wire(lab_filters()+k+dash(dist,trend,alist,heat,src,osd),[('今日警示','alertDrawer'),('總警示數','alertDrawer'),('裝置總數','kpiDev'),('Agent 狀態','kpiDev')]),'',after=risk_overlays())
@@ -255,10 +274,10 @@ def p_alerts():
     ev=[('Unfamiliar sign-in properties','214','高','初始存取','AAD Identity Protection','帳戶 1'),('External user file activity','232','低','初始存取','MDO','信箱 1'),('Unfamiliar sign-in properties','352','中','資訊控管','AAD Identity Protection','帳戶 1'),('External user file activity','923','嚴重','資訊控管','MDO','信箱 1')]
     tt=dtbl(table(['項','警示名稱','事件編號','嚴重性','類別','偵測來源','受影響'],[[i+1,'<span class="row-action detail" data-open="#alertDrawer2">'+a_+'</span>',b_,tag(c_),d_,e_,f_] for i,(a_,b_,c_,d_,e_,f_) in enumerate(ev)],['48px',None,'96px','96px','110px','190px','96px']))
     typ=card(3,'',tools('table','pie','exp'),panels('at',[
-        stacked(['探索','憑證存取','威脅管理','外流','資訊控管','初始存取'],[[3.3],[3.3],[2.5],[5.9],[3.3],[4.2]],[CH[0]],7,170).replace('is-stacked','is-stacked is-mono'),
-        stacked(['AAD','MDO','MDE','MDI'],[[8],[5],[6],[3]],[CH[1]],9,170)]),toggle=head_toggle(['警示類型分佈圖','警示來源類型分布'],'at'))
-    trend=card(3,'警示數量趨勢圖',tools('table','exp'),area([[1,2,3,2,4,1,2,3],[0,1,0,2,3,4,1,0],[1,1,2,3,1,2,2,1]],[SEVC['資訊'],SEVC['高'],SEVC['中']],h=170)+SEVLEG)
-    dist=card(3,'警示數量分佈圖',tools('table','pie','exp'),stacked(DAYS,ALERT_DAY,SEVCOL,5,200)+SEVLEG)
+        ch(stacked(['探索','憑證存取','威脅管理','外流','資訊控管','初始存取'],[[3.3],[3.3],[2.5],[5.9],[3.3],[4.2]],[CH[0]],7,170).replace('is-stacked','is-stacked is-mono'),'alerttype'),
+        ch(stacked(['AAD','MDO','MDE','MDI'],[[8],[5],[6],[3]],[CH[1]],9,170),'alertsrc')]),toggle=head_toggle(['警示類型分佈圖','警示來源類型分布'],'at'))
+    trend=card(3,'警示數量趨勢圖',tools('table','exp'),ch(area([[1,2,3,2,4,1,2,3],[0,1,0,2,3,4,1,0],[1,1,2,3,1,2,2,1]],[SEVC['資訊'],SEVC['高'],SEVC['中']],h=170),'alerttrend')+SEVLEG)
+    dist=card(3,'警示數量分佈圖',tools('table','pie','exp'),ch(stacked(DAYS,ALERT_DAY,SEVCOL,5,200),'alertday')+SEVLEG)
     lst=card(3,'',tools('exp'),panels('al',[tt,dev_table()]),toggle=head_toggle(['警示資料列表','受影響裝置'],'al'),cls='card')
     body=f'<div class="lab2"><div>{k}{typ}{trend}</div><div>{dist}{lst}</div></div>'
     return page('alerts','警示儀表板',wire(lab_filters(cbs=(('僅顯示上架裝置',1),('包含子單位',0)))+body,[('今日警示','alertDrawer'),('總警示數','alertDrawer')]),LAB2_CSS,after=risk_overlays())
@@ -267,8 +286,8 @@ def p_devices():
     k=kpis(kpi('裝置總數',('13','','',None)),kpi('高曝險裝置數',('11','高曝險','is-danger',None)),kpi('高風險軟體數',('23','','is-danger','總數 1,762')),kpi('Agent 狀態',('2','異常','is-danger','總數 13')))
     c1=card(2,'',tools('table','pie','exp'),panels('dv',[pie([('銀河市政府',100,CH[0])],donut=False,size=150),pie([('Nova Browser',60,CH[0]),('Nova Office',40,CH[2])],donut=False,size=150)]),toggle=head_toggle(['高曝險裝置數量分佈','高風險軟體分佈'],'dv'))
     c2=card(2,'弱點年度數量統計圖',tools('table','exp'),area([[2,5,40,60,30],[5,20,90,140,270],[10,30,150,430,470],[0,2,10,25,20]],[CH[0],CH[1],CH[2],CH[3]],h=170)+legend([('低',CH[0]),('中',CH[1]),('高',CH[2]),('嚴重',CH[3])]))
-    c3=card(2,'作業系統及版本分佈',tools('table','pie','exp'),stacked(['銀河市政府'],[[3,2,2,2,1,3]],[CH[0],CH[1],CH[2],CH[3],CH[4],CH[5]],15,170)+legend([('MacOS Sequoia',CH[0]),('MacOS Golden Gate',CH[1]),('MacOS Sonoma',CH[2]),('MacOS Tahoe',CH[3]),('MacOS Ventura',CH[4]),('Windows 11',CH[5])]))
-    c4=card(3,'弱點風險指數分佈圖',tools('table','pie','exp'),stacked(['低','中','高','嚴重'],[[120],[80],[40],[12]],[CH[0]],140,200))
+    c3=card(2,'作業系統及版本分佈',tools('table','pie','exp'),ch(stacked(['銀河市政府'],[[3,2,2,2,1,3]],[CH[0],CH[1],CH[2],CH[3],CH[4],CH[5]],15,170),'devos')+legend([('MacOS Sequoia',CH[0]),('MacOS Golden Gate',CH[1]),('MacOS Sonoma',CH[2]),('MacOS Tahoe',CH[3]),('MacOS Ventura',CH[4]),('Windows 11',CH[5])]))
+    c4=card(3,'弱點風險指數分佈圖',tools('table','pie','exp'),ch(stacked(['低','中','高','嚴重'],[[120],[80],[40],[12]],[CH[0]],140,200),'devrisk'))
     c5=ctog(3,'dt',['高曝險裝置','高風險軟體'],tools('exp'),[dev_table(),dev_table()]).replace('chart-card','card',1)
     return page('devices','裝置儀表板',wire(lab_filters()+k+dash(c1,c2,c3,c4,c5),[('高曝險裝置數','kpiDev'),('高風險軟體數','kpiSw'),('Agent 狀態','kpiDev')]),'',after=risk_overlays())
 
@@ -334,7 +353,7 @@ def wide_tbl(h,minw=1700,sticky=(0,1)):
     return re.sub(r'<tr>.*?</tr>',row,h,flags=re.S)
 def p_risk():
     f=filters('score',(('',0),)).replace('<label class="checkbox-row"><input type="checkbox"> </label>','')
-    donut=card(2,'曝險弱點總覽',tools('exp'),pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]))
+    donut=card(2,'曝險弱點總覽',tools('exp'),ch(pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]),'vulsev'))
     k=kpis(kpi('高曝險裝置',('18','','is-warning','總數 3,454')),kpi('高曝險軟體',('1,094','','is-warning','總數 3,454')),kpi('KEV 指數',('4,234','','','總數 3,454')),kpi('EPSS ≥ 88%',('1,494','','is-danger','總數 3,454')),cls='is-wrap')
     top=[('CVE-2023-45678','嚴重 20',None,10.0,'100%','+0%'),('CVE-2023-45679','嚴重 19','KEV',9.99,'99.9%','+99.1%'),('CVE-2023-45680','高 17.8','KEV',9.98,'88.8%','−2%'),('CVE-2023-45681','高 17','KEV',8.0,'28%','−2%'),('CVE-2023-45682','中 15','KEV',5,'55.2%','+3.2%'),('CVE-2023-45683','中 13',None,4.9,'12.2%','+10.5%'),('CVE-2023-45684','中 10','KEV',4.3,'1%','+0%'),('CVE-2023-45685','中 8','KEV',4,'55.9%','−34.5%'),('CVE-2023-45686','低 3',None,3.9,'12.1%','+3.2%'),('CVE-2023-45687','低 2','KEV',0.1,'0%','−9.5%')]
     def cve(i,t):
