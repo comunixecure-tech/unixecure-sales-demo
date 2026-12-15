@@ -317,7 +317,10 @@ def risk_overlays():
     o+=drawer('alertDrawer','警示',f'<h3 class="section-title">總警示數</h3><p style="margin-bottom:var(--space-xs)"><span class="kpi-num is-warning" style="font:var(--weight-semibold) var(--text-heading)">3</span> <span class="dash-note">總數 33,454</span></p><p style="margin-bottom:var(--space-m)">{sevtags(("嚴重 0","critical"),("高 3","danger"),("中 0","warning"),("低 0","success"))}</p><h3 class="section-title">Top 10 警示</h3>{atb}',FIRST_FOOT)
     atb2=table(['IP','裝置名稱','風險等級','警示編號'],[['192.0.2.'+str(30+i),f'<span class="row-action detail" data-open="#devDrawer">yh-pc-0{230+i}</span>','–','da63'+str(i)] for i in range(5)],['120px',None,'90px','100px'])
     o1b=drawer('alertDrawer2','警示趨勢 － 圖表詳細資訊',dl(('事件編號','1116'),('風險等級','<span class="tag tag-critical">嚴重</span>'),('類別','Malware'),('偵測來源','XDR Agent'),('上次活動','2026/12/10 16:23:02'))+'<div class="section"><h3 class="section-title">受影響裝置</h3>'+atb2+'</div>','<button class="btn btn-secondary" data-close>返回</button>'+CLOSE)
-    return o+o1b+o2
+    for d_,pg in (('devDrawer','device-detail'),('swDrawer','software-detail'),('cveDrawer','cve-detail')):
+        o1b=o1b.replace(f'<span class="row-action detail" data-open="#{d_}">',f'<span class="row-action detail" data-go="{pg}.html">')
+        o2=o2.replace(f'<span class="row-action detail" data-open="#{d_}">',f'<span class="row-action detail" data-go="{pg}.html">')
+    return o+o1b+o2+'<script>document.addEventListener("click",function(e){var a=e.target.closest("[data-go]");if(a)location.href=a.getAttribute("data-go")})</script>'
 
 def wide_tbl(h,minw=1700,sticky=(0,1)):
     h=h.replace('table cols-fixed scroll-y" style="--table-max-h:260px"','table scroll-x"')
