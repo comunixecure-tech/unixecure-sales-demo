@@ -319,6 +319,16 @@ def risk_overlays():
     o1b=drawer('alertDrawer2','警示趨勢 － 圖表詳細資訊',dl(('事件編號','1116'),('風險等級','<span class="tag tag-critical">嚴重</span>'),('類別','Malware'),('偵測來源','XDR Agent'),('上次活動','2026/12/10 16:23:02'))+'<div class="section"><h3 class="section-title">受影響裝置</h3>'+atb2+'</div>','<button class="btn btn-secondary" data-close>返回</button>'+CLOSE)
     return o+o1b+o2
 
+def wide_tbl(h,minw=1700,sticky=(0,1)):
+    h=h.replace('table cols-fixed scroll-y" style="--table-max-h:260px"','table scroll-x"')
+    h=re.sub(r'<colgroup>.*?</colgroup>','',h).replace('<table>',f'<table style="min-width:{minw}px">',1)
+    def row(m):
+        k=[0]
+        def c(x):
+            i=k[0];k[0]+=1
+            return x.group(0).replace(x.group(1),x.group(1)+' class="sticky-l"',1) if i in sticky else x.group(0)
+        return re.sub(r'<t[hd](?=>)',lambda y:y.group(0),m.group(0)) if False else re.sub(r'<(t[hd])>',lambda y:(f'<{y.group(1)} class="sticky-l">' if (k.__setitem__(0,k[0]+1) or k[0]-1) in sticky else f'<{y.group(1)}>'),m.group(0))
+    return re.sub(r'<tr>.*?</tr>',row,h,flags=re.S)
 def p_risk():
     f=filters('score',(('',0),)).replace('<label class="checkbox-row"><input type="checkbox"> </label>','')
     donut=card(2,'曝險弱點總覽',tools('exp'),pie([('嚴重',8800,SEVC['嚴重']),('高',21000,SEVC['高']),('中',9400,SEVC['中']),('低',5254,SEVC['低'])]))
@@ -343,7 +353,7 @@ def p_risk():
     donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
     sel=lambda o,c:'<select class="input-native input-sm">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
     f='<div class="dash-filters filter-chips">'+'<div class="view-toggle"><button class="btn btn-sm btn-primary">CVSS</button><button class="btn btn-sm btn-secondary">EPSS</button></div>'+chip('資料日期範圍',['1 個月','3 個月','6 個月','1 年'],'6 個月')+chip('單位',['全部']+UNITS,'全部')+'<span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
-    crit=card(6,'關鍵性設備',tools('exp'),table(['單位名稱','端點名稱','IP','公共 IP 地址','操作系統','端點類型','曝險等級','Agent 狀態','運行狀態','CVSS','EPSS','KEV','裝置關鍵性','裝置報到時間'],[[u,f'<span class="row-action detail" data-open="#devDrawer">{n}</span>',ip,'203.0.113.'+ip.split('.')[-1],os,'伺服器' if 'sv' in n else '工作站',tag(sv),'正常','運行中',cv,ep,kv,kr,'2026/12/15 0'+str(8+i)+':'+str(10+i*7)] for i,((n,u,ip,os,a,sv),cv,ep,kv,kr) in enumerate(zip(HOSTS,['10.0','9.8','8.1','9.9','7.5','6.8'],['100%','88.8%','28%','99.9%','55.5%','12.2%'],['是','否','是','是','否','否'],['高','高','中','高','中','普']))],widths=None),cls='card')
+    crit=card(6,'關鍵性設備',tools('exp'),wide_tbl(table(['單位名稱','端點名稱','IP','公共 IP 地址','操作系統','端點類型','曝險等級','Agent 狀態','運行狀態','CVSS','EPSS','KEV','裝置關鍵性','裝置報到時間'],[[u,f'<span class="row-action detail" data-open="#devDrawer">{n}</span>',ip,'203.0.113.'+ip.split('.')[-1],os,'伺服器' if 'sv' in n else '工作站',tag(sv),'正常','運行中',cv,ep,kv,kr,'2026/12/15 0'+str(8+i)+':'+str(10+i*7)] for i,((n,u,ip,os,a,sv),cv,ep,kv,kr) in enumerate(zip(HOSTS,['10.0','9.8','8.1','9.9','7.5','6.8'],['100%','88.8%','28%','99.9%','55.5%','12.2%'],['是','否','是','是','否','否'],['高','高','中','高','中','普']))],widths=None)),cls='card')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
     return page('risk','曝險儀表板',f+top2+dash(crit)+dash(sec1,sec2,sec3),css,after=risk_overlays())
 
