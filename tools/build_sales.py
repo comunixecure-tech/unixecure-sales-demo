@@ -99,6 +99,8 @@ def chip(label,vals,cur):
     return f'<span class="chip setting" data-field="{label}">{label}：{cur} <i class="fa-solid fa-sort"></i><div class="chip-menu">'+''.join(f'<div{" class=current" if v==cur else ""}>{v}</div>' for v in vals)+'</div></span>'
 def chipm(label,opts,checked=()):
     return f'<span class="chip setting" data-field="{label}">{label}{("：" + "、".join(checked)) if checked else ""} <i class="fa-solid fa-sort"></i><div class="chip-menu">'+''.join(f'<label><input type="checkbox"{" checked" if o in checked else ""}> {o}</label>' for o in opts)+'</div></span>'
+def tgl(label,on):
+    return f'<span class="chip tgl{" on" if on else ""}" data-field="{label}">{label}<i class="tgl-dot"></i></span>'
 def filters(kind='full',cbs=(('僅顯示上架裝置',1),('包含子單位',0))):
     unit=chip('單位',['全部']+UNITS,'全部'); date=chip('日期範圍',['7 天','30 天','90 天','本年度'],'30 天')
     sc='<div class="view-toggle deselectable" style="display:none"></div>'
@@ -106,7 +108,7 @@ def filters(kind='full',cbs=(('僅顯示上架裝置',1),('包含子單位',0)))
     tg='<div class="view-toggle"><button class="btn btn-sm btn-primary">CVSS</button><button class="btn btn-sm btn-secondary">EPSS</button></div>' if kind=='score' else ''
     return f'<div class="dash-filters filter-chips">{tg}{date}{unit}{cb}<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="進階篩選" aria-label="進階篩選"><i class="fa-solid fa-filter"></i></button></div>'
 PAGE_CSS='''
-.dash-filters .chip.setting{background:var(--bg-default);color:var(--text-color);padding:2px var(--space-xxs);font:var(--weight-semibold) var(--text-caption2)}.dash-filters .chip.setting.open{background:var(--bg-actived);color:var(--text-color)}.dash-filters .chip.setting :is(.fa-solid,svg){font-size:8px}
+.dash-filters .chip.setting{background:var(--bg-default);color:var(--text-color);padding:2px var(--space-xxs);font:var(--weight-semibold) var(--text-caption2)}.dash-filters .chip.setting.open{background:var(--bg-actived);color:var(--text-color)}.dash-filters .chip.setting :is(.fa-solid,svg){font-size:8px}.dash-filters .chip.tgl{background:var(--bg-default);color:var(--text-color);padding:2px var(--space-xxs);font:var(--weight-semibold) var(--text-caption2);cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-xxs)}.tgl-dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:1px dashed var(--text-disable);position:relative}.chip.tgl.on .tgl-dot{border:0;background:var(--text-color)}.chip.tgl.on .tgl-dot::after{content:"";position:absolute;left:4px;top:2px;width:3px;height:6px;border:solid var(--bg-default);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .app.is-slim{grid-template-columns:64px 1fr}.is-slim .menu-base{justify-content:center;padding:0;gap:0;cursor:pointer}.is-slim .menu-base .logo{width:auto}.is-slim .brand-text,.is-slim .menu-base .collapse,.is-slim .menu-item .label,.is-slim .menu-item .chevron,.is-slim .menu-item.child{display:none}.is-slim .menu-item{justify-content:center;padding-left:0;padding-right:0}.is-slim .menu-item :is(.fa-solid,svg):first-child{width:auto;font-size:16px}.is-slim .menu-list{overflow-x:hidden}
 .content>.page-tabs{margin:calc(-1*var(--space-m)) calc(-1*var(--space-m)) var(--space-m);padding:0 var(--space-m);background:var(--bg-default);box-shadow:var(--shadow-nav)}
 .content>.page-tabs .page-tab{margin-bottom:0;padding:var(--space-s) 2px}
@@ -172,12 +174,12 @@ function fmt(n){{return n.toLocaleString('en-US')}}
 var nodes=[];[].forEach.call(document.querySelectorAll('.kpi-num,.kpi-unit,.kpi-sub,.chart-donut-wrap .val,.legend .val'),function(e){{if(e.children.length)return;nodes.push([e,e.textContent])}});
 function sc(t,f,whole){{if(whole){{var n=num(t);return n===null?t:fmt(Math.round(n*f))}}return t.replace(/(^|[^\\d.,])(\\d[\\d,]*)(?![\\d.,%])/g,function(m,a,b){{return a+fmt(Math.round(parseInt(b.replace(/,/g,''),10)*f))}})}}
 function tog(){{var f=1;[].forEach.call(bar.querySelectorAll('.view-toggle .btn-primary,.view-toggle .active,.view-toggle .is-active'),function(b){{var t=b.textContent.trim();if(t=='EPSS')f*=.6;if(t=='CVSS'&&bar.textContent.indexOf('綜合指標')>-1)f*=.85}});return f}}
-function sel(f){{var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');return c?[].map.call(c.querySelectorAll('.chip-menu input:checked'),function(i){{return i.parentNode.textContent.trim()}}):[]}}
+function sel(f){{if(f=='單位'){{var v=chipVal('單位');return v&&v!='全部'?[v]:[]}}var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');return c?[].map.call(c.querySelectorAll('.chip-menu input:checked'),function(i){{return i.parentNode.textContent.trim()}}):[]}}
 function run(){{var d=(DW[chipVal('資料日期範圍')]||1)/d0,us=sel('單位'),uf=1;if(us.length){{uf=0;us.forEach(function(n){{uf+=.25+.06*Math.max(UN.indexOf(n),0)}});uf=Math.min(uf,1)}}
-var f=d*uf*tog();var rg=sel('顯示範圍');if(!us.length&&bar.querySelector('.chip.setting[data-field="顯示範圍"]')&&rg.indexOf('包含子單位')<0)f*=.85;
+var f=d*uf*tog();var sub=bar.querySelector('.chip.tgl[data-field="包含子單位"]');if(!us.length&&sub&&!sub.classList.contains('on'))f*=.85;
 nodes.forEach(function(x){{x[0].textContent=sc(x[1],f,x[0].classList.contains('kpi-num')||x[0].classList.contains('val'))}});
 [].forEach.call(document.querySelectorAll('.table'),function(w){{var ths=[].slice.call(w.querySelectorAll('thead th'));var k=-1;ths.forEach(function(h,i){{if(k<0&&h.textContent.trim().indexOf('單位名稱')==0)k=i}});if(k<0)return;[].forEach.call(w.querySelectorAll('tbody>tr'),function(r){{var c=r.children[k];if(!c)return;r.style.display=(!us.length||us.indexOf(c.textContent.trim())>-1)?'':'none'}})}})}}
-document.addEventListener('click',function(e){{if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .chip-menu label,.dash-filters .view-toggle .btn'))setTimeout(run,0)}});
+document.addEventListener('click',function(e){{var t=e.target.closest('.dash-filters .chip.tgl');if(t){{t.classList.toggle('on');setTimeout(run,0);return}}if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .chip-menu label,.dash-filters .view-toggle .btn'))setTimeout(run,0)}});
 bar.addEventListener('change',function(){{setTimeout(run,0)}})}})()</script>
 <script>(function(){{[].forEach.call(document.querySelectorAll('.table'),function(w){{var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={{}},x=0;hs.forEach(function(h){{off[h.cellIndex]=x;x+=h.getBoundingClientRect().width}});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){{c.style.left=off[c.cellIndex]+'px'}})}})}})()</script>
 <script>(function(){{var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
@@ -222,7 +224,7 @@ def tcard(gid,titles,bodies,tl): return card(6 if False else 3,'',tl,panels(gid,
 UT=lambda: [(n,CH[i]) for i,n in enumerate(UNITS)]
 
 def lab_filters(cbs=(('僅顯示上架裝置',1),('包含子單位',0))):
-    return '<div class="dash-filters filter-chips">'+chip('資料日期範圍',['7 天','30 天','90 天'],'30 天')+chipm('單位',UNITS)+chipm('顯示範圍',[l for l,_ in cbs],[l for l,c in cbs if c])+'<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選"><i class="fa-solid fa-filter"></i></button></div>'
+    return '<div class="dash-filters filter-chips">'+'<div class="view-toggle"><button class="btn btn-sm btn-primary">CVSS</button><button class="btn btn-sm btn-secondary">EPSS</button></div>'+chip('資料日期範圍',['7 天','30 天','90 天'],'30 天')+chip('單位',['全部']+UNITS,'全部')+''.join(tgl(l,c) for l,c in cbs)+'<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選"><i class="fa-solid fa-filter"></i></button></div>'
 def p_overview():
     k=kpis(kpi('今日警示',('5','高風險','is-danger','總數 35')),
            kpi('總警示數',('35','高風險','is-danger','總數 3,454')),
@@ -325,7 +327,7 @@ def p_risk():
         k=k.replace(f'<div class="kpi"><span class="kpi-label">{lbl}</span>',f'<div class="kpi" data-open="#{idn}" style="cursor:pointer"><span class="kpi-label">{lbl}</span>')
     donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
     sel=lambda o,c:'<select class="input-native input-sm">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
-    f='<div class="dash-filters filter-chips">'+chip('資料日期範圍',['1 個月','3 個月','6 個月','1 年'],'6 個月')+chipm('單位',UNITS)+'<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div><span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
+    f='<div class="dash-filters filter-chips">'+'<div class="view-toggle"><button class="btn btn-sm btn-primary">CVSS</button><button class="btn btn-sm btn-secondary">EPSS</button></div>'+chip('資料日期範圍',['1 個月','3 個月','6 個月','1 年'],'6 個月')+chip('單位',['全部']+UNITS,'全部')+'<span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
     crit=card(6,'關鍵性設備',tools('exp'),table(['單位名稱','端點名稱','IP','公共 IP 地址','操作系統','端點類型','曝險等級','Agent 狀態','運行狀態','CVSS','EPSS','KEV','裝置關鍵性','裝置報到時間'],[])+'<div class="dash-note" style="text-align:center;padding:var(--space-m)">無資料</div>',cls='card')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
     return page('risk','曝險儀表板',f+top2+dash(crit)+dash(sec1,sec2,sec3),css,after=risk_overlays())
