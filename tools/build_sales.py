@@ -203,7 +203,7 @@ UT=lambda: [(n,CH[i]) for i,n in enumerate(UNITS)]
 def lab_filters(cbs=(('僅顯示上架裝置',1),('包含子單位',0))):
     sel=lambda o,c:'<select class="input-native input-sm">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
     cb=''.join(f'<label class="checkbox-row"><input type="checkbox"{" checked" if c else ""}> {l}</label>' for l,c in cbs)
-    return '<div class="dash-filters filter-chips"><span>資料日期範圍</span>'+sel(['7 天','30 天','90 天'],'30 天')+'<span>單位</span>'+sel(['請選擇單位']+UNITS,'請選擇單位')+cb+'<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選"><i class="fa-solid fa-filter"></i></button></div>'
+    return '<div class="dash-filters filter-chips">'+chip('資料日期範圍',['7 天','30 天','90 天'],'30 天')+chip('單位',['全部']+UNITS,'全部')+cb+'<span class="spacer"></span><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選"><i class="fa-solid fa-filter"></i></button></div>'
 def p_overview():
     k=kpis(kpi('今日警示',('5','高風險','is-danger','總數 35')),
            kpi('總警示數',('35','高風險','is-danger','總數 3,454')),
@@ -306,7 +306,7 @@ def p_risk():
         k=k.replace(f'<div class="kpi"><span class="kpi-label">{lbl}</span>',f'<div class="kpi" data-open="#{idn}" style="cursor:pointer"><span class="kpi-label">{lbl}</span>')
     donut=donut.replace('<div class="chart-donut-wrap">','<div class="chart-donut-wrap" data-open="#chartDrawer" style="cursor:pointer">')
     sel=lambda o,c:'<select class="input-native input-sm">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
-    f='<div class="dash-filters filter-chips"><span>資料日期範圍</span>'+sel(['1 個月','3 個月','6 個月','1 年'],'6 個月')+'<span>單位</span>'+sel(['請選擇單位']+UNITS,'請選擇單位')+'<span>風險模型</span><div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div><span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
+    f='<div class="dash-filters filter-chips">'+chip('資料日期範圍',['1 個月','3 個月','6 個月','1 年'],'6 個月')+chip('單位',['全部']+UNITS,'全部')+'<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div><span class="spacer"></span><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button><button class="btn btn-secondary btn-icon btn-sm" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div>'
     crit=card(6,'關鍵性設備',tools('exp'),table(['單位名稱','端點名稱','IP','公共 IP 地址','操作系統','端點類型','曝險等級','Agent 狀態','運行狀態','CVSS','EPSS','KEV','裝置關鍵性','裝置報到時間'],[])+'<div class="dash-note" style="text-align:center;padding:var(--space-m)">無資料</div>',cls='card')
     top2=f'<div class="risk-top">{donut.replace("span-2","")}{k}</div>'
     return page('risk','曝險儀表板',f+top2+dash(crit)+dash(sec1,sec2,sec3),css,after=risk_overlays())
