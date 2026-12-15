@@ -18,6 +18,7 @@ def rep(s,pairs,name):
     return s
 
 # ---------------- 虛構資料 ----------------
+import json as _json
 UNITS=['資訊處','民政處','警務處','衛生處','教育處','財政處','工務處','交通處']
 SEV=[('嚴重','critical'),('高','danger'),('中','warning'),('低','success'),('資訊','info')]
 SEVC={k:f'var(--{c}-500)' for k,c in SEV}
@@ -159,6 +160,21 @@ def page(key,title,body,extra_css='',extra_js='',after='',pg='dashboard',crumbs=
 <script>window.uiShell={{brand:'',logo:{LOGO_HTML!r},menu:{MENU},pages:{{{pg}:{{crumbs:{crumbs!r}}}}},footer:{{left:'RAVEN 示範版 {VERSION}　智慧資安科技股份有限公司 © 2026',showTime:true}}}};</script>
 <script src="../assets/shell.js"></script>
 <script src="../assets/kit.js"></script>
+<script>(function(){{var bar=document.querySelector('.dash-filters');if(!bar)return;var UN={UNITS_JSON};
+var DW={{'7 天':.25,'30 天':1,'90 天':2.5,'本年度':5,'1 個月':.3,'3 個月':.65,'6 個月':1,'1 年':1.8}};
+function chipVal(f){{var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');if(!c)return null;var t=c.firstChild.nodeValue;return t.slice(t.indexOf('：')+1).trim()}}
+var d0=DW[chipVal('資料日期範圍')]||1;
+function num(t){{return /^[\\d,]+$/.test(t.trim())?parseInt(t.replace(/,/g,''),10):null}}
+function fmt(n){{return n.toLocaleString('en-US')}}
+var nodes=[];[].forEach.call(document.querySelectorAll('.kpi-num,.kpi-unit,.kpi-sub,.chart-donut-wrap .val,.legend .val'),function(e){{if(e.children.length)return;nodes.push([e,e.textContent])}});
+function sc(t,f,whole){{if(whole){{var n=num(t);return n===null?t:fmt(Math.round(n*f))}}return t.replace(/(^|[^\\d.,])(\\d[\\d,]*)(?![\\d.,%])/g,function(m,a,b){{return a+fmt(Math.round(parseInt(b.replace(/,/g,''),10)*f))}})}}
+function tog(){{var f=1;[].forEach.call(bar.querySelectorAll('.view-toggle .btn-primary,.view-toggle .active,.view-toggle .is-active'),function(b){{var t=b.textContent.trim();if(t=='EPSS')f*=.6;if(t=='CVSS'&&bar.textContent.indexOf('綜合指標')>-1)f*=.85}});return f}}
+function run(){{var d=(DW[chipVal('資料日期範圍')]||1)/d0,u=chipVal('單位'),uf=1;if(u&&u!='全部'){{var i=UN.indexOf(u);uf=.25+.06*Math.max(i,0)}}
+var f=d*uf*tog();var cb=bar.querySelectorAll('.checkbox-row input');[].forEach.call(cb,function(c){{if(c.parentNode.textContent.indexOf('包含子單位')>-1&&!c.checked&&!(u&&u!='全部'))f*=.85}});
+nodes.forEach(function(x){{x[0].textContent=sc(x[1],f,x[0].classList.contains('kpi-num')||x[0].classList.contains('val'))}});
+[].forEach.call(document.querySelectorAll('.table'),function(w){{var ths=[].slice.call(w.querySelectorAll('thead th'));var k=-1;ths.forEach(function(h,i){{if(k<0&&h.textContent.trim().indexOf('單位名稱')==0)k=i}});if(k<0)return;[].forEach.call(w.querySelectorAll('tbody>tr'),function(r){{var c=r.children[k];if(!c)return;r.style.display=(!u||u=='全部'||c.textContent.trim()==u)?'':'none'}})}})}}
+document.addEventListener('click',function(e){{if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .view-toggle .btn,.dash-filters .checkbox-row'))setTimeout(run,0)}});
+bar.addEventListener('change',function(){{setTimeout(run,0)}})}})()</script>
 <script>(function(){{[].forEach.call(document.querySelectorAll('.table'),function(w){{var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={{}},x=0;hs.forEach(function(h){{off[h.cellIndex]=x;x+=h.getBoundingClientRect().width}});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){{c.style.left=off[c.cellIndex]+'px'}})}})}})()</script>
 <script>(function(){{var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
 function set(v){{app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}}
@@ -190,6 +206,7 @@ def dev_table(pre_cols=True):
     return table(['項','單位名稱','裝置名稱','IP','作業系統','警示數','風險等級'],[[i+1,u,n,ip,os,a,tag(s)] for i,(n,u,ip,os,a,s) in enumerate(HOSTS)],['48px','96px',None,'120px','150px','80px','96px'])
 def acct_table():
     return table(['項','單位名稱','信箱名稱／編號','警示數','風險等級'],[[i+1,u,m,a,tag(s)] for i,(u,m,a,s) in enumerate(ACCTS)],['48px','96px',None,'80px','96px'])
+UNITS_JSON=_json.dumps(UNITS,ensure_ascii=False)
 DAYS=['11/01','11/02','11/03','11/04','11/05','11/06','11/07','11/08','11/09','11/10']
 ALERT_DAY=[[1,1,0,0,0],[0,1,2,0,0],[0,0,1,0,0],[0,0,1,1,0],[0,0,0,0,2],[0,0,0,0,0],[0,3,0,0,0],[0,0,0,0,0],[0,0,2,0,0],[0,0,1,1,0]]
 SEVCOL=[SEVC[k] for k,_ in SEV]
