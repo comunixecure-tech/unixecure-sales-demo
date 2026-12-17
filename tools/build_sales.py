@@ -182,6 +182,15 @@ nodes.forEach(function(x){{x[0].textContent=sc(x[1],f,x[0].classList.contains('k
 document.addEventListener('click',function(e){{var t=e.target.closest('.dash-filters .chip.tgl');if(t){{t.classList.toggle('on');setTimeout(run,0);return}}if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .chip-menu label,.dash-filters .view-toggle .btn'))setTimeout(run,0)}});
 bar.addEventListener('change',function(){{setTimeout(run,0)}})}})()</script>
 {chart_js()}
+<script>(function(){{var vt=[].filter.call(document.querySelectorAll('.view-toggle'),function(v){{return /綜合指標/.test(v.textContent)&&/CVSS/.test(v.textContent)}})[0];if(!vt)return;var TAGS={{'嚴重':'critical','高':'danger','中':'warning','低':'success'}};
+var tb=document.querySelector('.table tbody');if(!tb)return;var cells=[];[].forEach.call(tb.querySelectorAll('.tag'),function(t){{var m=/^(嚴重|高|中|低)\\s+([\\d.]+)$/.exec(t.textContent.trim());if(m)cells.push([t,t.textContent,t.className,parseFloat(m[2])])}});
+var rows=[].filter.call(tb.children,function(r){{return !r.classList.contains('subrow')&&!r.classList.contains('group-row')}});var orig=rows.slice();
+function lv(v){{return v>=9?'嚴重':v>=7?'高':v>=4?'中':'低'}}
+function apply(cv){{cells.forEach(function(c){{var t=c[0];if(!cv){{t.textContent=c[1];t.className=c[2];return}}var v=Math.round(c[3]*.85*10)/10,l=lv(v);t.textContent=l+' '+v;t.className='tag tag-'+TAGS[l]}});
+var key=function(r){{var t=r.querySelector('.tag');var m=t&&/([\\d.]+)$/.exec(t.textContent.trim());return cv&&m?parseFloat(m[1]):0}};
+var list=cv?rows.slice().sort(function(a,b){{return key(b)-key(a)}}):orig;list.forEach(function(r){{var sub=r.nextElementSibling&&r.nextElementSibling.classList.contains('subrow')?r.nextElementSibling:null;tb.appendChild(r);if(sub)tb.appendChild(sub)}});
+tb.style.opacity='.35';setTimeout(function(){{tb.style.transition='opacity .25s';tb.style.opacity=''}},30)}}
+vt.addEventListener('click',function(e){{var b=e.target.closest('.btn');if(!b)return;if(!b.classList.contains('btn-primary')){{[].forEach.call(vt.children,function(x){{x.classList.remove('btn-primary');x.classList.add('btn-secondary')}});b.classList.remove('btn-secondary');b.classList.add('btn-primary')}}setTimeout(function(){{apply(/CVSS/.test(vt.querySelector('.btn-primary').textContent))}},0)}})}})()</script>
 <script>(function(){{[].forEach.call(document.querySelectorAll('.table'),function(w){{var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={{}},x=0;hs.forEach(function(h){{off[h.cellIndex]=x;x+=h.getBoundingClientRect().width}});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){{c.style.left=off[c.cellIndex]+'px'}})}})}})()</script>
 <script>(function(){{var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
 function set(v){{app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}}
@@ -453,7 +462,7 @@ def p_devlist():
     bm='<span class="bulk-mark"><button class="btn btn-sm btn-secondary" id="bmBtn" disabled>批次變更 <i class="fa-solid fa-angle-down"></i></button><div class="dropdown">'+sub('裝置類別',['使用者電腦','資通系統'])+sub('裝置關鍵性',['高','中','低'])+sub('裝置單位',UNITS[:6])+'</div></span>'
     ud='<span class="bulk-mark"><button class="btn btn-sm btn-secondary">上傳／下載 <i class="fa-solid fa-angle-down"></i></button><div class="dropdown"><div class="dropdown-option" data-open="#upM">上傳裝置資料</div><div class="dropdown-option" id="dlBtn">下載裝置資料</div><div class="dropdown-option" id="dlTpl">下載上傳範本</div></div></span>'
     sel=lambda o,c:'<select class="input-native input-sm" style="width:160px">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
-    row1='<div class="toolbar"><div class="toolbar-left"><span>請選擇資料日期範圍</span>'+sel(['7 天','30 天','90 天'],'30 天')+'<span>風險模型</span><div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-open="#fieldM">欄位說明</button><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'+bm+'</div></div>'
+    row1='<div class="toolbar"><div class="toolbar-left"><span>請選擇資料日期範圍</span>'+sel(['7 天','30 天','90 天'],'30 天')+'<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-open="#fieldM">欄位說明</button><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'+bm+'</div></div>'
     row2='<div class="toolbar"><div class="toolbar-left"><span class="count-note">共 13 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','20 筆','50 筆','100 筆'],'10 筆')+'</div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" id="dlBtn">下載</button><button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div></div>'
     tb=row1+row2
     hours=[f'{h:02d}:00' for h in range(13,25)]
@@ -551,7 +560,7 @@ def lab_list(key,fname,title,crumbs,cols,rows,row1,row2,score=False,minw=1100,op
     after=row_drawer(title,cols,first)+(risk_overlays() if score else gen_filter())
     return page(key,title,body,'',extra_js=DEMO_JS,after=after,pg=key,crumbs=crumbs,tabs=False)
 def lab_sel(c,o=('7 天','30 天','90 天')): return '<select class="input-native input-sm" style="width:160px">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
-MODEL='<span>風險模型</span><div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div>'
+MODEL='<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div>'
 def fbtn(score): return f'<button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#{"filterDrawer" if score else "genFilter"}"><i class="fa-solid fa-filter"></i></button>'
 SCOREBTN='<button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'
 DLBTN='<button class="btn btn-sm btn-secondary" data-demo="下載">下載</button>'

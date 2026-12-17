@@ -122,6 +122,15 @@ document.addEventListener('click',function(e){var b=e.target.closest('.dash-filt
 bar.addEventListener('change',go);render();
 })();
 </script>
+<script>(function(){var vt=[].filter.call(document.querySelectorAll('.view-toggle'),function(v){return /綜合指標/.test(v.textContent)&&/CVSS/.test(v.textContent)})[0];if(!vt)return;var TAGS={'嚴重':'critical','高':'danger','中':'warning','低':'success'};
+var tb=document.querySelector('.table tbody');if(!tb)return;var cells=[];[].forEach.call(tb.querySelectorAll('.tag'),function(t){var m=/^(嚴重|高|中|低)\s+([\d.]+)$/.exec(t.textContent.trim());if(m)cells.push([t,t.textContent,t.className,parseFloat(m[2])])});
+var rows=[].filter.call(tb.children,function(r){return !r.classList.contains('subrow')&&!r.classList.contains('group-row')});var orig=rows.slice();
+function lv(v){return v>=9?'嚴重':v>=7?'高':v>=4?'中':'低'}
+function apply(cv){cells.forEach(function(c){var t=c[0];if(!cv){t.textContent=c[1];t.className=c[2];return}var v=Math.round(c[3]*.85*10)/10,l=lv(v);t.textContent=l+' '+v;t.className='tag tag-'+TAGS[l]});
+var key=function(r){var t=r.querySelector('.tag');var m=t&&/([\d.]+)$/.exec(t.textContent.trim());return cv&&m?parseFloat(m[1]):0};
+var list=cv?rows.slice().sort(function(a,b){return key(b)-key(a)}):orig;list.forEach(function(r){var sub=r.nextElementSibling&&r.nextElementSibling.classList.contains('subrow')?r.nextElementSibling:null;tb.appendChild(r);if(sub)tb.appendChild(sub)});
+tb.style.opacity='.35';setTimeout(function(){tb.style.transition='opacity .25s';tb.style.opacity=''},30)}
+vt.addEventListener('click',function(e){var b=e.target.closest('.btn');if(!b)return;if(!b.classList.contains('btn-primary')){[].forEach.call(vt.children,function(x){x.classList.remove('btn-primary');x.classList.add('btn-secondary')});b.classList.remove('btn-secondary');b.classList.add('btn-primary')}setTimeout(function(){apply(/CVSS/.test(vt.querySelector('.btn-primary').textContent))},0)})})()</script>
 <script>(function(){[].forEach.call(document.querySelectorAll('.table'),function(w){var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={},x=0;hs.forEach(function(h){off[h.cellIndex]=x;x+=h.getBoundingClientRect().width});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){c.style.left=off[c.cellIndex]+'px'})})})()</script>
 <script>(function(){var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
 function set(v){app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}
