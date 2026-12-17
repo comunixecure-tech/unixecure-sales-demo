@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAVEN｜新增組織</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="https://kit.fontawesome.com/ad292225f2.js" crossorigin="anonymous"></script>
+<style>
+.dash-filters .chip.setting{background:var(--bg-default);color:var(--text-color);padding:2px var(--space-xxs);font:var(--weight-semibold) var(--text-caption2)}.dash-filters .chip.setting.open{background:var(--bg-actived);color:var(--text-color)}.dash-filters .chip.setting :is(.fa-solid,svg){font-size:8px}.dash-filters .chip.tgl{background:var(--bg-default);color:var(--text-color);padding:2px var(--space-xxs);font:var(--weight-semibold) var(--text-caption2);cursor:pointer;display:inline-flex;align-items:center;gap:var(--space-xxs)}.tgl-dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:1px dashed var(--text-disable);position:relative}.chip.tgl.on .tgl-dot{border:0;background:var(--text-color)}.chip.tgl.on .tgl-dot::after{content:"";position:absolute;left:4px;top:2px;width:3px;height:6px;border:solid var(--bg-default);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.app.is-slim{grid-template-columns:64px 1fr}.is-slim .menu-base{justify-content:center;padding:0;gap:0;cursor:pointer}.is-slim .menu-base .logo{width:auto}.is-slim .brand-text,.is-slim .menu-base .collapse,.is-slim .menu-item .label,.is-slim .menu-item .chevron,.is-slim .menu-item.child{display:none}.is-slim .menu-item{justify-content:center;padding-left:0;padding-right:0}.is-slim .menu-item :is(.fa-solid,svg):first-child{width:auto;font-size:16px}.is-slim .menu-list{overflow-x:hidden}
+.content>.page-tabs{margin:calc(-1*var(--space-m)) calc(-1*var(--space-m)) var(--space-m);padding:0 var(--space-m);background:var(--bg-default);box-shadow:var(--shadow-nav)}
+.content>.page-tabs .page-tab{margin-bottom:0;padding:var(--space-s) 2px}
+.table.scroll-x td{white-space:nowrap}
+.inline-legend{display:flex;flex-wrap:wrap;gap:var(--space-xxs) var(--space-s);font:var(--weight-regular) var(--text-caption2);color:var(--text-color);margin-top:var(--space-xs)}
+.inline-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.chart-bars.is-stacked .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:2px 2px 0 0;overflow:hidden}
+.pie{border-radius:50%;flex-shrink:0}
+.mitre{display:grid;grid-template-columns:72px repeat(14,minmax(0,1fr));gap:3px;align-items:center}
+.mitre .mt-l{font:var(--weight-regular) var(--text-cap3);text-align:right;padding-right:var(--space-xs);color:var(--text-color)}
+.mitre .mt-c{height:20px;border-radius:2px;color:var(--bg-default);font:var(--weight-semibold) var(--text-cap3);display:flex;align-items:center;justify-content:center}
+.mitre .mt-c.is-empty{background:var(--bg-hover)}
+.chart-radar{width:100%;max-height:260px;display:block;margin:0 auto}
+.kpi .kpi-line + .kpi-line{margin-top:0}
+.kpi{justify-content:space-between}.brand-logo{display:block;height:32px;width:auto}.sidebar .logo{gap:var(--space-xs)}.brand-text{font:var(--weight-semibold) 24px/32px var(--font-family,inherit);color:#fff;letter-spacing:.5px}.nav>.page-tabs{margin:0;padding:0;background:none;box-shadow:none;height:52px;align-items:stretch;border:0}.nav>.page-tabs .page-tab{padding:0 var(--space-s);display:flex;align-items:center}.sidebar .brand{display:none}.dash-filters .input-native{width:200px;flex:none}.sidebar .logo{display:flex;align-items:center;width:auto;height:auto;font-size:0}
+.kpi-row.raised>.kpi{box-shadow:none}.chart-card,.card{min-width:0;overflow:hidden}.chart-bars{min-width:0}.chart-bars .col{min-width:0}.chart-bars .col .lbl{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:100%}.chart-bars{gap:var(--space-xxs)}
+.menu-item.grp .chevron{transition:transform .15s}.menu-item.grp:not(.is-open) .chevron{transform:rotate(180deg)}
+.kpi-row.is-wrap{flex-wrap:wrap}
+.dash-note{font:var(--weight-regular) var(--text-caption2);color:var(--text-disable)}
+.menu-item:not(a){opacity:.45;cursor:not-allowed}
+.drawer .table td,.drawer .table th{white-space:nowrap}
+.mini-bar{display:block;height:12px;border-radius:2px;background:var(--bg-hover);min-width:96px}.mini-bar span{display:block;height:100%;border-radius:2px}.statlist{display:flex;flex-direction:column;gap:var(--space-xs)}.statlist .st{display:flex;gap:var(--space-xs);align-items:flex-start;font:var(--weight-regular) var(--text-caption)}.statlist .st .ok{color:var(--tag-green-text)}.statlist .st .bad{color:var(--tag-red-text)}.statlist .st small{display:block;color:var(--text-disable);font-size:var(--text-caption2)}.flex2{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-xs)}.risk-top{display:grid;grid-template-columns:2fr 4fr;gap:var(--space-xs);margin-bottom:var(--space-xs)}.risk-top .kpi-row{flex-wrap:wrap}.risk-top .kpi-row>.kpi{flex:1 1 40%}.dropdown.fdd{position:fixed;top:0;left:0;min-width:160px}.dropdown.fdd.open{display:block}.dropdown.fdd .dropdown-option{cursor:pointer}
+.ev-desc{color:var(--text-color);text-decoration:underline;cursor:pointer}.ev-desc:hover{color:var(--text-link)}
+.lab-note{display:flex;align-items:center;gap:var(--space-xs);font:var(--weight-regular) var(--text-caption);color:var(--text-color);margin-bottom:var(--space-m)}.lab-note i,.lab-note svg{color:var(--tag-blue-text)}
+.head-hint{font:var(--weight-regular) var(--text-caption);color:var(--text-color)}.head-hint .req{color:var(--tag-red-text)}
+.add-row{display:flex;gap:var(--space-xs);align-items:flex-start}.add-row .input{flex:1}
+.ff .err-hint{display:none;font:var(--weight-regular) var(--text-caption2);color:var(--tag-red-text);margin-top:var(--space-xxs)}.ff.error .err-hint{display:block}.ff.error .input{border-color:var(--danger-500)}
+.empty-row td{text-align:center;color:var(--text-disable)}
+.tr-new td{color:var(--text-disable)}
+.op-x{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;cursor:pointer;color:var(--text-disable);margin-right:var(--space-xs);vertical-align:middle}.op-sub td{background:var(--bg-hover);white-space:normal;word-break:break-all;font:var(--weight-regular) var(--text-caption)}
+.sec-save{display:flex;justify-content:flex-end;gap:var(--space-xs);margin-top:var(--space-m)}
+.lab-sec+.lab-sec{margin-top:var(--space-big);padding-top:var(--space-big);border-top:1px solid var(--border-default)}
+.health-foot{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-m);margin-top:var(--space-big)}</style>
+</head>
+<body data-page="org">
+<main class="content" hidden>
+<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>新增組織</h1><span class="head-hint"><span class="req">*</span> 為必填選項</span></div></div><form class="form-ll" onsubmit="return false" data-req-form><div class="ff mid pfield"><label>上層組織名稱</label><div class="ff-control"><span id="oParent">銀河市政府</span></div></div><div class="ff "><label>組織名稱 <span class="req">*</span></label><div class="ff-control"><input class="input" type="text" placeholder="請輸入組織名稱" value="" id="oName" required></div></div><div class="ff "><label>是否啟用</label><div class="ff-control"><div class="choice-group"><label class="radio-row"><input type="radio" name="on" checked> 啟用</label><label class="radio-row"><input type="radio" name="on"> 不啟用</label></div></div></div><div class="sheet-footer"><a class="btn btn-secondary" href="org.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a><div class="right"><button id="oBtn" class="btn btn-primary" data-submit data-msg="已新增組織" data-back="org.html" disabled>新增</button></div></div></form></div>
+</main>
+<div class="overlay" id="delC"><div class="modal modal-confirm"><div class="modal-body"><div class="confirm-title is-danger" id="delCT">確定要刪除嗎？</div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>關閉</button><button class="btn btn-danger" id="delOk" data-close>確定</button></div></div></div>
+<script>window.uiShell={brand:'',logo:'<img class="brand-logo" src="../assets/raven-mark.svg" alt=""><span class="brand-text">RAVEN</span>',menu:[
+{icon:'fa-chart-line',label:'資產狀態總覽',page:'dashboard',href:'overview.html'},
+{icon:'fa-bell',label:'資安通報',page:'incident',href:'incident-list.html'},
+{icon:'fa-file-lines',label:'報表專區',page:'report',href:'report.html'},
+{icon:'fa-box-archive',label:'資訊資產管理',chevron:'up'},
+{child:true,label:'裝置列表',page:'devlist',href:'device-list.html'},{child:true,label:'警示列表',page:'alertlist',href:'alert-list.html'},{child:true,label:'軟體列表',page:'swlist',href:'software-list.html'},{child:true,label:'安全性更新紀錄',page:'mslist',href:'ms-update-list.html'},{child:true,label:'CVE 列表',page:'cvelist',href:'cve-list.html'},
+{icon:'fa-shield-halved',label:'VANS 管理',chevron:'down'},
+{child:true,label:'風險報告',page:'vansreport',href:'vans-report.html'},{child:true,label:'VANS 設定',page:'vansset',href:'vans-settings.html'},{child:true,label:'通知設定',page:'vansnotify',href:'vans-notify.html'},{child:true,label:'介接日誌',page:'vanslog',href:'vans-log.html'},
+{icon:'fa-gear',label:'系統管理',chevron:'down'},
+{child:true,label:'組織管理',page:'org',href:'org.html'},{child:true,label:'群組管理',page:'group',href:'group.html'},{child:true,label:'重設密碼',page:'resetpw',href:'reset-password.html'},{child:true,label:'修改個人資料',page:'profile',href:'profile.html'},{child:true,label:'人員基本資料管理',page:'staff',href:'staff.html'},{child:true,label:'操作紀錄',page:'oplog',href:'op-log.html'},{child:true,label:'系統健康狀態檢查',page:'health',href:'system-health.html'},{child:true,label:'關於本系統',page:'about',href:'about.html'}],pages:{org:{crumbs:['系統管理', {'label': '組織管理', 'href': 'org.html'}, '組織']}},footer:{left:'RAVEN 示範版 v0.1　智慧資安科技股份有限公司 © 2026',showTime:true}};</script>
+<script src="../assets/shell.js"></script>
+<script src="../assets/kit.js"></script>
+<script>(function(){var bar=document.querySelector('.dash-filters');if(!bar)return;var UN=["資訊處", "民政處", "警務處", "衛生處", "教育處", "財政處", "工務處", "交通處"];
+var DW={'7 天':.25,'30 天':1,'90 天':2.5,'本年度':5,'1 個月':.3,'3 個月':.65,'6 個月':1,'1 年':1.8};
+function chipVal(f){var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');if(!c)return null;var t=c.firstChild.nodeValue;return t.slice(t.indexOf('：')+1).trim()}
+var d0=DW[chipVal('資料日期範圍')]||1;
+function num(t){return /^[\d,]+$/.test(t.trim())?parseInt(t.replace(/,/g,''),10):null}
+function fmt(n){return n.toLocaleString('en-US')}
+var nodes=[];[].forEach.call(document.querySelectorAll('.kpi-num,.chart-donut-wrap .val,.legend .val'),function(e){if(e.children.length)return;nodes.push([e,e.textContent])});
+function sc(t,f,whole){if(whole){var n=num(t);return n===null?t:fmt(Math.round(n*f))}return t.replace(/(^|[^\d.,])(\d[\d,]*)(?![\d.,%])/g,function(m,a,b){return a+fmt(Math.round(parseInt(b.replace(/,/g,''),10)*f))})}
+function tog(){var f=1;[].forEach.call(bar.querySelectorAll('.view-toggle .btn-primary,.view-toggle .active,.view-toggle .is-active'),function(b){var t=b.textContent.trim();if(t=='EPSS')f*=.6;if(t=='CVSS'&&bar.textContent.indexOf('綜合指標')>-1)f*=.85});return f}
+function sel(f){if(f=='單位'){var v=chipVal('單位');return v&&v!='全部'?[v]:[]}var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');return c?[].map.call(c.querySelectorAll('.chip-menu input:checked'),function(i){return i.parentNode.textContent.trim()}):[]}
+function run(){var d=(DW[chipVal('資料日期範圍')]||1)/d0,us=sel('單位'),uf=1;if(us.length){uf=0;us.forEach(function(n){uf+=.25+.06*Math.max(UN.indexOf(n),0)});uf=Math.min(uf,1)}
+var f=d*uf*tog();var sub=bar.querySelector('.chip.tgl[data-field="包含子單位"]');if(!us.length&&sub&&!sub.classList.contains('on'))f*=.85;
+nodes.forEach(function(x){x[0].textContent=sc(x[1],f,x[0].classList.contains('kpi-num')||x[0].classList.contains('val'))});
+[].forEach.call(document.querySelectorAll('.table'),function(w){var ths=[].slice.call(w.querySelectorAll('thead th'));var k=-1;ths.forEach(function(h,i){if(k<0&&h.textContent.trim().indexOf('單位名稱')==0)k=i});if(k<0)return;[].forEach.call(w.querySelectorAll('tbody>tr'),function(r){var c=r.children[k];if(!c)return;r.style.display=(!us.length||us.indexOf(c.textContent.trim())>-1)?'':'none'})})}
+document.addEventListener('click',function(e){var t=e.target.closest('.dash-filters .chip.tgl');if(t){t.classList.toggle('on');setTimeout(run,0);return}if(e.target.closest('.dash-filters .chip-menu div,.dash-filters .chip-menu label,.dash-filters .view-toggle .btn'))setTimeout(run,0)});
+bar.addEventListener('change',function(){setTimeout(run,0)})})()</script>
+<script>(function(){
+var D={"units":["資訊處","民政處","警務處","衛生處","教育處","財政處","工務處","交通處"],"alerts":[[0,4,0,3,2,3],[0,3,2,2,3,11],[0,4,1,0,1,3],[0,0,1,1,2,0],[1,5,3,2,0,8],[1,3,3,2,3,11],[1,1,4,4,2,10],[1,5,2,1,3,8],[1,3,2,3,3,1],[1,4,1,2,0,12],[1,5,3,3,3,8],[1,4,4,0,2,12],[1,1,4,1,1,10],[2,4,3,0,1,12],[2,4,3,3,1,12],[2,3,3,2,2,1],[2,0,3,3,2,5],[2,4,3,1,0,12],[2,5,2,2,0,8],[3,0,2,3,0,5],[3,1,2,2,3,4],[3,4,2,3,0,3],[3,7,2,3,1,7],[3,1,2,0,2,4],[3,2,3,1,0,2],[3,0,2,0,0,0],[3,4,4,5,2,12],[3,0,4,3,0,5],[4,1,3,2,1,10],[4,4,1,3,3,12],[4,3,1,5,0,1],[4,3,4,4,1,11],[5,7,4,2,2,7],[5,0,2,4,0,5],[5,1,2,3,1,10],[5,5,0,3,3,8],[5,7,1,2,3,7],[6,2,3,0,0,2],[6,0,2,0,3,5],[6,2,3,1,3,2],[6,0,2,5,0,5],[6,3,3,3,2,1],[6,0,3,2,0,5],[7,3,1,4,0,11],[7,3,3,1,0,11],[7,1,1,0,0,10],[7,1,3,3,0,10],[8,3,2,0,1,1],[8,6,4,4,3,6],[8,5,4,3,0,8],[9,6,2,2,2,6],[9,4,2,5,0,3],[9,3,2,1,3,11],[9,0,1,3,2,0],[9,1,2,0,2,10],[9,1,3,0,0,10],[10,1,4,3,2,10],[10,0,3,3,0,0],[10,0,1,0,2,5],[10,2,3,2,3,2],[10,3,4,4,0,1],[10,1,3,3,0,10],[11,2,3,5,1,2],[11,0,0,4,0,0],[11,1,1,3,0,10],[11,4,3,1,1,12],[11,2,2,4,0,2],[12,5,2,4,0,8],[12,5,3,5,2,8],[12,1,3,0,2,4],[13,1,4,3,3,4],[13,0,0,5,0,0],[13,2,2,4,0,9],[13,2,1,5,0,2],[13,2,4,4,1,9],[14,5,2,0,2,8],[14,3,3,2,3,11],[14,0,3,1,2,5],[14,2,2,2,0,2],[14,3,2,2,2,11],[15,3,3,1,0,1],[15,2,0,5,2,9],[15,2,2,5,3,2],[15,0,4,5,0,0],[16,2,1,3,2,2],[16,5,1,2,1,8],[16,0,2,3,3,0],[16,0,3,3,0,0],[16,0,2,5,0,5],[16,3,3,1,3,11],[16,6,3,0,2,6],[16,1,4,4,0,4],[17,6,4,4,3,6],[17,5,2,1,2,8],[17,2,2,5,0,2],[17,2,2,1,2,2],[17,1,1,1,0,10],[17,1,3,2,1,4],[18,7,3,2,0,7],[18,7,3,2,0,7],[18,6,3,4,2,6],[18,4,2,0,0,3],[18,4,3,5,1,3],[19,7,0,3,2,7],[19,6,3,2,2,6],[19,1,3,1,3,10],[19,2,4,4,2,2],[19,2,3,3,1,2],[19,3,3,5,3,1],[20,2,0,0,1,2],[20,1,4,4,0,10],[20,6,3,2,0,6],[20,2,3,5,0,9],[20,1,0,4,2,10],[20,5,3,1,1,8],[20,0,3,1,1,0],[21,4,2,4,1,3],[21,0,2,1,0,5],[21,0,1,3,2,0],[21,3,4,2,0,11],[21,3,2,5,1,1],[21,5,0,3,1,8],[21,4,2,5,2,3],[21,5,1,0,0,8],[21,2,4,5,2,2],[21,0,1,5,0,5],[21,4,2,3,2,12],[21,1,3,4,0,10],[21,1,3,5,3,4],[22,2,3,2,1,2],[22,7,4,5,2,7],[23,7,3,1,3,7],[23,7,1,3,0,7],[23,3,3,5,3,1],[23,6,1,4,3,6],[23,2,3,0,0,9],[24,5,1,0,2,8],[24,3,2,1,0,11],[24,2,2,0,1,9],[24,0,3,0,3,5],[24,2,4,0,2,2],[25,1,3,5,0,4],[25,0,3,0,0,5],[25,2,1,1,0,2],[25,0,1,1,2,0],[25,0,2,2,0,5],[26,4,3,0,1,12],[26,4,2,2,0,12],[26,4,4,2,2,3],[27,3,2,3,0,1],[28,1,4,1,0,4],[28,2,3,3,2,9],[28,2,2,0,3,2],[28,7,4,4,0,7],[29,5,2,5,0,8],[29,0,2,1,2,5],[29,1,3,1,0,10],[29,2,3,2,0,9],[29,3,3,4,0,11],[30,1,1,4,1,10],[30,3,3,3,2,11],[30,7,3,5,1,7],[31,5,1,2,2,8],[31,1,2,0,1,10],[31,7,2,0,3,7],[32,4,2,0,2,3],[32,1,2,0,3,10],[33,5,1,3,0,8],[33,1,2,2,2,10],[33,2,3,2,1,2],[33,0,3,3,0,5],[33,6,4,0,0,6],[34,7,3,2,3,7],[34,1,3,1,0,10],[34,0,2,2,2,0],[34,1,3,1,0,10],[34,1,2,2,0,10],[34,2,2,3,2,9],[34,1,2,0,0,4],[35,0,4,5,0,5],[35,0,2,3,2,0],[35,0,1,5,0,0],[36,1,2,0,3,10],[36,1,4,5,2,4],[36,7,1,0,0,7],[36,6,3,5,3,6],[36,2,4,0,0,9],[37,5,2,2,1,8],[37,2,2,1,3,2],[37,5,3,5,2,8],[37,1,2,2,3,4],[38,1,3,4,3,4],[38,0,2,1,0,5],[38,3,4,2,3,1],[39,3,1,0,1,11],[39,2,2,2,1,9],[39,5,2,4,0,8],[39,1,2,3,2,10],[39,1,4,1,0,4],[39,5,0,0,0,8],[40,5,4,1,0,8],[40,6,4,5,0,6],[40,6,2,3,0,6],[40,3,3,5,3,11],[41,0,2,2,2,5],[41,5,3,5,0,8],[41,6,1,3,1,6],[43,7,2,5,0,7],[44,3,3,0,1,1],[44,2,2,1,2,2],[45,3,3,2,2,11],[45,7,4,0,1,7],[45,0,3,4,1,5],[45,0,3,0,2,5],[45,6,3,4,1,6],[46,1,4,1,1,4],[46,1,4,4,2,10],[46,2,2,0,1,2],[46,1,2,2,2,4],[47,3,3,2,1,11],[47,1,2,3,0,10],[48,5,4,2,1,8],[48,0,1,3,1,0],[48,0,2,0,2,0],[48,0,4,2,0,5],[48,1,2,0,3,10],[48,0,2,3,0,5],[49,1,3,2,2,10],[50,5,3,4,1,8],[51,1,0,1,1,4],[52,2,1,4,2,9],[52,4,3,4,0,3],[55,1,1,3,0,10],[56,2,4,0,0,2],[56,0,4,0,2,5],[57,0,4,4,1,0],[57,0,0,1,2,0],[58,1,1,3,1,10],[59,3,0,4,0,1],[59,0,2,5,3,0],[61,6,4,5,0,6],[61,7,3,5,2,7],[62,2,4,5,3,2],[62,1,2,2,0,10],[62,6,1,2,0,6],[62,0,1,3,0,5],[64,5,2,1,0,8],[65,5,3,4,1,8],[66,3,2,2,2,1],[66,5,4,0,1,8],[66,3,2,0,2,1],[66,7,0,0,0,7],[67,3,2,1,1,11],[68,4,1,3,0,12],[69,2,2,2,0,9],[69,0,3,0,0,5],[70,5,3,0,1,8],[70,4,4,3,0,12],[70,1,4,1,1,4],[71,5,3,2,3,8],[71,0,3,1,1,0],[71,2,2,2,3,9],[71,2,2,3,3,9],[73,5,3,2,0,8],[74,4,2,2,0,12],[74,0,1,0,0,0],[74,2,3,4,2,9],[77,4,2,1,0,3],[79,6,0,2,1,6],[80,0,3,3,0,0],[80,5,2,3,3,8],[81,1,2,1,0,4],[81,0,0,1,3,0],[82,2,2,5,0,2],[83,2,3,1,1,2],[84,0,2,0,1,0],[87,3,3,5,1,11],[88,4,4,4,2,12],[89,6,2,2,3,6],[89,1,3,3,1,4],[89,7,3,0,3,7],[89,2,1,4,3,2],[89,3,4,4,1,1],[89,3,2,3,3,11],[89,7,3,3,0,7],[89,1,3,5,1,10],[89,6,1,3,3,6],[89,2,3,0,2,9],[89,0,3,5,0,0],[89,6,2,4,0,6],[89,1,2,5,1,10],[89,2,1,5,0,2],[89,2,2,4,0,2],[89,1,4,2,0,10],[89,4,3,4,0,12],[89,7,1,4,2,7],[89,1,1,2,3,4],[89,5,1,0,0,8],[89,1,3,4,0,4],[89,0,1,5,1,0]],"devs":[[0,0,0,10,11,76,10,false,9.8,100],[3,1,1,13,25,6,47,false,8.7,99.9],[2,2,1,0,25,6,9,false,7.4,88.8],[4,0,2,5,40,9,16,false,6.1,28],[1,3,2,5,37,34,22,true,5.0,55.5],[0,4,2,7,1,50,17,false,4.9,12.2],[6,0,2,0,4,15,38,false,4.3,1],[7,3,2,0,18,30,17,true,4.0,55.9],[5,5,3,2,1,2,11,false,3.9,12.1],[2,0,3,1,8,9,17,false,2.5,0],[1,3,3,0,4,19,16,false,2.0,3],[3,5,3,0,5,7,13,false,1.2,1],[4,0,3,0,1,9,3,false,0.8,0]],"srcs":["AAD","MDO","MDE","MDI"],"cats":["探索","憑證存取","威脅管理","外流","資訊控管","初始存取"],"oss":["Windows 11","Linux","Windows Server 2016","Windows 10","Windows Server 2019","macOS 14"]};var bar=document.querySelector('.dash-filters');if(!bar)return;
+var SEVC=['var(--critical-500)','var(--danger-500)','var(--warning-500)','var(--success-500)','var(--info-500)'];
+var CH=function(i){return 'var(--chart-'+i+')'};
+function chipVal(f){var c=bar.querySelector('.chip.setting[data-field="'+f+'"]');if(!c)return null;var t=c.firstChild.nodeValue;return t.slice(t.indexOf('：')+1).trim()}
+function metric(){var b=bar.querySelector('.view-toggle .btn-primary');return b?b.textContent.trim():'CVSS'}
+function days(){var v=chipVal('資料日期範圍')||'30 天';return {'7 天':7,'30 天':30,'90 天':90,'本年度':90,'1 個月':30,'3 個月':90,'6 個月':90,'1 年':90}[v]||30}
+function unit(){var v=chipVal('單位');return v&&v!='全部'?D.units.indexOf(v):-1}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function stk(labels,data,colors,ymax,h){var cols='';labels.forEach(function(l,i){var v=data[i],t=v.reduce(function(a,b){return a+b},0),segs='';v.forEach(function(x,j){if(x)segs+='<i style="flex:'+x+';background:'+colors[j%colors.length]+'"></i>'});cols+='<div class="col"><div class="stk" style="height:'+(ymax?t/ymax*100:0).toFixed(1)+'%">'+segs+'</div><span class="lbl">'+l+'</span></div>'});return cols}
+function areaS(series,colors,w,h){var n=series[0].length,mx=Math.max.apply(null,[].concat.apply([],series).concat([1]))*1.15,o='';for(var i=1;i<4;i++)o+='<line class="grid" x1="0" y1="'+Math.round(h*i/4)+'" x2="'+w+'" y2="'+Math.round(h*i/4)+'"></line>';series.forEach(function(s,k){var pts=s.map(function(v,i){return Math.round(w*i/(n-1))+','+Math.round(h-v/mx*h)}).join(' ');o+='<polygon points="0,'+h+' '+pts+' '+w+','+h+'" fill="'+colors[k]+'" opacity=".25"></polygon><polyline points="'+pts+'" fill="none" stroke="'+colors[k]+'" stroke-width="2"></polyline>'});return o}
+function pieS(el,parts,size){var tot=parts.reduce(function(a,p){return a+p[1]},0)||1,acc=0,st=[];parts.forEach(function(p){st.push(p[2]+' '+(acc/tot*100).toFixed(1)+'% '+((acc+p[1])/tot*100).toFixed(1)+'%');acc+=p[1]});var d=el.querySelector('.chart-donut,.pie');if(d)d.style.background='conic-gradient('+st.join(', ')+')';var lg=el.querySelector('.chart-legend');if(lg)lg.innerHTML=parts.map(function(p){return '<span class="lg"><span class="dot" style="background:'+p[2]+'"></span>'+p[0]+'<span class="val">'+fmt(p[1])+'</span></span>'}).join('')}
+function lab(dAgo){var t=new Date(2026,11,15);t.setDate(t.getDate()-dAgo);return ('0'+(t.getMonth()+1)).slice(-2)+'/'+('0'+t.getDate()).slice(-2)}
+function alerts(){var d=days(),u=unit();return D.alerts.filter(function(a){return a[0]<d&&(u<0||a[1]==u)})}
+function buckets(al,n){var d=days(),sz=Math.max(1,Math.ceil(d/n)),b=[];for(var i=0;i<n;i++)b.push([]);al.forEach(function(a){var k=n-1-Math.min(n-1,Math.floor(a[0]/sz));b[k].push(a)});return {b:b,sz:sz}}
+function render(){
+var al=alerts(),d=days(),n=d<=7?7:10;var bk=buckets(al,n);
+var sevCnt=function(arr){var r=[0,0,0,0,0];arr.forEach(function(a){r[a[2]]++});return r};
+var ymax=Math.max(1,Math.max.apply(null,bk.b.map(function(x){return x.length})));
+[].forEach.call(document.querySelectorAll('[data-ch="alertday"]'),function(e){e.innerHTML=stk(bk.b.map(function(x,i){return lab((n-1-i)*bk.sz)}),bk.b.map(sevCnt),SEVC,ymax)});
+[].forEach.call(document.querySelectorAll('[data-ch="alerttrend"]'),function(e){var m=Math.min(n,8),b2=buckets(al,m).b,h=e.viewBox.baseVal.height||200;e.innerHTML=areaS([b2.map(function(x){return sevCnt(x)[4]+sevCnt(x)[3]}),b2.map(function(x){return sevCnt(x)[1]+sevCnt(x)[0]}),b2.map(function(x){return sevCnt(x)[2]})],[SEVC[4],SEVC[1],SEVC[2]],600,h)});
+var cnt=function(idx,k){var r=[];for(var i=0;i<k;i++)r.push(0);al.forEach(function(a){r[a[idx]]++});return r};
+var sc=cnt(4,4),sm=Math.max.apply(null,sc.concat([1]));
+[].forEach.call(document.querySelectorAll('[data-ch="alertsrc"]'),function(e){e.innerHTML=stk(D.srcs,sc.map(function(v){return [v]}),[CH(2)],sm)});
+var tc=cnt(3,6),tm=Math.max.apply(null,tc.concat([1]));
+[].forEach.call(document.querySelectorAll('[data-ch="alerttype"]'),function(e){e.innerHTML=stk(D.cats,tc.map(function(v){return [v]}),[CH(1)],tm)});
+// 裝置
+var u=unit(),dv=D.devs.filter(function(x){return u<0||x[0]==u});
+var oc=D.oss.map(function(){return 0});dv.forEach(function(x){oc[x[1]]++});
+[].forEach.call(document.querySelectorAll('[data-ch="osdist"]'),function(e){pieS(e,D.oss.map(function(o,i){return [o,oc[i],CH(i+1)]}),160)});
+var em=metric()=='EPSS'?[.5,.7,1.1,1.4]:[1,1,1,1];
+var vs=[0,0,0,0];dv.forEach(function(x){for(var i=0;i<4;i++)vs[i]+=x[3+i]*em[i]});
+[].forEach.call(document.querySelectorAll('[data-ch="vulsev"]'),function(e){pieS(e,[['嚴重',vs[0],SEVC[0]],['高',vs[1],SEVC[1]],['中',vs[2],SEVC[2]],['低',vs[3],SEVC[3]]],132);var c=e.querySelector('.chart-donut');if(c){var t=e.querySelector('.donut-total,.chart-total');}});
+[].forEach.call(document.querySelectorAll('[data-ch="devrisk"]'),function(e){var r=[0,0,0,0];dv.forEach(function(x){r[x[2]]++});e.innerHTML=stk(['低','中','高','嚴重'],[[r[3]],[r[2]],[r[1]],[r[0]]],[CH(1)],Math.max.apply(null,r.concat([1])))});
+[].forEach.call(document.querySelectorAll('[data-ch="devos"]'),function(e){e.innerHTML=stk(['銀河市政府'],[oc],D.oss.map(function(o,i){return CH(i+1)}),Math.max(1,dv.length))});
+// KPI：警示數
+var tod=al.filter(function(a){return a[0]<1}).length;
+[].forEach.call(document.querySelectorAll('.kpi'),function(k){var l=k.querySelector('.kpi-label');if(!l)return;var t=l.textContent.trim(),nn=k.querySelector('.kpi-num');if(!nn)return;
+var sub=k.querySelector('.kpi-sub'),high=dv.filter(function(x){return x[8]>=7}).length,off=dv.filter(function(x){return x[7]}).length;
+if(t=='總警示數'){nn.textContent=fmt(al.length);if(sub)sub.textContent='總數 '+D.alerts.length}
+else if(t=='今日警示'){nn.textContent=fmt(tod);if(sub)sub.textContent='總數 '+D.alerts.length}
+else if(t=='裝置總數'){var un=k.querySelector('.kpi-unit');if(un&&un.textContent.trim()=='高曝險'){nn.textContent=fmt(high);if(sub)sub.textContent='總數 '+dv.length}else nn.textContent=fmt(dv.length)}
+else if(t=='高曝險裝置數'||t=='高曝險裝置'){nn.textContent=fmt(high);if(sub)sub.textContent='總數 '+dv.length}
+else if(t=='Agent 狀態'){nn.textContent=fmt(off);if(sub)sub.textContent='總數 '+dv.length}});
+// 風險儀表板：依指標重新排序 Top 10
+if(document.querySelector('.cve-grid')){var m=metric();
+var g=document.querySelector('.cve-grid'),cs=[].slice.call(g.children);
+var val=function(el,key){var t=el.textContent,r=new RegExp(key+'\\s*([\\d.]+)').exec(t);return r?parseFloat(r[1]):0};
+cs.sort(function(a,b){return val(b,m)-val(a,m)});cs.forEach(function(c,i){g.appendChild(c);var bb=c.querySelector('.cve-top b');if(bb)bb.textContent=i+1});
+[].forEach.call(document.querySelectorAll('.risk-top ~ * .table table, .card .table table'),function(t){var hs=[].map.call(t.querySelectorAll('thead th'),function(h){return h.textContent.trim()}),ci=hs.indexOf(m);if(ci<0||hs[0]!='排名')return;var tb=t.querySelector('tbody'),rs=[].slice.call(tb.rows);var pv=function(r){return parseFloat(r.cells[ci].textContent)||0};rs.sort(function(a,b){return pv(b)-pv(a)});rs.forEach(function(r,i){tb.appendChild(r);r.cells[0].textContent=i+1});[].forEach.call(t.querySelectorAll('th'),function(h,i){h.style.fontWeight=i==ci?'700':''})})}
+}
+var go=function(){setTimeout(render,40)};
+document.addEventListener('click',function(e){var b=e.target.closest('.dash-filters .view-toggle .btn');if(b&&!b.classList.contains('btn-primary')){[].forEach.call(b.parentNode.children,function(x){x.classList.remove('btn-primary');x.classList.add('btn-secondary')});b.classList.remove('btn-secondary');b.classList.add('btn-primary')}if(e.target.closest('.dash-filters'))go()});
+bar.addEventListener('change',go);render();
+})();
+</script>
+<script>(function(){var vt=[].filter.call(document.querySelectorAll('.view-toggle'),function(v){return /綜合指標/.test(v.textContent)&&/CVSS/.test(v.textContent)})[0];if(!vt)return;var TAGS={'嚴重':'critical','高':'danger','中':'warning','低':'success'};
+var tb=document.querySelector('.table tbody');if(!tb)return;var cells=[];[].forEach.call(tb.querySelectorAll('.tag'),function(t){var m=/^(嚴重|高|中|低)\s+([\d.]+)$/.exec(t.textContent.trim());if(m)cells.push([t,t.textContent,t.className,parseFloat(m[2])])});
+var rows=[].filter.call(tb.children,function(r){return !r.classList.contains('subrow')&&!r.classList.contains('group-row')});var orig=rows.slice();
+function lv(v){return v>=9?'嚴重':v>=7?'高':v>=4?'中':'低'}
+function apply(cv){cells.forEach(function(c){var t=c[0];if(!cv){t.textContent=c[1];t.className=c[2];return}var v=Math.round(c[3]*.85*10)/10,l=lv(v);t.textContent=l+' '+v;t.className='tag tag-'+TAGS[l]});
+var key=function(r){var t=r.querySelector('.tag');var m=t&&/([\d.]+)$/.exec(t.textContent.trim());return cv&&m?parseFloat(m[1]):0};
+var list=cv?rows.slice().sort(function(a,b){return key(b)-key(a)}):orig;list.forEach(function(r){var sub=r.nextElementSibling&&r.nextElementSibling.classList.contains('subrow')?r.nextElementSibling:null;tb.appendChild(r);if(sub)tb.appendChild(sub)});
+tb.style.opacity='.35';setTimeout(function(){tb.style.transition='opacity .25s';tb.style.opacity=''},30)}
+vt.addEventListener('click',function(e){var b=e.target.closest('.btn');if(!b)return;if(!b.classList.contains('btn-primary')){[].forEach.call(vt.children,function(x){x.classList.remove('btn-primary');x.classList.add('btn-secondary')});b.classList.remove('btn-secondary');b.classList.add('btn-primary')}setTimeout(function(){apply(/CVSS/.test(vt.querySelector('.btn-primary').textContent))},0)})})()</script>
+<script>(function(){[].forEach.call(document.querySelectorAll('.table'),function(w){var hs=[].slice.call(w.querySelectorAll('thead th.sticky-l'));if(!hs.length)return;var off={},x=0;hs.forEach(function(h){off[h.cellIndex]=x;x+=h.getBoundingClientRect().width});[].forEach.call(w.querySelectorAll('.sticky-l'),function(c){c.style.left=off[c.cellIndex]+'px'})})})()</script>
+<script>(function(){var K='rv_slim',app=document.querySelector('.app');if(!app)return;var mb=document.querySelector('.menu-base');
+function set(v){app.classList.toggle('is-slim',v);localStorage.setItem(K,v?'1':'')}
+[].forEach.call(document.querySelectorAll('.menu-list>.menu-item:not(.child)'),function(m){var l=m.querySelector('.label');if(l)m.title=l.textContent});
+if(localStorage.getItem(K))set(true);
+document.addEventListener('click',function(e){var c=e.target.closest('.menu-base .collapse');if(c){e.preventDefault();set(true);return}
+if(app.classList.contains('is-slim')){if(e.target.closest('.menu-base')){set(false);return}
+var m=e.target.closest('.menu-list>.menu-item:not(.child)');if(m&&m.tagName!='A'){var n=m.nextElementSibling;if(n&&n.classList.contains('child')&&n.href){e.stopImmediatePropagation();e.preventDefault();location.href=n.href}}}},true)})()</script>
+<script>(function(){var K='rv_pp';function tbl(chip){var bar=chip.closest('.toolbar,.bulk-bar,.toolbar-flow,.dash-filters')||chip.parentElement,el=bar.nextElementSibling;while(el&&!(el.classList.contains('table')||el.querySelector('.table')))el=el.nextElementSibling;return el&&(el.classList.contains('table')?el:el.querySelector('.table'))}
+function lim(chip,n){var t=tbl(chip);if(!t)return;[].slice.call(t.querySelectorAll('tbody>tr')).filter(function(r){return !r.classList.contains('subrow')&&!r.classList.contains('group-row')}).forEach(function(r,i){r.style.display=i<n?'':'none'})}
+function chips(){return document.querySelectorAll('.chip.setting[data-field="每頁顯示"]')}
+var n=parseInt(localStorage.getItem(K)||'',10);
+if(n)chips().forEach(function(c){var tn=c.firstChild;if(tn&&tn.nodeType==3)tn.nodeValue='每頁顯示：'+n+' 筆 ';[].forEach.call(c.querySelectorAll('.chip-menu div'),function(d){d.classList.toggle('current',d.textContent.trim()==n+' 筆')});lim(c,n)});
+document.addEventListener('click',function(e){var d=e.target.closest('.chip-menu div'),c=d&&d.closest('.chip.setting[data-field="每頁顯示"]');if(c){var v=parseInt(d.textContent,10);if(v)lim(c,v)}})})()</script>
+<script>(function(){var t=document.querySelector(".content>.page-tabs"),n=document.querySelector(".nav"),b=n&&n.querySelector(".breadcrumb");if(t&&b){b.replaceWith(t)}})()</script>
+<script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});
+G.forEach(function(g){var h=g.h;if(!g.k.length){if(h.tagName!='A')h.title='示範版未開放';return}h.classList.add('grp');h.style.opacity=1;h.style.cursor='pointer';var open=g.k.some(function(k){return k.classList.contains('current')});function set(o){g.k.forEach(function(k){k.style.display=o?'':'none'});h.classList.toggle('is-open',o)}set(open);h.addEventListener('click',function(e){e.preventDefault();open=!open;set(open)})})})()</script>
+<script>function toast(t,k,ms){var s=document.querySelector('.msg-stack');if(!s){s=document.createElement('div');s.className='msg-stack';document.body.appendChild(s)}var m=document.createElement('div');m.className='msg msg-'+(k||'success');m.innerHTML='<i class="fa-solid fa-'+({success:'circle-check',error:'circle-exclamation',info:'circle-exclamation',warning:'triangle-exclamation'}[k||'success'])+'"></i>'+t;s.appendChild(m);setTimeout(function(){m.remove()},ms||2400);return m}
+function openOv(id){document.querySelector(id).classList.add('open')}function closeOv(id){document.querySelector(id).classList.remove('open')}(function(){
+function req(f){var ok=[].every.call(f.querySelectorAll('[required]'),function(i){return i.value.trim()!==''});(f.closest('.modal')||f).querySelectorAll('[data-submit]').forEach(function(b){b.disabled=!ok||f.querySelector('.ff.error,.field.error')!=null})}
+document.querySelectorAll('[data-req-form]').forEach(function(f){req(f);f.addEventListener('input',function(){req(f)})});
+var pend=null;
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-demo]');if(a){toast('示範版不會真的執行「'+a.dataset.demo+'」','info');return}
+ var d=e.target.closest('[data-del-row]');if(d){pend=d.closest('tr');var t=document.getElementById('delCT');if(t)t.textContent=d.dataset.title||'確定要刪除嗎？';return}
+ if(e.target.closest('#delOk')&&pend){var tb=pend.parentNode;pend.remove();pend=null;toast('已刪除');if(tb&&!tb.querySelector('tr')){tb.innerHTML='<tr class="empty-row"><td colspan="9">無資料</td></tr>'}document.dispatchEvent(new Event('rowsChanged'));return}
+ var s=e.target.closest('[data-submit]');if(s&&!s.disabled){toast(s.dataset.msg||'已儲存');if(s.dataset.back){setTimeout(function(){location.href=s.dataset.back},700)}return}
+ var t=e.target.closest('[data-dd]');var open=document.querySelector('.dropdown.fdd.open');
+ if(t){var m=document.querySelector(t.dataset.dd);if(open&&open!==m)open.classList.remove('open');var r=t.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.min(r.left,innerWidth-200)+'px';m.classList.toggle('open');m._src=t;return}
+ var o=e.target.closest('.dropdown.fdd .dropdown-option');if(o){var dd=o.closest('.dropdown');dd.classList.remove('open');dd.dispatchEvent(new CustomEvent('pick',{detail:{opt:o,src:dd._src}}));return}
+ if(open&&!e.target.closest('.dropdown.fdd'))open.classList.remove('open');
+});
+window.addEventListener('scroll',function(){var o=document.querySelector('.dropdown.fdd.open');if(o)o.classList.remove('open')},true);
+})();</script><script>(function(){var q=new URLSearchParams(location.search),e=q.get('edit');if(q.get('parent'))document.getElementById('oParent').textContent=q.get('parent');
+if(e){document.querySelector('.page-head h1').textContent='編輯組織';document.querySelector('.pfield').remove();var n=document.getElementById('oName');n.value=e;var b=document.getElementById('oBtn');b.textContent='儲存';b.dataset.msg='組織已儲存';b.disabled=false;document.title='RAVEN｜編輯組織'}})();</script>
+</body>
+</html>

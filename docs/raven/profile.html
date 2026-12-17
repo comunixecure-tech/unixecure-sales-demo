@@ -148,6 +148,21 @@ document.addEventListener('click',function(e){var d=e.target.closest('.chip-menu
 <script>(function(){var G=[];document.querySelectorAll('.menu-list>.menu-item').forEach(function(el){if(!el.classList.contains('child'))G.push({h:el,k:[]});else if(G.length)G[G.length-1].k.push(el)});
 G.forEach(function(g){var h=g.h;if(!g.k.length){if(h.tagName!='A')h.title='示範版未開放';return}h.classList.add('grp');h.style.opacity=1;h.style.cursor='pointer';var open=g.k.some(function(k){return k.classList.contains('current')});function set(o){g.k.forEach(function(k){k.style.display=o?'':'none'});h.classList.toggle('is-open',o)}set(open);h.addEventListener('click',function(e){e.preventDefault();open=!open;set(open)})})})()</script>
 <script>function toast(t,k,ms){var s=document.querySelector('.msg-stack');if(!s){s=document.createElement('div');s.className='msg-stack';document.body.appendChild(s)}var m=document.createElement('div');m.className='msg msg-'+(k||'success');m.innerHTML='<i class="fa-solid fa-'+({success:'circle-check',error:'circle-exclamation',info:'circle-exclamation',warning:'triangle-exclamation'}[k||'success'])+'"></i>'+t;s.appendChild(m);setTimeout(function(){m.remove()},ms||2400);return m}
-function openOv(id){document.querySelector(id).classList.add('open')}function closeOv(id){document.querySelector(id).classList.remove('open')}document.addEventListener('click',function(e){var a=e.target.closest('[data-demo]');if(a){toast('示範版尚未開放「'+a.dataset.demo+'」','info')}})</script><script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){localStorage.setItem("rv_pp",document.getElementById("ppSel").value);toast("已儲存個人資料")}});var v=localStorage.getItem("rv_pp");if(v)document.getElementById("ppSel").value=v</script>
+function openOv(id){document.querySelector(id).classList.add('open')}function closeOv(id){document.querySelector(id).classList.remove('open')}(function(){
+function req(f){var ok=[].every.call(f.querySelectorAll('[required]'),function(i){return i.value.trim()!==''});(f.closest('.modal')||f).querySelectorAll('[data-submit]').forEach(function(b){b.disabled=!ok||f.querySelector('.ff.error,.field.error')!=null})}
+document.querySelectorAll('[data-req-form]').forEach(function(f){req(f);f.addEventListener('input',function(){req(f)})});
+var pend=null;
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-demo]');if(a){toast('示範版不會真的執行「'+a.dataset.demo+'」','info');return}
+ var d=e.target.closest('[data-del-row]');if(d){pend=d.closest('tr');var t=document.getElementById('delCT');if(t)t.textContent=d.dataset.title||'確定要刪除嗎？';return}
+ if(e.target.closest('#delOk')&&pend){var tb=pend.parentNode;pend.remove();pend=null;toast('已刪除');if(tb&&!tb.querySelector('tr')){tb.innerHTML='<tr class="empty-row"><td colspan="9">無資料</td></tr>'}document.dispatchEvent(new Event('rowsChanged'));return}
+ var s=e.target.closest('[data-submit]');if(s&&!s.disabled){toast(s.dataset.msg||'已儲存');if(s.dataset.back){setTimeout(function(){location.href=s.dataset.back},700)}return}
+ var t=e.target.closest('[data-dd]');var open=document.querySelector('.dropdown.fdd.open');
+ if(t){var m=document.querySelector(t.dataset.dd);if(open&&open!==m)open.classList.remove('open');var r=t.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.min(r.left,innerWidth-200)+'px';m.classList.toggle('open');m._src=t;return}
+ var o=e.target.closest('.dropdown.fdd .dropdown-option');if(o){var dd=o.closest('.dropdown');dd.classList.remove('open');dd.dispatchEvent(new CustomEvent('pick',{detail:{opt:o,src:dd._src}}));return}
+ if(open&&!e.target.closest('.dropdown.fdd'))open.classList.remove('open');
+});
+window.addEventListener('scroll',function(){var o=document.querySelector('.dropdown.fdd.open');if(o)o.classList.remove('open')},true);
+})();</script><script>document.addEventListener("click",function(e){if(e.target.closest("[data-save]")){localStorage.setItem("rv_pp",document.getElementById("ppSel").value);toast("已儲存個人資料")}});var v=localStorage.getItem("rv_pp");if(v)document.getElementById("ppSel").value=v</script>
 </body>
 </html>

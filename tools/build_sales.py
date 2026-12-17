@@ -463,7 +463,7 @@ def p_devlist():
     ud='<span class="bulk-mark"><button class="btn btn-sm btn-secondary">上傳／下載 <i class="fa-solid fa-angle-down"></i></button><div class="dropdown"><div class="dropdown-option" data-open="#upM">上傳裝置資料</div><div class="dropdown-option" id="dlBtn">下載裝置資料</div><div class="dropdown-option" id="dlTpl">下載上傳範本</div></div></span>'
     sel=lambda o,c:'<select class="input-native input-sm" style="width:160px">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
     row1='<div class="toolbar"><div class="toolbar-left"><span>請選擇資料日期範圍</span>'+sel(['7 天','30 天','90 天'],'30 天')+'<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指標</button><button class="btn btn-sm btn-secondary">CVSS</button></div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" data-open="#fieldM">欄位說明</button><button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'+bm+'</div></div>'
-    row2='<div class="toolbar"><div class="toolbar-left"><span class="count-note">共 13 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','20 筆','50 筆','100 筆'],'10 筆')+'</div></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" id="dlBtn">下載</button><button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div></div>'
+    row2='<div class="toolbar"><div class="toolbar-left"><div class="filter-chips">'+chip('每頁顯示',['10 筆','20 筆','50 筆','100 筆'],'10 筆')+'</div><span class="count-note">共 13 筆</span></div><div class="toolbar-actions"><button class="btn btn-sm btn-secondary" id="dlBtn">下載</button><button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#filterDrawer"><i class="fa-solid fa-filter"></i></button></div></div>'
     tb=row1+row2
     hours=[f'{h:02d}:00' for h in range(13,25)]
     chart=f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">高風險軟體分佈</h3>{tools("exp")}</div>'+stacked(hours,[[0],[0],[0],[1,1],[0],[3,1],[3],[1],[0],[0],[1],[1]],[SEVC['低']],5,120)+legend([('低：36',SEVC['低']),('中：4',SEVC['中']),('高：3',SEVC['高'])])+'</div>'
@@ -482,13 +482,13 @@ document.addEventListener('click',function(e){var o=e.target.closest('.bm-opt');
 document.getElementById('bmOk').addEventListener('click',function(){toast('變更成功');S.clear()});
 document.getElementById('dlBtn').addEventListener('click',function(){toast('已開始下載裝置資料','info')});
 })();</script>'''
-    return page('devlist','裝置列表',f'<div class="sheet">{tb}{table_}{PAGER}</div>',SEL_CSS,extra_js=js,after=after,pg='devlist',crumbs=['資訊資產管理','裝置列表'],tabs=False)
+    return page('devlist','裝置列表',f'<div class="sheet">{tb}{table_}{pager(13,10)}</div>',SEL_CSS,extra_js=js,after=after,pg='devlist',crumbs=['資訊資產管理','裝置列表'],tabs=False)
 
 def ltable(cols,rows,widths=None):
     return table(cols,rows,widths).replace(' cols-fixed scroll-y" style="--table-max-h:260px"','"')
 def labtbl(cols,rows,total,per='5 筆',extra=''):
     """標籤頁內的列表：每頁顯示 chip＋共 N 筆＋表格＋分頁（對照 lab 詳細頁）"""
-    return ('<div class="toolbar adv-sec"><div class="toolbar-left"><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],per)+'</div><span class="count-note">共 '+str(total)+' 筆</span></div></div>'+extra+ltable(cols,rows)+PAGER)
+    return ('<div class="toolbar adv-sec"><div class="toolbar-left"><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],per)+'</div><span class="count-note">共 '+str(total)+' 筆</span></div></div>'+extra+ltable(cols,rows)+pager(total,int(per.split()[0])))
 def ipcell(*ips): return '、'.join(ips)
 DEV_ROWS=[('yh-pc-0231','198.51.100.31',('192.0.2.31',),'使用者電腦','Windows 11','資訊處','嚴重 9.8','普'),('yh-sv-0007','198.51.100.7',('192.0.2.7','192.0.2.107'),'伺服器','Linux','衛生處','高 8.7','高'),('yh-sv-0102','198.51.100.102',('192.0.2.102',),'伺服器','Windows Server 2016','警務處','高 7.4','高'),('yh-pc-0455','198.51.100.55',('192.0.2.55',),'使用者電腦','Windows 11','教育處','中 6.1','普'),('yh-pc-0388','198.51.100.88',('192.0.2.88',),'使用者電腦','Windows 10','資訊處','中 5.5','普')]
 def sc2(lv,v): return f'<span class="tag tag-{dict(SEV)[lv]}">{lv} {v}</span>'
@@ -588,7 +588,7 @@ MODEL='<div class="view-toggle"><button class="btn btn-sm btn-primary">綜合指
 def fbtn(score): return f'<button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#{"filterDrawer" if score else "genFilter"}"><i class="fa-solid fa-filter"></i></button>'
 SCOREBTN='<button class="btn btn-sm btn-secondary" data-open="#scoreModal">風險等級分數表</button>'
 DLBTN='<button class="btn btn-sm btn-secondary" data-demo="下載">下載</button>'
-def cnt(n,pp): return f'<span class="count-note">共 {n} 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆','100 筆'],f'{pp} 筆')+'</div>'
+def cnt(n,pp): return '<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆','100 筆'],f'{pp} 筆')+f'</div><span class="count-note">共 {n} 筆</span>'
 def p_alertlist():
     names=['Unfamiliar sign-in properties','External user file activity','Suspicious process','Impossible travel','Malware detected','Password spray']
     st={'已解決':'info','未解決':'danger','解決中':'warning'}
@@ -655,18 +655,7 @@ def p_swpolicy():
     tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span><span class="row-action action">編輯</span><span class="row-action danger">刪除</span></div></td></tr>' for r in rows)
     body=f'<div class="sheet">{toolbar(left,right)}{k}<div style="height:16px"></div><div class="table scroll-x"><table style="min-width:1200px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
     return page('swpolicy','軟體管理政策',body,'',after=row_drawer('禁止 AbcDesk',cols,rows[0]),pg='swpolicy',crumbs=['軟體管理','軟體管理政策'],tabs=False)
-def p_incident():
-    hours=[f'{h:02d}:00' for h in range(13,25)]
-    chart=f'<div class="section"><div class="chart-head"><h3 class="section-title" style="margin:0">通報等級分佈圖</h3>{tools("exp")}</div>'+stacked(hours,[[0],[0],[0],[1,1],[0],[3,1],[3],[1],[0],[0],[1],[1]],[SEVC['低']],5,120)+legend([('低：36',SEVC['低']),('中：4',SEVC['中']),('高：3',SEVC['高']),('資訊：0',SEVC['資訊'])])+'</div>'
-    lv={'1':'success','2':'success','3':'warning','4':'danger'}
-    src=['Cortex','MDE','MDE','Cortex','Cortex','Cortex']; lvs=['1','2','3','4','4','4']
-    cols=['通報時間／系統事件編號','事件發生時間','事件說明','資料來源','通報等級']
-    rows=[['2026/11/06 15:35:20 CHR2026042801001','2026/11/06 15:35:20','使用者 user0023 嘗試登入裝置 yh-pc-0231，猜測 11 次密碼…',src[i],f'<span class="tag tag-{lv[lvs[i]]}">{lvs[i]} 級</span>'] for i in range(6)]
-    th=''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)+'<th class="col-actions">操作</th>'
-    tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'<td class="col-actions"><div class="row-actions"><span class="row-action detail" data-open="#rowDrawer">詳細資訊</span><span class="row-action action">編輯</span><span class="row-action danger">刪除</span></div></td></tr>' for r in rows)
-    left='<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 482 筆</span>'
-    body=f'<div class="sheet">{toolbar(left,"<button class=\"btn btn-sm btn-secondary\"><i class=\"fa-solid fa-plus\"></i> 新增通報</button>")}{chart}<div class="table scroll-x"><table style="min-width:1000px"><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>{PAGER}</div>'
-    return page('incident','資安通報',body,'',after=row_drawer('通報詳細資訊',cols,rows[0]),pg='incident',crumbs=['資訊資產管理','資安通報'],tabs=False)
+def p_incident_old(): pass
 
 
 def simple_list(key,fname,title,cols,rows,chart,left,right='',minw=1400,rowtitle='詳細資訊',act=None,after='',js=''):
@@ -738,7 +727,7 @@ def p_cvedetail():
     R=ddl([('EPSS',pct('98%')),('KEV',yn('是')),('更新時間','2026-11-06 15:35:20.0'),('發布日期','2021-12-10 10:15:09.0')])
     info=f'<div class="col-split">{L}{R}</div>'
     dv=labtbl(devcols(),dev_tab_rows(),19)
-    sw=labtbl(['軟體名稱','Cpe23','供應商名稱','資產版本','曝險等級／分數'],[['log4j','cpe:2.3:a:apache:log4j:2.13.1:*:*:*:*:*:*:*','apache','2.13.1.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.14.0:*:*:*:*:*:*:*','apache','2.14.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.15.0:*:*:*:*:*:*:*','apache','2.15.0',sc2('高','17.8')]],16)
+    sw=labtbl(['軟體名稱','Cpe23','供應商名稱','資產版本','曝險等級／分數'],[['log4j','cpe:2.3:a:apache:log4j:2.13.1:*:*:*:*:*:*:*','apache','2.13.1.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.14.0:*:*:*:*:*:*:*','apache','2.14.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.15.0:*:*:*:*:*:*:*','apache','2.15.0',sc2('高','17.8')],['log4j','cpe:2.3:a:apache:log4j:2.12.1:*:*:*:*:*:*:*','apache','2.12.1',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.11.2:*:*:*:*:*:*:*','apache','2.11.2',sc2('嚴重','20')]],16)
     return detail_page('cvedetail','cvelist','cve-list.html','CVE 列表','CVE-2021-44228 的詳細資訊','CVE-2021-44228',[('詳細資訊',info),('裝置列表',dv),('軟體列表',sw)],'.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}')
 def p_msdetail():
     info=ddl([('裝置名稱','yh-pc-0231'),('安全性更新編號','KB5054156')])
@@ -861,7 +850,7 @@ def p_swpdetail():
     return page('swpdetail','禁止 AbcDesk',body,css,pg='swpolicy',crumbs=SWP_CR+['禁止 AbcDesk'],tabs=False)
 
 # ---------------- 資安通報：詳細、編輯／新增（AI 建議）、發送、來源管理 ----------------
-INC_ID='CHR2026110601001'
+INC_ID='CHR2026121601002'
 INC_CR=['資訊資產管理',{'label':'資安通報','href':'incident-list.html'}]
 INC_DESC='使用者 user0023 於 yh-pc-0231 連續嘗試登入 11 次失敗，隨後由不常見的地點登入成功，疑似帳號密碼遭猜測'
 INC_SRC=[('','192.0.2.31','','','','來源'),('yh.example.org','192.0.2.102','Windows 10 64-bit','yh-pc-0231','','目的'),('yh.example.org','192.0.2.88','Windows 11 64-bit','yh-pc-0788','','目的')]
@@ -975,29 +964,28 @@ def p_incdetail():
     lv=lambda name,n:f'<div class="inc-lv">{lvtag(n)} {LVL[name][n-1]}</div>'
     S=lambda t,pairs,extra='':f'<div class="section inc-sec"><div class="section-title">{t}</div>{extra}{ddl(pairs)}</div>'
     files='<div class="inc-files">'+''.join(f'<button class="btn btn-sm btn-secondary"><i class="fa-solid fa-download"></i> {f}</button>' for f in ['登入紀錄匯出.csv','事件處理說明.pdf','帳號異動紀錄.pdf'])+'</div>'
-    main=(S('基本資料',[('編號',INC_ID),('單位','銀河市政府資訊處'),('窗口','資訊處 林專員'),('Email','soc-contact@example.org'),('電話','02-0000-0000'),('Tenant Name','–'),('填報時間','2026/11/06 15:40')])
-      +S('發生資訊安全之單位聯絡資料',[('單位名稱','銀河市政府民政處'),('聯絡人','民政處 陳專員'),('電話','02-0000-0001')],'<p class="inc-note-hint">受資安法管控機關之通報單位</p>')
-      +f'<div class="section inc-sec"><div class="section-title">資安事件通報事項</div>'+ddl([('資料來源','MDE'),('事件編號','254545 <button class="btn btn-sm btn-secondary" style="margin-left:var(--space-xs)">查看關聯分析圖</button>'),('監控人員','資安監控中心 值班人員'),('事件發生時間','2026/11/06 15:35:20'),('事件說明',INC_DESC)])+f'<h4 class="swp-sub">來源</h4>{src_table()}'+ddl([('可能影響範圍及損失評估','帳號遭冒用，可能造成內部資料外洩'),('建議應變措施',SUGG)])+'</div>'
+    main=(S('基本資料',[('編號',INC_ID),('單位','銀河市政府資訊處'),('窗口','資訊處 林專員'),('Email','soc-contact@example.org'),('電話','02-0000-0000'),('Tenant Name','–'),('填報時間','2026/12/16 15:40')])
+      +f'<div class="section inc-sec"><div class="section-title">資安事件通報事項</div>'+ddl([('資料來源','MDE'),('事件發生時間','2026/12/16 15:35:20'),('事件說明',INC_DESC)])+f'<h4 class="swp-sub">來源</h4>{src_table()}'+ddl([('可能影響範圍及損失評估','帳號遭冒用，可能造成內部資料外洩'),('建議應變措施',SUGG)])+'</div>'
       +S('資通安全事件資料',[('機密性衝擊',lv('機密性衝擊',2)),('完整性衝擊',lv('完整性衝擊',2)),('可用性衝擊',lv('可用性衝擊',2)),('事件分類','非法入侵'),('破壞程度','其他')],'<p class="inc-note-hint">資安事件影響等級為機密性、完整性以及可用性衝擊最嚴重者</p>')
       +f'<div class="section inc-sec"><div class="section-title">附件</div>{files}</div>')
-    head=f'<div class="page-head"><div class="page-head-row"><h1>{INC_ID} 詳細資訊</h1><div class="page-head-actions"><span class="dash-note" style="font-size:var(--text-caption2)">上次發送時間 2026/11/06 16:02</span></div></div></div>'
+    head=f'<div class="page-head"><div class="page-head-row"><h1>{INC_ID} 詳細資訊</h1><div class="page-head-actions"><span class="dash-note" style="font-size:var(--text-caption2)">上次發送時間 2026/12/16 16:02</span></div></div></div>'
     s1=f'<div class="sheet">{head}{main}<div class="sheet-footer"><a class="btn btn-secondary" href="incident-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
     st=lambda t,c:f'<span class="tag tag-{c}">{t}</span>'
-    hist=mtable(['變更時間','人員','狀態'],[['2026/11/06 15:40','林專員｜資安服務台',st('待處理','info')],['2026/11/06 16:02','林專員｜資安服務台',st('已通知','gray')],['2026/11/06 17:15','陳工程師｜維運人員',st('處理中','warning')],['2026/11/07 10:20','林專員｜資安服務台',st('已完成','success')]])
-    s2=f'<div class="sheet"><div class="sheet-head"><div class="section-title">處理情形</div><button class="btn btn-sm btn-secondary" data-open="#chgSt"><i class="fa-solid fa-arrows-rotate"></i> 變更</button></div>{ddl([("分類",st("帳號安全","primary")),("狀態",st("已完成","success"))])}<div style="height:16px"></div>{hist}</div>'
+    hist=mtable(['變更時間','人員','狀態'],[['2026/12/16 15:40','林專員｜資安服務台',st('待處理','info')],['2026/12/16 16:02','林專員｜資安服務台',st('已通知','gray')],['2026/12/16 17:15','陳工程師｜維運人員',st('處理中','warning')],['2026/12/17 10:20','林專員｜資安服務台',st('已完成','success')]])
+    s2=f'<div class="sheet">{ddl([("分類",st("確認為真","success")),("狀態",st("已完成","success"))])}<div style="height:16px"></div>{hist}</div>'
     EDA='<span class="row-action action">編輯</span><span class="row-action danger">刪除</span>'
-    notes=mtable(['新增時間','人員','處理註記'],[['2026/11/06 16:30','陳工程師｜維運人員','已重設 user0023 密碼並強制登出所有工作階段'],['2026/11/06 17:10','陳工程師｜維運人員','確認 192.0.2.31 為外部異常來源，已加入防火牆封鎖清單'],['2026/11/07 10:15','林專員｜資安服務台','與使用者確認登入行為非本人所為，結案']],EDA)
+    notes=mtable(['新增時間','人員','處理註記'],[['2026/12/16 16:30','陳工程師｜維運人員','已重設 user0023 密碼並強制登出所有工作階段'],['2026/12/16 17:10','陳工程師｜維運人員','確認 192.0.2.31 為外部異常來源，已加入防火牆封鎖清單'],['2026/12/17 10:15','林專員｜資安服務台','與使用者確認登入行為非本人所為，結案']],EDA)
     s3=f'<div class="sheet"><div class="sheet-head"><div class="section-title">處理註記</div><button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增</button></div>{notes}</div>'
-    rep=mtable(['新增時間','人員','報告說明'],[['2026/11/07 10:30','林專員｜資安服務台','本事件為密碼猜測攻擊，未發現資料外流'],['2026/11/07 11:00','王組長｜資安管理','已要求資訊處全面啟用多因素驗證']],EDA)
+    rep=mtable(['新增時間','人員','報告說明'],[['2026/12/17 10:30','林專員｜資安服務台','本事件為密碼猜測攻擊，未發現資料外流'],['2026/12/17 11:00','王組長｜資安管理','已要求資訊處全面啟用多因素驗證']],EDA)
     s4=f'<div class="sheet"><div class="sheet-head"><div class="section-title">報告說明</div><button class="btn btn-sm btn-secondary"><i class="fa-solid fa-plus"></i> 新增</button></div>{rep}</div>'
     def talk(av,cls,name,t,body,reply=False): return f'<div class="talk{" reply" if reply else ""}"><span class="avatar {cls}">{av}</span><div class="talk-main"><div class="talk-head"><span class="talk-name">{name}</span><span class="talk-time">{t}</span></div><div class="talk-body">{body}</div></div></div>'
-    th='<div class="inc-thread">'+talk('林','','林專員｜資安服務台','2026/11/06 16:05','請問密碼已經重設了嗎？')+talk('陳','b','陳工程師｜維運人員','2026/11/06 16:32','已重設並強制登出，另外建議：<ol style="margin:0;padding-left:20px"><li>啟用多因素驗證</li><li>檢查同時段其他帳號</li></ol>',True)+talk('林','','林專員｜資安服務台','2026/11/06 16:40','收到，我再通知使用者，謝謝',True)+'</div>'
-    s5=f'<div class="sheet"><div class="section-title">註記</div><div style="display:flex;gap:var(--space-xs);align-items:flex-start"><textarea class="input" id="noteIn" placeholder="輸入註記，新增後會寄信通知相關人員" style="flex:1"></textarea><button class="btn btn-secondary" id="noteAdd"><i class="fa-solid fa-plus"></i> 新增註記</button></div>{th}<p class="help">新增註記會寄送通知信給相關人員，<span class="row-action detail" data-open="#mailNote">查看通知信範例</span></p></div>'
+    th='<div class="inc-thread">'+talk('林','','林專員｜資安服務台','2026/12/16 16:05','請問密碼已經重設了嗎？')+talk('陳','b','陳工程師｜維運人員','2026/12/16 16:32','已重設並強制登出，另外建議：<ol style="margin:0;padding-left:20px"><li>啟用多因素驗證</li><li>檢查同時段其他帳號</li></ol>',True)+talk('林','','林專員｜資安服務台','2026/12/16 16:40','收到，我再通知使用者，謝謝',True)+'<div class="talk reply" id="rpBox"><span class="avatar">示</span><div class="talk-main" style="flex:1"><div style="display:flex;gap:var(--space-xs);align-items:flex-start"><textarea class="input" id="rpIn" placeholder="請輸入新的留言" style="flex:1"></textarea><button class="btn btn-secondary" id="rpBtn">回覆</button></div></div></div></div>'
+    s5=f'<div class="sheet"><div style="display:flex;gap:var(--space-xs);align-items:flex-start"><textarea class="input" id="noteIn" placeholder="輸入註記，新增後會寄信通知相關人員" style="flex:1"></textarea><button class="btn btn-secondary" id="noteAdd"><i class="fa-solid fa-plus"></i> 新增註記</button></div>{th}<p class="help">新增註記會寄送通知信給相關人員，<span class="row-action detail" data-open="#mailNote">查看通知信範例</span></p></div>'
     chg=f'<div class="overlay" id="chgSt"><div class="modal"><div class="modal-header">變更處理情形</div><div class="modal-body"><div class="field"><label>分類</label><select class="input-native" style="width:100%"><option>未設定</option><option selected>帳號安全</option><option>惡意程式</option><option>網路攻擊</option></select></div><div class="field"><label>狀態</label><select class="input-native" style="width:100%"><option>待處理</option><option>已通知</option><option>處理中</option><option selected>已完成</option></select></div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close>儲存</button></div></div></div>'
     mail=f'<div class="overlay" id="mailNote"><div class="modal" style="width:640px"><div class="modal-header">註記通知信範例</div><div class="modal-body">{mail_note()}</div><div class="modal-footer"><button class="btn btn-secondary" data-close>關閉</button></div></div></div>'
-    js='<script>(function(){'+toast_js()+'''document.getElementById('noteAdd').addEventListener('click',function(){var v=document.getElementById('noteIn').value.trim();if(!v)return;var d=document.createElement('div');d.className='talk';d.innerHTML='<span class="avatar">示</span><div class="talk-main"><div class="talk-head"><span class="talk-name">示範帳號｜系統管理員</span><span class="talk-time">剛剛</span></div><div class="talk-body"></div></div>';d.querySelector('.talk-body').textContent=v;document.querySelector('.inc-thread').prepend(d);document.getElementById('noteIn').value='';toast('已新增註記並通知相關人員')})})();</script>'''
+    js='<script>(function(){'+toast_js()+'''document.getElementById('rpBtn').addEventListener('click',function(){var v=document.getElementById('rpIn').value.trim();if(!v)return;var d=document.createElement('div');d.className='talk reply';d.innerHTML='<span class="avatar">示</span><div class="talk-main"><div class="talk-head"><span class="talk-name">示範帳號｜系統管理員</span><span class="talk-time">剛剛</span></div><div class="talk-body"></div></div>';d.querySelector('.talk-body').textContent=v;var b=document.getElementById('rpBox');b.parentNode.insertBefore(d,b);document.getElementById('rpIn').value='';toast('已回覆')});document.getElementById('noteAdd').addEventListener('click',function(){var v=document.getElementById('noteIn').value.trim();if(!v)return;var d=document.createElement('div');d.className='talk';d.innerHTML='<span class="avatar">示</span><div class="talk-main"><div class="talk-head"><span class="talk-name">示範帳號｜系統管理員</span><span class="talk-time">剛剛</span></div><div class="talk-body"></div></div>';d.querySelector('.talk-body').textContent=v;document.querySelector('.inc-thread').prepend(d);document.getElementById('noteIn').value='';toast('已新增註記並通知相關人員')})})();</script>'''
     inner=lambda x:x[len('<div class="sheet">'):-6]
-    T=[('基本資料',main),('處理情形',inner(s2)),('處理註記',inner(s3)),('報告說明',inner(s4)),('註記',inner(s5))]
+    T=[('基本資料',main),('處理情形',inner(s2)),('註記',inner(s5))]
     bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="i{i}">{t}</button>' for i,(t,_) in enumerate(T))+'</div>'
     pn=''.join(f'<section class="tab-panel" data-panel-id="i{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(T))
     s1=f'<div class="sheet">{head}{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="incident-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
@@ -1240,79 +1228,259 @@ def p_vans():
     css='.hb{display:flex;flex-direction:column;gap:var(--space-xs)}.hb-r{display:grid;grid-template-columns:140px 1fr;gap:var(--space-xs);align-items:center;font:var(--weight-regular) var(--text-caption2)}.hb-t{background:var(--bg-hover);height:16px;border-radius:2px;overflow:hidden}.hb-t i{display:block;height:100%}.tm{display:flex;gap:2px;height:240px}.tm-g{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-h{color:#fff;font:var(--weight-semibold) var(--text-caption2);padding:2px var(--space-xs)}.tm-b{display:flex;gap:2px;flex:1;min-height:0}.tm-big,.tm-s{color:#fff;font:var(--weight-regular) var(--text-cap3);padding:var(--space-xxs);overflow:hidden}.tm-big b,.tm-s b{display:block;font-weight:400}.tm-col{display:flex;flex-direction:column;gap:2px;min-width:0}.tm-s{min-height:0}.vrow4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-xs);margin-bottom:var(--space-xs)}.vrow4>.chart-card{grid-column:auto}'
     return page('vans','VANS 儀表板',k+'<div class="vrow4">'+c1+c2+c3+c4+'</div>'+dash(c5,c6,c7,c8,c9),css)
 
+INC_ROWS=[('2026/12/16 15:40:00','CHR2026121601002','2026/12/16 15:35:20','使用者 user0023 於 yh-pc-0231 連續嘗試登入 11 次失敗，隨後由不常見的地點登入成功，疑似帳號密碼遭猜測','MDE',2,2,2,2,'已完成','非法入侵','其他'),
+ ('2026/12/15 11:15:25','CHR2026121501001','2026/12/15 09:32:32','XDR Agent 在 yh-pc-0102 偵測到惡意程式「Local Analysis Malware」，已自動隔離檔案','Cortex',1,1,1,1,'已完成','其他 可疑活動','–'),
+ ('2026/12/14 10:05:48','CHR2026121401003','2026/12/14 09:58:02','yh-sv-0007 對外連線至已知惡意網域，疑似遭植入後門程式，已阻斷連線並通知管理者','Cortex',3,3,2,2,'處理中','惡意程式','系統遭植入'),
+ ('2026/12/12 14:22:31','CHR2026121201001','2026/12/12 13:47:10','yh-nb-0788 防竄改保護攔截 msconfig.exe 執行，請確認是否為正常使用之合規程式','Cortex',None,None,None,None,'已通知','其他 可疑活動','其他'),
+ ('2026/12/10 08:31:05','CHR2026121001002','2026/12/10 02:13:44','yh-pc-0455 短時間內大量加密檔案，疑似勒索軟體行為，已自動中斷網路','MDE',4,3,3,4,'已完成','惡意程式','資料遭加密')]
+def p_incident():
+    LVC={1:'success',2:'success',3:'warning',4:'danger'}
+    g=lambda n:f'<span class="tag tag-{LVC[n]}">{n} 級</span>' if n else '–'
+    st=lambda s:f'<span class="tag tag-{"info" if s=="已完成" else "warning"}">{s}</span>' if s!='已通知' else s
+    short=lambda t:t[:30]+'…' if len(t)>30 else t
+    cols=['通報時間／系統事件編號','事件發生時間','事件說明','資料來源','通報等級','機密性','完整性','可用性','狀態','事件分類','破壞程度']
+    rows=[[f'{a}<br>{b}',c,f'<span class="ev-desc" data-open="#evM" data-full="{d}">{short(d)}</span>',e,g(f),g(h),g(i),g(j),st(k),l,m] for a,b,c,d,e,f,h,i,j,k,l,m in INC_ROWS]
+    act='<a class="row-action detail" href="incident-detail.html">詳細資訊</a>'
+    t=lt(cols,[r+[act] for r in rows],minw=1700)
+    flt=fdrawer('incFilter',[fld('關鍵字',inp('請輸入系統事件編號、事件編號、單位、監控人員等關鍵字')),fld('資料來源',nsel(['Cortex','MDE'],ph='請選擇資料來源')),fld('通報時間',drange('2026-12-01T00:00','2026-12-17T23:59')),fld('事件發生時間',drange('2026-12-01T00:00','2026-12-17T23:59')),fld('通報等級',nsel(['1 級','2 級','3 級','4 級'],ph='請選擇通報等級')),fld('機密性衝擊',nsel(['1 級','2 級','3 級','4 級'],ph='請選擇機密性衝擊')),fld('完整性衝擊',nsel(['1 級','2 級','3 級','4 級'],ph='請選擇完整性衝擊')),fld('可用性衝擊',nsel(['1 級','2 級','3 級','4 級'],ph='請選擇可用性衝擊')),fld('事件分類',nsel(['非法入侵','惡意程式','其他 可疑活動'],ph='請選擇事件分類')),fld('破壞程度',nsel(['系統遭植入','資料遭加密','其他'],ph='請選擇破壞程度'))])
+    ev=modal('evM','事件說明','<p id="evTxt" style="white-space:pre-wrap"></p>','<button class="btn btn-primary" data-close>關閉</button>','640px')
+    js='''<script>document.addEventListener('click',function(e){var d=e.target.closest('.ev-desc');if(d)document.getElementById('evTxt').textContent=d.dataset.full})</script>'''
+    return lab_page('incident','資安通報',['資訊資產管理','資安通報'],sheet(ftool(count_chip(482,5,('5 筆','10 筆','20 筆')),fid='incFilter')+t+pager(482,5)),after=flt+ev,js=js)
+
 # ---------------- 報表專區／VANS 管理／系統管理 ----------------
-def lt(cols,rows,act=True,sf=True,minw=900):
+def pager(total,per):
+    """分頁依筆數算頁數，不再固定顯示 5 頁"""
+    n=max(1,-(-int(total)//int(per))); show=min(n,5); one=n==1
+    d=' disabled' if one else ''
+    return ('<div class="pagination"><button class="page" disabled><i class="fa-solid fa-angles-left"></i></button><button class="page" disabled><i class="fa-solid fa-angle-left"></i></button><button class="page current">1</button>'
+        +''.join(f'<button class="page">{i}</button>' for i in range(2,show+1))
+        +f'<button class="page"{d}><i class="fa-solid fa-angle-right"></i></button><button class="page"{d}><i class="fa-solid fa-angles-right"></i></button>'
+        +('' if one else '<span class="jump">跳至 <span class="mini-input">1 <i class="fa-solid fa-angle-down"></i></span> 頁</span>')+'</div>')
+def lt(cols,rows,act=True,sf=True,minw=900,tid=''):
     h=''.join(th_sf(c,sf) for c in cols)+('<th class="col-actions">操作</th>' if act else '')
     b=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r[:len(cols)])+(f'<td class="col-actions"><div class="row-actions">{r[len(cols)]}</div></td>' if act else '')+'</tr>' for r in rows)
-    return f'<div class="table scroll-x"><table style="min-width:{minw}px"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
-def ra(t,k='detail'): return f'<span class="row-action {k}" data-demo="{t}">{t}</span>'
-DEMO_JS='<script>'+toast_js()+'''document.addEventListener('click',function(e){var a=e.target.closest('[data-demo]');if(a){toast('示範版尚未開放「'+a.dataset.demo+'」','info')}})</script>'''
-def lab_page(key,title,crumbs,body,css='',after=''):
-    return page(key,title,body,css,extra_js=DEMO_JS,after=after,pg=key,crumbs=crumbs,tabs=False)
+    return f'<div class="table scroll-x"{tid}><table style="min-width:{minw}px"><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+RA_CLS={'edit':'action','delete':'danger'}
+def ra(t,k='detail',attrs=''): return f'<span class="row-action {RA_CLS.get(k,k)}"{attrs or f" data-demo=\"{t}\""}>{t}</span>'
+def ra_del(title,attrs=''): return f'<span class="row-action danger" data-del-row data-title="{title}" data-open="#delC"{attrs}>刪除</span>'
+LAB_CSS='''.dropdown.fdd{position:fixed;top:0;left:0;min-width:160px}.dropdown.fdd.open{display:block}.dropdown.fdd .dropdown-option{cursor:pointer}
+.ev-desc{color:var(--text-color);text-decoration:underline;cursor:pointer}.ev-desc:hover{color:var(--text-link)}
+.lab-note{display:flex;align-items:center;gap:var(--space-xs);font:var(--weight-regular) var(--text-caption);color:var(--text-color);margin-bottom:var(--space-m)}.lab-note i,.lab-note svg{color:var(--tag-blue-text)}
+.head-hint{font:var(--weight-regular) var(--text-caption);color:var(--text-color)}.head-hint .req{color:var(--tag-red-text)}
+.add-row{display:flex;gap:var(--space-xs);align-items:flex-start}.add-row .input{flex:1}
+.ff .err-hint{display:none;font:var(--weight-regular) var(--text-caption2);color:var(--tag-red-text);margin-top:var(--space-xxs)}.ff.error .err-hint{display:block}.ff.error .input{border-color:var(--danger-500)}
+.empty-row td{text-align:center;color:var(--text-disable)}
+.tr-new td{color:var(--text-disable)}
+.op-x{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;cursor:pointer;color:var(--text-disable);margin-right:var(--space-xs);vertical-align:middle}.op-sub td{background:var(--bg-hover);white-space:normal;word-break:break-all;font:var(--weight-regular) var(--text-caption)}
+.sec-save{display:flex;justify-content:flex-end;gap:var(--space-xs);margin-top:var(--space-m)}
+.lab-sec+.lab-sec{margin-top:var(--space-big);padding-top:var(--space-big);border-top:1px solid var(--border-default)}
+.health-foot{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-m);margin-top:var(--space-big)}'''
+LAB_JS='''(function(){
+function req(f){var ok=[].every.call(f.querySelectorAll('[required]'),function(i){return i.value.trim()!==''});(f.closest('.modal')||f).querySelectorAll('[data-submit]').forEach(function(b){b.disabled=!ok||f.querySelector('.ff.error,.field.error')!=null})}
+document.querySelectorAll('[data-req-form]').forEach(function(f){req(f);f.addEventListener('input',function(){req(f)})});
+var pend=null;
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-demo]');if(a){toast('示範版不會真的執行「'+a.dataset.demo+'」','info');return}
+ var d=e.target.closest('[data-del-row]');if(d){pend=d.closest('tr');var t=document.getElementById('delCT');if(t)t.textContent=d.dataset.title||'確定要刪除嗎？';return}
+ if(e.target.closest('#delOk')&&pend){var tb=pend.parentNode;pend.remove();pend=null;toast('已刪除');if(tb&&!tb.querySelector('tr')){tb.innerHTML='<tr class="empty-row"><td colspan="9">無資料</td></tr>'}document.dispatchEvent(new Event('rowsChanged'));return}
+ var s=e.target.closest('[data-submit]');if(s&&!s.disabled){toast(s.dataset.msg||'已儲存');if(s.dataset.back){setTimeout(function(){location.href=s.dataset.back},700)}return}
+ var t=e.target.closest('[data-dd]');var open=document.querySelector('.dropdown.fdd.open');
+ if(t){var m=document.querySelector(t.dataset.dd);if(open&&open!==m)open.classList.remove('open');var r=t.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.min(r.left,innerWidth-200)+'px';m.classList.toggle('open');m._src=t;return}
+ var o=e.target.closest('.dropdown.fdd .dropdown-option');if(o){var dd=o.closest('.dropdown');dd.classList.remove('open');dd.dispatchEvent(new CustomEvent('pick',{detail:{opt:o,src:dd._src}}));return}
+ if(open&&!e.target.closest('.dropdown.fdd'))open.classList.remove('open');
+});
+window.addEventListener('scroll',function(){var o=document.querySelector('.dropdown.fdd.open');if(o)o.classList.remove('open')},true);
+})();'''
+DEMO_JS='<script>'+toast_js()+LAB_JS+'</script>'
+DEL_C='<div class="overlay" id="delC"><div class="modal modal-confirm"><div class="modal-body"><div class="confirm-title is-danger" id="delCT">確定要刪除嗎？</div></div><div class="modal-footer"><button class="btn btn-secondary" data-close>關閉</button><button class="btn btn-danger" id="delOk" data-close>確定</button></div></div></div>'
+def lab_page(key,title,crumbs,body,css='',after='',js='',pg=None):
+    return page(key,title,body,LAB_CSS+css,extra_js=DEMO_JS+js,after=DEL_C+after,pg=pg or key,crumbs=crumbs,tabs=False)
 def sheet(body): return f'<div class="sheet">{body}</div>'
-def count_chip(total,n=10): return f'<span class="count-note">共 {total} 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆','100 筆'],f'{n} 筆')+'</div>'
+def count_chip(total,n=10,opts=('5 筆','10 筆','20 筆','100 筆'),pre=''): return '<div class="filter-chips">'+chip('每頁顯示',list(opts),f'{n} 筆')+pre+f'</div><span class="count-note">{"共 "+str(total)+" 筆" if total else "查無資料"}</span>'
+def ftool(left,right='',fid='genFilter'): return f'<div class="toolbar"><div class="toolbar-left">{left}</div><div class="toolbar-actions">{right}<button class="btn btn-sm btn-secondary btn-icon" title="內容篩選" aria-label="內容篩選" data-open="#{fid}"><i class="fa-solid fa-filter"></i></button></div></div>'
+FOOT3='<span class="footer-left"><button class="btn btn-text" data-clear>清空</button></span><button class="btn btn-secondary" data-close>關閉</button><button class="btn btn-primary" data-close data-demo-ok>確認</button>'
+def fld(label,ctl): return f'<div class="field">{f"<label>{label}</label>" if label else ""}{ctl}</div>'
+def inp(ph,v='',t='text',extra=''): return f'<input class="input" type="{t}" placeholder="{ph}" value="{v}"{extra}>'
+def nsel(opts,cur=None,ph=None,extra=''): return f'<select class="input-native" style="width:100%"{extra}>'+(f'<option value="">{ph}</option>' if ph else '')+''.join(f'<option{" selected" if o==cur else ""}>{o}</option>' for o in opts)+'</select>'
+def drange(a,b): return f'<div class="field-row" style="align-items:center"><input class="input" type="datetime-local" value="{a}"><span>至</span><input class="input" type="datetime-local" value="{b}"></div>'
+def fdrawer(i,fields): return drawer(i,'內容篩選','<div style="display:flex;flex-direction:column;gap:var(--space-m)">'+''.join(fields)+'</div>',FOOT3)
+def modal(i,title,body,foot,w=''): return f'<div class="overlay" id="{i}"><div class="modal"{f" style=\"width:{w}\"" if w else ""}><div class="modal-header">{title}</div><div class="modal-body">{body}</div><div class="modal-footer">{foot}</div></div></div>'
+def ll(fields,foot='',head=None,attrs=' data-req-form'):
+    h=f'<div class="page-head"><div class="page-head-row"><h1>{head[0]}</h1>{"<span class=\"head-hint\"><span class=\"req\">*</span> 為必填選項</span>" if head[1] else ""}</div></div>' if head else ''
+    return h+f'<form class="form-ll" onsubmit="return false"{attrs}>'+''.join(fields)+foot+'</form>'
+def ff(label,ctl,req=False,cls='',hint=''): return f'<div class="ff {cls}"><label>{label}{" <span class=\"req\">*</span>" if req else ""}</label><div class="ff-control">{ctl}{hint}</div></div>'
+def sfoot(back,primary): return f'<div class="sheet-footer">{f"<a class=\"btn btn-secondary\" href=\"{back}\"><i class=\"fa-solid fa-arrow-left\"></i> 回前頁</a>" if back else "<span></span>"}<div class="right">{primary}</div></div>'
+def pbtn(t,msg='已儲存',back='',dis=True): return f'<button class="btn btn-primary" data-submit data-msg="{msg}"{f" data-back=\"{back}\"" if back else ""}{" disabled" if dis else ""}>{t}</button>'
+
+# ---- 報表專區 ----
 def p_report():
-    ok='<span class="tag tag-info">可下載</span>'; no='<span class="tag tag-gray">尚未產生</span>'
     rows=[]
     for m in range(1,13):
-        if m in(1,2,6): rows.append([f'2026年 {m:02d} 月月報設定',ok,f'2026/0{m+1 if m<9 else 9}/19 18:3{m}:34','',ra('下載 PDF')+ra('重新產生','delete')])
-        else: rows.append([f'2026年 {m:02d} 月月報設定',no,'–','',ra('產生報表','delete')])
-    rows=[r[:3]+[r[4]] for r in rows]
-    top='<div class="page-head"><div class="page-head-row"><h1>報表專區</h1><div class="page-head-actions"><button class="btn btn-secondary" data-demo="語系">繁體中文 <i class="fa-solid fa-angle-down"></i></button><button class="btn btn-secondary" data-demo="報表設定"><i class="fa-solid fa-gear"></i> 報表設定</button></div></div><p class="page-desc">本報告係透過系統自動化機制，依據所彙整之原始資料產製，內容包含監控裝置數量、警示數量、資安事件、受影響裝置、高風險軟體等資訊，旨在提供資安態勢之初步參考。報告內容未經人工審核，部分指標可能受限於資料品質、收斂時間或偵測工具的特性，解讀時應注意其適用範圍與潛在誤差。針對資安事件之確認、研判與應處，仍應依賴資安監控團隊之專業分析與正式通報為準。</p></div>'
-    sel='<div class="filter-chips" style="margin-bottom:var(--space-m)">'+chip('年度',['2026','2025'],'2026')+'</div>'
-    return lab_page('report','報表專區',['統計報表','報表專區'],sheet(top+sel+lt(['月報設定','執行狀態','建立時間'],rows,minw=800)))
+        if m in(1,2,6): st,t,a='<span class="tag tag-info">可下載</span>',f'2026/{m+1:02d}/19 18:3{m}:34',ra('下載 PDF','action',' data-dl')+ra('重新產生','delete',' data-regen')
+        else: st,t,a='<span class="tag tag-gray">尚未產生</span>','–',ra('產生報表','delete',' data-gen')
+        rows.append([f'2026年 {m:02d} 月 月報設定',st,t,a])
+    lang='<button class="btn btn-secondary" data-dd="#langDd"><span id="langTxt">繁體中文</span> <i class="fa-solid fa-angle-down"></i></button>'
+    top=f'<div class="page-head"><div class="page-head-row"><h1>報表專區</h1><div class="page-head-actions">{lang}<button class="btn btn-secondary" data-open="#rptSet"><i class="fa-solid fa-gear"></i> 報表設定</button></div></div><p class="page-desc">本報告係透過系統自動化機制，依據所彙整之原始資料產製，內容包含監控裝置數量、警示數量、資安事件、受影響裝置、高風險軟體等資訊，旨在提供資安態勢之初步參考。報告內容未經人工審核，部分指標可能受限於資料品質、收斂時間或偵測工具的特性，解讀時應注意其適用範圍與潛在誤差。針對資安事件之確認、研判與應處，仍應依賴資安監控團隊之專業分析與正式通報為準。</p></div>'
+    sel='<div class="toolbar"><div class="toolbar-left"><div class="filter-chips">'+chip('年度',['2026 年','2025 年'],'2026 年')+'</div></div></div>'
+    dd='<div class="dropdown fdd" id="langDd"><div class="dropdown-hint">請選擇報表語系</div><div class="dropdown-option current">繁體中文</div><div class="dropdown-option">English</div></div>'
+    st=modal('rptSet','報表設定','<form class="form-ll" onsubmit="return false" data-req-form id="rptForm">'+ff('客戶名稱',inp('請輸入客戶名稱',extra=' required'),True)+ff('報告名稱',inp('請輸入報告名稱',extra=' required'),True)+'</form>','<button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close data-submit data-msg="報表設定已儲存" form="rptForm" disabled>儲存</button>','640px')
+    js='''<script>(function(){var f=document.getElementById('rptForm'),b=document.querySelector('#rptSet [data-submit]');f.addEventListener('input',function(){b.disabled=[].some.call(f.querySelectorAll('[required]'),function(i){return !i.value.trim()})});
+document.getElementById('langDd').addEventListener('pick',function(e){var o=e.detail.opt;this.querySelectorAll('.dropdown-option').forEach(function(x){x.classList.toggle('current',x===o)});document.getElementById('langTxt').textContent=o.textContent;toast('報表語系已切換為 '+o.textContent)});
+function ts(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+document.addEventListener('click',function(e){var g=e.target.closest('[data-gen],[data-regen]'),r=g&&g.closest('tr');
+ if(e.target.closest('[data-dl]')){toast('示範版不提供下載檔案','info');return}
+ if(!g)return;var c=r.children;c[1].innerHTML='<span class="tag tag-warning">產生中</span>';c[3].querySelector('.row-actions').innerHTML='<span class="row-action disabled">產生中…</span>';
+ setTimeout(function(){c[1].innerHTML='<span class="tag tag-info">可下載</span>';c[2].textContent=ts();c[3].querySelector('.row-actions').innerHTML='<span class="row-action action" data-dl>下載 PDF</span><span class="row-action danger" data-regen>重新產生</span>';toast(r.children[0].textContent.replace(' 月報設定','')+'月報已產生')},1500)});})();</script>'''
+    return lab_page('report','報表專區',['統計報表','報表專區'],sheet(top+sel+lt(['月報設定','執行狀態','建立時間'],rows,minw=800)),after=dd+st,js=js)
+
+# ---- VANS 管理 ----
 def p_vansreport():
-    rows=[]
-    for d,a,b,c,e,f,g in [('2026-10-15 16:51','7.70','10.0','0','15','11042','–'),('2026-09-24 09:34','8.25','10.0','0','13','10174','–'),('2026-09-14 14:59','7.71','10.0','0','14','8987','–'),('2026-02-09 10:29','6.04','10.0','1','3','6086','–'),('2025-12-16 11:26','7.11','9.3','0','8','186','4/186')]:
-        t=lambda v:f'<span class="tag tag-{"danger" if float(v)>=7 else "success"}">{v}</span>'
-        rows.append([lnk(d),t(a),t(b),c,e,f,g,ra('下載')+ra('刪除','delete')])
-    left='<span class="count-note">共 6 筆資料</span><div class="filter-chips">'+chip('資料來源機關',['全部','銀河市政府'],'全部')+chip('每頁顯示',['5 筆','10 筆'],'5 筆')+'</div>'
-    right='<button class="btn btn-sm btn-secondary" data-demo="新增風險報告"><i class="fa-solid fa-plus"></i> 新增風險報告</button>'
-    note='<div class="msg msg-info" style="position:static;margin-bottom:var(--space-m)"><i class="fa-solid fa-circle-exclamation"></i> 新增風險報告因資料量會需耗時數分鐘到數十分鐘不等</div>'
-    return lab_page('vansreport','風險報告',['VANS 管理','風險報告'],sheet(note+toolbar(left,right)+lt(['報告日期','風險指數','風險指數（最高）','資通系統資產數量','使用者電腦資產數量','弱點數量','處理情形'],rows,minw=1100)+PAGER))
+    t=lambda v:f'<span class="tag tag-{"danger" if float(v)>=7 else "warning" if float(v)>=4 else "success"}">{v}</span>'
+    data=[('2026-10-15 16:51','7.70','10.0','0','15','11042','–'),('2026-09-24 09:34','8.25','10.0','0','13','10174','–'),('2026-09-14 14:59','7.71','10.0','0','14','8987','–'),('2026-06-30 11:02','6.82','9.8','0','13','7413','–'),('2026-02-09 10:29','6.04','10.0','1','3','6086','–')]
+    dl='<span class="row-action action" data-dd="#dlDd">下載 <i class="fa-solid fa-angle-down"></i></span>'
+    rows=[[d,t(a),t(b),c,e,f,g,(ra('上傳','detail',' data-open="#upC"') if i==0 else '')+dl+ra_del('確定要刪除此風險報告嗎？')] for i,(d,a,b,c,e,f,g) in enumerate(data)]
+    left=count_chip(6,5,('5 筆','10 筆','20 筆'),chip('資料來源機關',['全部','銀河市政府'],'全部'))
+    right='<button class="btn btn-sm btn-secondary" id="addRpt"><i class="fa-solid fa-plus"></i> 新增風險報告</button>'
+    note='<div class="lab-note"><i class="fa-solid fa-circle-info"></i>新增風險報告因資料量，需耗時數分鐘到數十分鐘不等</div>'
+    dd='<div class="dropdown fdd" id="dlDd">'+''.join(f'<div class="dropdown-option">{x}</div>' for x in ['資通系統資產清冊','使用者電腦資產清冊','資通系統弱點清冊','使用者電腦弱點清冊','資通系統安全性更新清冊','使用者電腦安全性更新清冊'])+'</div>'
+    up=modal('upC','上傳至技服 VANS','<div class="confirm-title" style="margin-bottom:var(--space-m)">確定要上傳此資料至技服 VANS 嗎？</div><div class="field"><label>間隔時間</label>'+nsel(['1 小時','2 小時','3 小時','4 小時'],'2 小時')+'<div class="help">若收到「須待資產弱點比對完成後才可再上傳資產」信件，請調整間隔時間</div></div>','<button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close data-submit data-msg="已排入上傳，完成後會寄信通知">上傳</button>','440px')
+    ok=modal('newOk','新增風險報告','<p>報告建立成功，資料轉換處理中</p>','<button class="btn btn-primary" data-close>關閉</button>','440px')
+    flt=fdrawer('genFilter',[fld('關鍵字',inp('請輸入關鍵字'))])
+    js='''<script>(function(){document.getElementById('dlDd').addEventListener('pick',function(e){toast('示範版不提供下載「'+e.detail.opt.textContent+'」','info')});
+var b=document.getElementById('addRpt');b.addEventListener('click',function(){b.disabled=true;var tb=document.querySelector('.table tbody'),tr=document.createElement('tr');tr.className='tr-new';var d=new Date(),p=function(n){return(n<10?'0':'')+n};
+tr.innerHTML='<td class="sticky-l">'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+' <span class="tag tag-gray">新增中 0%</span></td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="col-actions sticky-r"><div class="row-actions"><span class="row-action disabled">下載</span></div></td>';tb.prepend(tr);if(tb.children.length>5)tb.lastElementChild.remove();
+var n=0,tg=tr.querySelector('.tag'),iv=setInterval(function(){n+=20;tg.textContent='新增中 '+n+'%';if(n>=100){clearInterval(iv);tr.className='';tg.remove();var c=tr.children;c[1].innerHTML='<span class="tag tag-danger">7.42</span>';c[2].innerHTML='<span class="tag tag-danger">10.0</span>';c[3].textContent='0';c[4].textContent='13';c[5].textContent='11208';c[7].querySelector('.row-actions').innerHTML='<span class="row-action action" data-dd="#dlDd">下載 <i class="fa-solid fa-angle-down"></i></span><span class="row-action danger" data-del-row data-title="確定要刪除此風險報告嗎？" data-open="#delC">刪除</span>';b.disabled=false;var cn=document.querySelector('.count-note');cn.textContent='共 7 筆';document.getElementById('newOk').querySelector('[data-close]');var o=document.getElementById('newOkOpen');o.click()}},700)})})();</script>'''
+    opener='<button id="newOkOpen" data-open="#newOk" hidden></button>'
+    return lab_page('vansreport','風險報告',['VANS 管理','風險報告'],sheet(ftool(left,right)+note+lt(['報告日期','風險指數','風險指數（最高）','資通系統資產數量','使用者電腦資產數量','弱點數量','處理情形'],rows,minw=1160)+pager(6,5)+opener),after=dd+up+ok+flt,js=js)
+API_PARAM=[('ApiKey','機關 API Key'),('oid','機關 OID'),('orgName','機關名稱'),('identifier','資產識別碼'),('assetGroupCode','資產群組'),('assetName','資產名稱'),('brand','資產廠商'),('version','資產版本'),('cpe','CPE 2.3'),('cpeName','CPE 完整名稱')]
+KB_PARAM=[('api_key','機關 API Key'),('oid','機關 OID'),('unit_name','機關名稱'),('identifier','資產識別碼'),('kbid','已安裝 KBID')]
+RET=[('0101','上傳成功','上傳成功'),('0201','API KEY 錯誤','API KEY 錯誤'),('0202','使用的機關 IP 不存在','使用的機關 IP 不存在'),('0203','使用的 IP 尚未通過審核','使用的 IP 尚未通過審核'),('0301','JSON 檔案資料格式錯誤','JSON 檔案資料格式錯誤'),('0302','JSON 檔案資料欄位值未填寫','JSON 檔案資料內，第 n 筆資料的（機關 OID）欄位值未填寫'),('0303','JSON 檔案資料欄位值格式錯誤','JSON 檔案資料內，第 n 筆資料的（機關 OID）欄位值格式錯誤'),('0304','JSON 檔案資料欄位值大小超過限制','JSON 檔案資料內，第 n 筆資料的（機關 OID）欄位值大小超過限制'),('0305','JSON 檔案資料欄位值不存在本系統','JSON 檔案資料內，第 n 筆資料的（機關 OID）欄位值不存在本系統'),('0306','機關 OID 欄位值非機關 OID 或非其下屬機關 OID','JSON 檔案資料內，第 n 筆資料的（機關 OID）欄位值非機關 OID 或非其下屬機關 OID'),('0401','上傳資料筆數超過系統規定的上限值','JSON 檔案資料內的上傳資料筆數超過系統規定的上限值'),('0402','重複上傳相同的資訊資產','JSON 檔案資料內的第 n 筆資料重複上傳'),('0491','發生非預期錯誤','發生非預期錯誤'),('0501','系統停機中','VANS 系統已停機，正在執行例行性維護作業')]
 def p_vansset():
-    f=lambda a,b:ffw(a,b)
-    inp=lambda p,v='':f'<input class="input" placeholder="{p}" value="{v}">'
-    s1=f'<div class="section"><div class="section-title">介接 VANS 系統設定</div>{f("VANS 機關 OID",inp("請輸入 VANS 機關 OID"))}{f("VANS 2.0 API Key",inp("VANS 2.0 API Key"))}{f("是否啟用介接技服 API 功能",radios_plain("a",["啟用","不啟用"],"啟用"))}{f("是否自動傳送",radios_plain("b",["是","否"],"否"))}{f("VANS API 版本",radios_plain("c",["2"],"2"))}</div>'
-    s2=f'<div class="section"><div class="section-title">其他設定</div>{f("特殊符號",inp("","&quot;;&amp;"))}</div>'
-    s3=f'<div class="section"><div class="section-title">介接 VANS API 網址設定</div>{f("API 網址",inp("https://vans.example.org/api"))}</div>'
-    ft='<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="儲存">儲存</button></div></div>'
-    return lab_page('vansset','VANS 設定',['VANS 管理','VANS 設定'],sheet(s1+s2+s3+ft))
+    s1=ll([ff('VANS 機關 OID',inp('請輸入 VANS 機關 OID','2.16.886.101.90000')),ff('VANS 2.0 API Key',inp('VANS 2.0 API Key','••••••••••••••••',t='password')),ff('是否啟用介接技服 API 功能',radios_plain('a',['啟用','不啟用'],'啟用')),ff('是否自動傳送',radios_plain('b',['是','否'],'否')),ff('VANS API 版本',radios_plain('c',['2'],'2'))],'<div class="sec-save"><button class="btn btn-primary" data-submit data-msg="介接設定已儲存">儲存</button></div>',attrs='')
+    s2=ll([ff('特殊符號',inp('','&quot;\\&#39;;&amp;'))],'<div class="sec-save"><button class="btn btn-primary" data-submit data-msg="其他設定已儲存">儲存</button></div>',attrs='')
+    urls=[('API 網址','https://vans.example.org/vans2/'),('資訊資產（資通系統）','asset/InsertServerUnitproduct'),('資訊資產（使用者電腦）','asset/InsertPcUnitproduct'),('安全性更新（資通系統）','asset/InsertServerUnitKBID'),('安全性更新（使用者電腦）','asset/InsertPcUnitKBID')]
+    s3=ll([ff(a,inp('',b)) for a,b in urls],'<div class="sec-save"><button class="btn btn-text" data-demo="回復初始設定"><i class="fa-solid fa-rotate-right"></i> 回復初始設定</button><button class="btn btn-primary" data-submit data-msg="API 網址已儲存">儲存</button></div>',attrs='')
+    sch_row=f'<tr><td>{nsel(["每日","每週","每月"],"每月")}</td><td>{nsel([f"{d} 日" for d in range(1,29)],"2 日")}</td><td><div class="field-row" style="align-items:center">{nsel([str(h) for h in range(24)],"3")}<span>：</span>{nsel([f"{m:02d}" for m in range(0,60,5)],"00")}</div></td><td>{nsel(["1 小時","2 小時","3 小時","4 小時"],"2 小時")}</td><td>–</td><td class="col-actions"><div class="row-actions"><span class="row-action action" id="schAdd">新增</span></div></td></tr>'
+    sch=f'<div class="table"><table class="cols-fixed"><colgroup><col style="width:160px"><col style="width:160px"><col style="width:220px"><col><col style="width:100px"><col style="width:120px"></colgroup><thead><tr><th>重複</th><th>日期／星期</th><th>時間</th><th>間隔時間</th><th>是否啟用</th><th class="col-actions">操作</th></tr></thead><tbody id="schBody">{sch_row}</tbody></table></div><p class="help">若收到「須待資產弱點比對完成後才可再上傳資產」信件，請調整間隔時間</p>'
+    s4=f'<dl class="def-list cols-2">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in API_PARAM)+'</dl>'
+    s5=f'<dl class="def-list cols-2">'+''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in KB_PARAM)+'</dl>'
+    s6=lt(['資訊資產回傳代號','已安裝 KBID 回傳代號','訊息描述說明','訊息描述範例'],[[f'AST-SERV／PC-{c}',f'KBID-SERV／PC-{c}',a,b] for c,a,b in RET],act=False,sf=False,minw=900)
+    S=lambda t,b:f'<div class="lab-sec"><div class="section-head chart-head"><h3 class="section-title" style="margin:0">{t}</h3></div>{b}</div>'
+    body=S('介接 VANS 系統設定',s1)+S('其他設定',s2)+S('介接 VANS API 網址設定',s3)+S('VANS 自動傳送排程設定',sch)+S('資訊資產 API 參數說明',s4)+S('KBID API 參數說明',s5)+S('回傳代號與訊息描述說明',s6)
+    js='''<script>document.getElementById('schAdd').addEventListener('click',function(){var r=this.closest('tr'),v=[].map.call(r.querySelectorAll('select'),function(s){return s.value});var tr=document.createElement('tr');tr.innerHTML='<td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+'：'+v[3]+'</td><td>'+v[4]+'</td><td><span class="tag tag-info">啟用</span></td><td class="col-actions"><div class="row-actions"><span class="row-action danger" data-del-row data-title="確定要刪除此排程嗎？" data-open="#delC">刪除</span></div></td>';r.parentNode.insertBefore(tr,r);toast('已新增排程')})</script>'''
+    return lab_page('vansset','VANS 設定',['VANS 管理','VANS 設定'],sheet(body),js=js)
+CVSS_RATE=[('None 無','gray','0－0'),('Low 低','success','0.1－3.9'),('Medium 中','warning','4.0－6.9'),('High 高','danger','7.0－8.9'),('Critical 嚴重','critical','9.0－10.0')]
+def lvl_of(s): return 'Critical' if s>=9 else 'High' if s>=7 else 'Medium' if s>=4 else 'Low'
 def p_vansnotify():
-    rows=[[f'<span class="tag tag-{c}">{l}</span>','<span class="tag tag-info">啟用</span>','security@example.org',ra('編輯分數','edit')+ra('管理信箱')+ra('刪除','delete')] for l,c in [('Low','success'),('Medium','warning'),('High','danger'),('Critical','critical')]]
-    rows=[r[:3]+[r[3]] for r in rows]
-    right='<button class="btn btn-sm btn-secondary" data-demo="查看 CvssRating">查看 CvssRating</button><button class="btn btn-sm btn-secondary" data-demo="新增分數"><i class="fa-solid fa-plus"></i> 新增分數</button>'
-    return lab_page('vansnotify','通知設定',['VANS 管理','通知設定'],sheet('<div class="toolbar"><div class="toolbar-left"><h3 class="section-title" style="margin:0">通知分數</h3></div><div class="toolbar-actions">'+right+'</div></div>'+lt(['嚴重程度','是否啟用','電子郵件'],rows,minw=800)))
+    C={'Low':'success','Medium':'warning','High':'danger','Critical':'critical'}
+    data=[(4.0,True,['soc-team@example.org','it-admin@example.org']),(7.0,True,['soc-team@example.org']),(9.0,False,[])]
+    rows=[[str(s),f'<span class="tag tag-{C[lvl_of(s)]}">{lvl_of(s)}</span>',f'<span class="tag tag-{"info" if on else "gray"}">{"啟用" if on else "不啟用"}</span>','、'.join(m) or '–',f'<span class="row-action action" data-open="#editScore" data-score="{s}" data-on="{int(on)}">編輯分數</span>'+lnk('管理信箱',f'vans-notify-mail.html?s={s}')+ra_del('確定要刪除此分數嗎？')] for s,on,m in data]
+    right='<button class="btn btn-sm btn-secondary" data-open="#cvssM">查看 CvssRating</button><button class="btn btn-sm btn-secondary" data-open="#addScore"><i class="fa-solid fa-plus"></i> 新增分數</button>'
+    tb='<div class="toolbar"><div class="toolbar-left"><span class="count-note" id="scoreCnt">共 3 種分數</span></div><div class="toolbar-actions">'+right+'</div></div>'
+    sw=lambda on:f'<label class="switch"><input type="checkbox"{" checked" if on else ""}><span class="track" data-on="ON" data-off="OFF"></span></label>'
+    num='<input class="input" type="number" min="0" max="10" step="0.1" placeholder="0.0－10" required>'
+    add=modal('addScore','新增嚴重程度分數','<form class="form-ll" onsubmit="return false" data-req-form id="addF">'+ff('嚴重程度分數',num,hint='<div class="help">嚴重程度超過此分數時，將會自動傳送電子郵件通知</div>')+ff('是否啟用',sw(True))+'</form>','<button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close data-submit id="addOk" data-msg="已新增分數" disabled>新增分數</button>','640px')
+    ed=modal('editScore','編輯嚴重程度分數','<form class="form-ll" onsubmit="return false" data-req-form id="edF">'+ff('嚴重程度分數',num.replace('placeholder','id="edNum" placeholder'),hint='<div class="help">嚴重程度超過此分數時，將會自動傳送電子郵件通知</div>')+ff('是否啟用',sw(True).replace('<input','<input id="edOn"'))+'</form>','<button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" data-close data-submit id="edOk" data-msg="分數已儲存" disabled>儲存</button>','640px')
+    cv=modal('cvssM','CvssRating',lt(['嚴重程度','分數級距'],[[f'<span class="tag tag-{c}">{n}</span>',r] for n,c,r in CVSS_RATE],act=False,sf=False,minw=400),'<button class="btn btn-primary" data-close>關閉</button>','640px')
+    js='''<script>(function(){var C={Low:'success',Medium:'warning',High:'danger',Critical:'critical'};function lv(s){return s>=9?'Critical':s>=7?'High':s>=4?'Medium':'Low'}var cur=null,ed=document.getElementById('edNum'),eb=document.getElementById('edOk');
+document.addEventListener('click',function(e){var b=e.target.closest('[data-score]');if(b){cur=b.closest('tr');ed.value=b.dataset.score;document.getElementById('edOn').checked=b.dataset.on=='1';eb.disabled=true}});
+ed.addEventListener('input',function(){eb.disabled=!ed.value});document.getElementById('edOn').addEventListener('change',function(){eb.disabled=!ed.value});
+eb.addEventListener('click',function(){if(!cur)return;var s=parseFloat(ed.value),on=document.getElementById('edOn').checked;var c=cur.children;c[0].textContent=s;c[1].innerHTML='<span class="tag tag-'+C[lv(s)]+'">'+lv(s)+'</span>';c[2].innerHTML='<span class="tag tag-'+(on?'info':'gray')+'">'+(on?'啟用':'不啟用')+'</span>';var k=cur.querySelector('[data-score]');k.dataset.score=s;k.dataset.on=on?1:0});
+document.getElementById('addOk').addEventListener('click',function(){var f=document.getElementById('addF'),s=parseFloat(f.querySelector('input[type=number]').value),on=f.querySelector('input[type=checkbox]').checked;var tb=document.querySelector('.table tbody'),tr=document.createElement('tr');var em=tb.querySelector('.empty-row');if(em)em.remove();
+tr.innerHTML='<td class="sticky-l">'+s+'</td><td><span class="tag tag-'+C[lv(s)]+'">'+lv(s)+'</span></td><td><span class="tag tag-'+(on?'info':'gray')+'">'+(on?'啟用':'不啟用')+'</span></td><td>–</td><td class="col-actions sticky-r"><div class="row-actions"><span class="row-action action" data-open="#editScore" data-score="'+s+'" data-on="'+(on?1:0)+'">編輯分數</span><a class="row-action detail" href="vans-notify-mail.html?s='+s+'">管理信箱</a><span class="row-action danger" data-del-row data-title="確定要刪除此分數嗎？" data-open="#delC">刪除</span></div></td>';tb.appendChild(tr);f.reset();cnt()});
+function cnt(){document.getElementById('scoreCnt').textContent='共 '+document.querySelectorAll('.sheet .table tbody tr:not(.empty-row)').length+' 種分數'}document.addEventListener('rowsChanged',cnt)})();</script>'''
+    return lab_page('vansnotify','通知設定',['VANS 管理','通知設定'],sheet(tb+lt(['分數','嚴重程度','是否啟用','電子郵件'],rows,minw=900)),after=add+ed+cv,js=js)
+def p_vansmail():
+    mails=['soc-team@example.org','it-admin@example.org']
+    rows=''.join(f'<tr><td>{m}</td><td class="col-actions"><div class="row-actions">{ra_del("確定要刪除此電子郵件嗎？")}</div></td></tr>' for m in mails)
+    tbl=f'<div class="table"><table><thead><tr><th>電子郵件</th><th class="col-actions">操作</th></tr></thead><tbody id="mailBody">{rows}</tbody></table></div>'
+    form=ll([ff('嚴重程度分數','<span class="auto-value" id="mScore" style="color:var(--text-color)">4</span><div class="help">嚴重程度超過此分數時，將會自動傳送電子郵件通知</div>',cls='mid'),ff('新增電子郵件','<textarea class="input" id="mIn" placeholder="請輸入電子郵件，多筆請用「,」區隔" required></textarea><div class="err-hint">電子郵件格式錯誤</div><div style="margin-top:var(--space-xs)"><button class="btn btn-secondary" id="mAdd" disabled><i class="fa-solid fa-plus"></i> 新增</button></div>')],head=('管理信箱',False),attrs='')
+    body=form+'<div class="section" style="margin-top:var(--space-big)"><div class="chart-head"><h3 class="section-title" style="margin:0">電子郵件列表</h3></div>'+tbl+'</div>'+sfoot('vans-notify.html','')
+    js='''<script>(function(){var q=new URLSearchParams(location.search).get('s');if(q)document.getElementById('mScore').textContent=q;var i=document.getElementById('mIn'),b=document.getElementById('mAdd'),ff=i.closest('.ff'),re=/^[^@\\s,]+@[^@\\s,]+\\.[^@\\s,]+$/;
+function list(){return i.value.split(',').map(function(x){return x.trim()}).filter(Boolean)}
+i.addEventListener('input',function(){var l=list(),bad=l.some(function(x){return !re.test(x)});ff.classList.toggle('error',bad&&l.length>0);b.disabled=!l.length||bad});
+b.addEventListener('click',function(){var tb=document.getElementById('mailBody');var em=tb.querySelector('.empty-row');if(em)em.remove();list().forEach(function(m){var tr=document.createElement('tr');tr.innerHTML='<td></td><td class="col-actions"><div class="row-actions"><span class="row-action danger" data-del-row data-title="確定要刪除此電子郵件嗎？" data-open="#delC">刪除</span></div></td>';tr.firstChild.textContent=m;tb.appendChild(tr)});i.value='';b.disabled=true;toast('已新增電子郵件')})})();</script>'''
+    return lab_page('vansmail','管理信箱',['VANS 管理',{'label':'通知設定','href':'vans-notify.html'},'管理信箱'],sheet(body),js=js,pg='vansnotify')
 def p_vanslog():
-    return lab_page('vanslog','介接日誌',['VANS 管理','介接日誌'],sheet(toolbar('<span class="count-note">查無資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','100 筆'],'100 筆')+'</div>')+lt(['id','API','HTTP 方法','執行狀態','請求參數','回應','回應碼','IP 位置','執行時間'],[],act=False,minw=1100)+'<div class="empty-note" style="text-align:center;padding:var(--space-big);font:var(--weight-semibold) var(--text-body)">查無資料</div>'))
+    flt=fdrawer('genFilter',[fld('id',inp('請輸入 id',t='number')),fld('API',inp('請輸入 API')),fld('HTTP 方法',nsel(['GET','POST','PUT','DELETE'],ph='請選擇')),fld('執行狀態',nsel(['Success','Fail'],ph='請選擇')),fld('請求參數',inp('請輸入請求參數')),fld('回應',inp('請輸入回應')),fld('回應碼',inp('請輸入回應碼',t='number')),fld('IP 位置',inp('請輸入 IP 位置')),fld('執行時間',drange('2026-12-03T16:13','2026-12-09T16:13'))])
+    empty='<tr class="empty-row"><td colspan="9">查無資料</td></tr>'
+    t=lt(['id','API','HTTP 方法','執行狀態','請求參數','回應','回應碼','IP 位置','執行時間'],[],act=False,minw=1100).replace('<tbody></tbody>',f'<tbody>{empty}</tbody>')
+    return lab_page('vanslog','介接日誌',['VANS 管理','介接日誌'],sheet(ftool(count_chip(0,100,('10 筆','20 筆','100 筆')))+t),after=flt)
+
+# ---- 系統管理 ----
+ORGS=[('銀河市政府','',0),('資訊處','銀河市政府',1),('主計室','銀河市政府',1)]
+def orgname(n,lv): return f'<b style="color:var(--text-link)">{n}</b>' if lv==0 else f'<span style="padding-left:var(--space-big)">{n}</span>'
 def p_org():
-    rows=[[f'<b style="color:var(--text-link)">銀河市政府</b>','',ra('新增子單位')+ra('編輯','edit')+ra('刪除','delete')]]+[[f'<span style="padding-left:var(--space-big)">{n}</span>','銀河市政府',ra('新增子單位')+ra('編輯','edit')+ra('刪除','delete')] for n in ['資訊處','主計室']]
-    rows=[[r[0],r[1],r[2]] for r in rows]
-    return lab_page('org','組織管理',['系統管理','組織管理'],sheet(lt(['組織名稱','上層組織名稱'],[[a,b,c] for a,b,c in rows],sf=False,minw=800)))
+    rows=[[orgname(n,lv),p,lnk('新增子單位',f'org-edit.html?parent={n}')+f'<a class="row-action action" href="org-edit.html?edit={n}">編輯</a>'+(ra_del('確定要刪除此組織嗎？') if lv else ra('刪除','delete',' data-demo="刪除最上層組織"'))] for n,p,lv in ORGS]
+    return lab_page('org','組織管理',['系統管理','組織管理'],sheet(lt(['組織名稱','上層組織名稱'],rows,sf=False,minw=800)))
+def p_orgedit():
+    fs=[ff('上層組織名稱','<span id="oParent">銀河市政府</span>',cls='mid pfield'),ff('組織名稱',inp('請輸入組織名稱',extra=' id="oName" required'),True),ff('是否啟用',radios_plain('on',['啟用','不啟用'],'啟用'))]
+    body=ll(fs,sfoot('org.html',pbtn('新增','已新增組織','org.html').replace('<button','<button id="oBtn"')),head=('新增組織',True))
+    js='''<script>(function(){var q=new URLSearchParams(location.search),e=q.get('edit');if(q.get('parent'))document.getElementById('oParent').textContent=q.get('parent');
+if(e){document.querySelector('.page-head h1').textContent='編輯組織';document.querySelector('.pfield').remove();var n=document.getElementById('oName');n.value=e;var b=document.getElementById('oBtn');b.textContent='儲存';b.dataset.msg='組織已儲存';b.disabled=false;document.title='RAVEN｜編輯組織'}})();</script>'''
+    return lab_page('orgedit','新增組織',['系統管理',{'label':'組織管理','href':'org.html'},'組織'],sheet(body),js=js,pg='org')
+GROUPS={'銀河市政府':['192.0.2'],'資訊處':['192.0.2.1-100'],'主計室':[]}
 def p_group():
-    rows=[[f'<b style="color:var(--text-link)">銀河市政府</b>','',ra('編輯','edit')]]+[[f'<span style="padding-left:var(--space-big)">{n}</span>','',ra('編輯','edit')] for n in ['資訊處','主計室']]
+    rows=[[orgname(n,lv),'、'.join(GROUPS[n]) or '–',f'<a class="row-action action" href="group-edit.html?org={n}">編輯</a>'] for n,p,lv in ORGS]
     return lab_page('group','群組管理',['系統管理','群組管理'],sheet(lt(['組織名稱','網段群組'],rows,sf=False,minw=800)))
+def p_groupedit():
+    fs=[ff('組織名稱','<span id="gOrg">銀河市政府</span>',True,'mid'),ff('網段群組',inp('請輸入網段群組',extra=' id="gIn"')+'<div class="err-hint">網段群組格式錯誤，參考格式：1.1、1.1.1、1.1.1-255、1.1.1.1-255</div><div style="margin-top:var(--space-xs)"><button class="btn btn-secondary" id="gAdd" disabled><i class="fa-solid fa-plus"></i> 新增</button></div>',True)]
+    tbl='<div class="table"><table><thead><tr><th>網段群組</th><th class="col-actions">操作</th></tr></thead><tbody id="gBody"></tbody></table></div>'
+    body=ll(fs,head=('編輯組織',True),attrs='')+f'<div class="section" style="margin-top:var(--space-big)"><div class="chart-head"><h3 class="section-title" style="margin:0">網段群組列表 <span class="req" style="color:var(--tag-red-text)">*</span></h3></div>{tbl}</div>'+sfoot('group.html','')
+    js='''<script>(function(){var G='''+_json.dumps(GROUPS,ensure_ascii=False)+''',o=new URLSearchParams(location.search).get('org')||'銀河市政府';document.getElementById('gOrg').textContent=o;var tb=document.getElementById('gBody');
+function row(v){var tr=document.createElement('tr');tr.innerHTML='<td></td><td class="col-actions"><div class="row-actions"><span class="row-action danger" data-del-row data-title="確定要刪除此網段群組嗎？" data-open="#delC">刪除</span></div></td>';tr.firstChild.textContent=v;tb.appendChild(tr)}
+(G[o]||[]).forEach(row);if(!tb.children.length)tb.innerHTML='<tr class="empty-row"><td colspan="2">無資料</td></tr>';
+var i=document.getElementById('gIn'),b=document.getElementById('gAdd'),ff=i.closest('.ff');function ok(v){var m=v.match(/^(\\d{1,3})(\\.\\d{1,3}){1,3}(-(\\d{1,3}))?$/);if(!m)return false;return v.split('-').join('.').split('.').every(function(n){return +n<=255})}
+i.addEventListener('input',function(){var v=i.value.trim(),g=ok(v);ff.classList.toggle('error',!!v&&!g);b.disabled=!g});
+b.addEventListener('click',function(){var em=tb.querySelector('.empty-row');if(em)em.remove();row(i.value.trim());i.value='';b.disabled=true;toast('已新增網段群組')})})();</script>'''
+    return lab_page('groupedit','編輯組織',['系統管理',{'label':'群組管理','href':'group.html'},'編輯組織'],sheet(body),js=js,pg='group')
+STAFF=[('demo01','示範使用者','demo01@example.org','組織管理者',0),('demo02','林小明','demo02@example.org','單位管理者',1),('demo03','陳小華','demo03@example.org','單位管理者',1),('demo04','王小美','demo04@example.org','組織管理者',1),('demo05','李小強','demo05@example.org','組織管理者',1),('demo06','張小芸','demo06@example.org','單位管理者',1),('demo07','黃小傑','demo07@example.org','組織管理者',1),('demo08','吳小婷','demo08@example.org','單位管理者',1)]
 def p_staff():
-    us=[('demo01','示範使用者','demo01@example.org','組織管理者',0),('demo02','林小明','demo02@example.org','單位管理者',1),('demo03','陳小華','demo03@example.org','單位管理者',1),('demo04','王小美','demo04@example.org','組織管理者',1),('demo05','李小強','demo05@example.org','組織管理者',1)]
-    rows=[[a,b,c,d,'<span class="tag tag-info">使用中</span>',ra('編輯','edit')+(ra('刪除','delete') if x else '')] for a,b,c,d,x in us]
-    rows=[r[:5]+[r[5]] for r in rows]
-    left='<span class="count-note">共 5 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','20 筆'],'10 筆')+'</div>'
-    return lab_page('staff','人員基本資料管理',['系統管理','人員基本資料管理'],sheet(toolbar(left,'<button class="btn btn-sm btn-secondary" data-demo="新增人員"><i class="fa-solid fa-plus"></i> 新增人員</button>')+lt(['登入帳號','顯示名稱','電子郵件信箱','角色名稱','帳號狀態'],rows,minw=1000)+PAGER))
+    rows=[[a,b,c,d,'<span class="tag tag-info">使用中</span>',f'<a class="row-action action" href="staff-edit.html?u={a}">編輯</a>'+(ra_del('確定要刪除此帳號嗎？') if x else '')] for a,b,c,d,x in STAFF]
+    flt=fdrawer('genFilter',[fld('組織名稱',nsel(['全部']+[n for n,_,_ in ORGS],'全部')),fld('登入帳號',inp('請輸入登入帳號')),fld('顯示名稱',inp('請輸入顯示名稱')),fld('電子郵件信箱',inp('請輸入電子郵件信箱')),fld('是否啟用',nsel(['全部','啟用','不啟用'],'全部'))])
+    js='''<script>document.addEventListener('rowsChanged',function(){document.querySelector('.count-note').textContent='共 '+document.querySelectorAll('.sheet .table tbody tr:not(.empty-row)').length+' 筆'})</script>'''
+    return lab_page('staff','人員基本資料管理',['系統管理','人員基本資料管理'],sheet(ftool(count_chip(len(STAFF),10,('10 筆','20 筆','50 筆')),'<a class="btn btn-sm btn-secondary" href="staff-edit.html"><i class="fa-solid fa-plus"></i> 新增人員</a>')+lt(['登入帳號','顯示名稱','電子郵件信箱','角色名稱','帳號狀態'],[r[:5]+[r[5]] for r in rows],minw=1000)+pager(len(STAFF),10)),after=flt,js=js)
+def p_staffedit():
+    cb='<div class="choice-group">'+''.join(f'<label class="checkbox-row"><input type="checkbox" name="role" value="{r}"> {r}</label>' for r in ['組織管理者','單位管理者'])+'</div>'
+    fs=[ff('組織名稱',nsel([n for n,_,_ in ORGS],ph='請選擇組織名稱',extra=' required id="sOrg"'),True),ff('登入帳號',inp('請輸入登入帳號',extra=' required id="sAcc"'),True),ff('顯示名稱',inp('請輸入顯示名稱',extra=' required id="sName"'),True),ff('電子郵件信箱',inp('請輸入電子郵件信箱',t='email',extra=' required id="sMail"'),True),ff('時區',nsel(['UTC+08:00','UTC+09:00','UTC+00:00'],'UTC+08:00')),ff('權限',cb),ff('是否啟用',radios_plain('on',['啟用','不啟用'],'不啟用')),ff('新密碼',inp('請輸入新密碼',t='password',extra=' required autocomplete="new-password"'),True,'pw'),ff('再次輸入新密碼',inp('再次輸入新密碼',t='password',extra=' required autocomplete="new-password"'),True,'pw')]
+    body=ll(fs,sfoot('staff.html',pbtn('儲存','已新增人員','staff.html').replace('<button','<button id="sBtn"')),head=('新增人員',True))
+    js='''<script>(function(){var S='''+_json.dumps({a:[b,c,d] for a,b,c,d,x in STAFF},ensure_ascii=False)+''',u=new URLSearchParams(location.search).get('u');if(!u||!S[u])return;var s=S[u];
+document.querySelector('.page-head h1').textContent='編輯人員';document.title='RAVEN｜編輯人員';var a=document.getElementById('sAcc');a.value=u;a.disabled=true;document.getElementById('sName').value=s[0];document.getElementById('sMail').value=s[1];document.getElementById('sOrg').value='銀河市政府';
+document.querySelectorAll('input[name=role]').forEach(function(c){c.checked=c.value==s[2]});document.querySelectorAll('input[name=on]').forEach(function(r){r.checked=r.parentNode.textContent.trim()=='啟用'});
+document.querySelectorAll('.ff.pw').forEach(function(f){f.querySelector('.req').remove();var i=f.querySelector('input');i.required=false;i.placeholder='不修改請留空'});var b=document.getElementById('sBtn');b.dataset.msg='人員資料已儲存';b.disabled=false})();</script>'''
+    return lab_page('staffedit','新增人員',['系統管理',{'label':'人員基本資料管理','href':'staff.html'},'人員'],sheet(body),js=js,pg='staff')
 def p_oplog():
     ok='<span class="tag tag-success">Success</span>'
-    data=[(31898,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31899,'','','RunnableSyncSystemHealth','syncSystemHealth','Scan'),(31900,'','','Mail','Send','SendMail'),(31901,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31902,'','','RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create'),(31903,'','','Mail','Send','SendMail')]
-    rows=[[a,b,c,d,e,f,ok] for a,b,c,d,e,f in data]
-    left='<span class="count-note">共 1142 筆資料</span><div class="filter-chips">'+chip('每頁顯示',['10 筆','100 筆'],'100 筆')+'</div>'
-    return lab_page('oplog','操作紀錄',['系統管理','操作紀錄'],sheet(toolbar(left)+lt(['id','使用者登入帳號','IP 位置','應用程式名稱','程式名稱','執行動作','執行狀態'],rows,act=False,minw=1200)+PAGER))
+    kinds=[('RunnableSyncCortexKbidListData','syncRunnableSyncCortexKbidListDataWithResult','Create','tenant: yh-demo; kbidCount: 128; result: synced'),('RunnableSyncSystemHealth','syncSystemHealth','Scan',None),('Mail','Send','SendMail','from: RAVEN 系統通知；recipients: soc-team@example.org；mailSubject: 系統健康檢查異常通知；內容：授權結束日期 2026/12/31，即將到期')]
+    seq=[0,1,2,0,0,2,1,0,0,2,1,0,2,0,1,0,0,2,1,0]
+    tb=''
+    for i,k in enumerate(seq):
+        a,b,c,inp_=kinds[k]
+        x='<span class="op-x" data-x role="button" aria-label="展開輸入值"><i class="fa-solid fa-plus"></i></span>' if inp_ else '<span class="op-x"></span>'
+        tb+=f'<tr><td>{x}{31898+i}</td><td>–</td><td>–</td><td>{a}</td><td>{b}</td><td>{c}</td><td>{ok}</td><td>2026/12/17 {8+i//4:02d}:{(i*7)%60:02d}</td></tr>'
+        if inp_: tb+=f'<tr class="op-sub" hidden><td colspan="8"><b>輸入值：</b>{inp_}</td></tr>'
+    h=''.join(th_sf(c,True) for c in ['id','使用者登入帳號','IP 位置','應用程式名稱','程式名稱','執行動作','執行狀態','執行時間'])
+    t=f'<div class="table scroll-x"><table style="min-width:1300px"><thead><tr>{h}</tr></thead><tbody>{tb}</tbody></table></div>'
+    flt=fdrawer('genFilter',[fld('id',inp('請輸入 id')),fld('應用程式名稱',inp('請輸入應用程式名稱')),fld('程式名稱',inp('請輸入程式名稱')),fld('輸入值',inp('請輸入輸入值')),fld('執行動作',nsel(['Create','Scan','SendMail'],ph='請選擇執行動作')),fld('執行狀態',nsel(['Success','Fail'],ph='請選擇執行狀態')),fld('IP 位置',inp('請輸入 IP 位置')),fld('雜湊值',inp('請輸入雜湊值')),fld('使用者登入帳號',inp('請輸入使用者登入帳號')),fld('執行時間',drange('2026-12-03T16:02','2026-12-09T16:02'))])
+    js='''<script>document.addEventListener('click',function(e){var x=e.target.closest('[data-x]');if(!x)return;var s=x.closest('tr').nextElementSibling,open=s.hidden;s.hidden=!open;x.innerHTML='<i class="fa-solid fa-'+(open?'minus':'plus')+'"></i>'})</script>'''
+    return lab_page('oplog','操作紀錄',['系統管理','操作紀錄'],sheet(ftool(count_chip(1142,100,('10 筆','20 筆','100 筆')))+t+pager(1142,100)),after=flt,js=js)
 def p_health():
     ok='<span class="tag tag-success">正常</span>'
-    def sec(t,rows): return f'<div class="section"><div class="section-title">{t}</div>'+lt(['編號','項目','狀態','說明'],[[i+1,a,ok,d] for i,(a,d) in enumerate(rows)],act=False,sf=False,minw=800)+'</div>'
-    return lab_page('health','系統健康狀態檢查',['系統管理','系統健康狀態檢查'],sheet(sec('Cortex API',[('連線狀態','–'),('授權配額狀態','已使用：2805 / 授權配額：5396（每日重置）'),('API 金鑰到期日','無到期日'),('Tenant 授權到期日','無到期日'),('呼叫狀態','–')])+sec('系統資訊',[('硬碟空間','總容量 95.9 GB，已使用 76.1 GB，使用率 79.4%'),('SSL 憑證到期日','SSL 憑證到期日：2027/04/18')])+sec('授權資訊',[('授權到期日','授權結束日期：2026/12/31'),('授權裝置數量','已安裝 13 / 授權 20')])))
+    def sec(t,rows): return f'<div class="lab-sec"><div class="chart-head"><h3 class="section-title" style="margin:0">{t}</h3></div>'+lt(['編號','項目','狀態','說明'],[[i+1,a,(ok if s else '–'),d] for i,(a,s,d) in enumerate(rows)],act=False,sf=False,minw=800)+'</div>'
+    body=(sec('Cortex API',[('連線狀態',1,'–'),('授權配額狀態',1,'已使用：2805／授權配額：5396，每日重置'),('API 金鑰到期日',1,'無到期日'),('Tenant 授權到期日',1,'無到期日'),('呼叫狀態',1,'–')])
+      +sec('系統資訊',[('硬碟空間',1,'總容量 95.9 GB，已使用 76.1 GB，使用率 79.4%'),('SSL 憑證到期日',1,'SSL 憑證到期日：2027/04/18')])
+      +sec('授權資訊',[('系統版本',0,VERSION),('授權起始日期',0,'2026/01/02 00:00:00'),('授權結束日期',0,'2026/12/31 23:59:59'),('授權裝置數量',0,'20'),('已安裝數量',1,'13')])
+      +'<div class="health-foot"><span class="dash-note" id="hTime">上次檢查時間：2026/12/17 08:00:12</span><button class="btn btn-primary" id="hRe"><i class="fa-solid fa-rotate"></i> 重新檢查</button></div>')
+    js='''<script>document.getElementById('hRe').addEventListener('click',function(){var b=this;b.disabled=true;toast('檢查中…','info');setTimeout(function(){var d=new Date(),p=function(n){return(n<10?'0':'')+n};document.getElementById('hTime').textContent='上次檢查時間：'+d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());b.disabled=false;toast('檢查完成，各項目正常')},1200)})</script>'''
+    return lab_page('health','系統健康狀態檢查',['系統管理','系統健康狀態檢查'],sheet(body),js=js)
 def p_about():
-    return lab_page('about','關於本系統',['系統管理','關於本系統'],sheet('<div class="page-head"><div class="page-head-row"><h1>關於本系統</h1></div></div>'+ffro('授權起始日期','2026/01/02 00:00:00')+ffro('授權結束日期','2026/12/31 23:59:59')+ffro('授權裝置數量','20')+ffro('已安裝數量','13')))
+    return lab_page('about','關於本系統',['系統管理','關於本系統'],sheet('<div class="page-head"><div class="page-head-row"><h1>關於本系統</h1></div></div>'+ddl([('授權起始日期','2026/01/02 00:00:00'),('授權結束日期','2026/12/31 23:59:59'),('授權裝置數量','20'),('已安裝數量','13')])))
 def p_resetpw():
-    pw=lambda p:f'<input class="input" type="password" placeholder="{p}">'
-    return lab_page('resetpw','重設密碼',['系統管理','重設密碼'],sheet('<div class="page-head"><div class="page-head-row"><h1>重設密碼</h1></div></div>'+ffw('原密碼',pw('請輸入原密碼'))+ffw('新密碼',pw('請輸入新密碼'))+ffw('再次輸入新密碼',pw('請再次輸入新密碼'))+'<div class="sheet-footer"><div class="right"><button class="btn btn-primary" data-demo="修改密碼">修改密碼</button></div></div>'))
+    pw=lambda p:inp(p,t='password',extra=' required autocomplete="new-password"')
+    body=ll([ff('原密碼',pw('請輸入原密碼'),True),ff('新密碼',pw('請輸入新密碼'),True),ff('再次輸入新密碼',pw('請再次輸入新密碼'),True)],sfoot('',pbtn('修改密碼','示範版不會真的修改密碼')),head=('重設密碼',True))
+    return lab_page('resetpw','重設密碼',['系統管理','重設密碼'],sheet(body))
+
+
 def p_profile():
     i=lambda v,ph:f'<input class="input" value="{v}" placeholder="{ph}">'
     sel=lambda o,c:'<select class="input-native" style="width:100%">'+''.join(f'<option{" selected" if x==c else ""}>{x}</option>' for x in o)+'</select>'
@@ -1367,8 +1535,8 @@ def build():
     i=sh.index('var items = ['); j=sh.index('];',i)
     sh=sh[:i]+"var items = [\n      { n: '高風險漏洞', t: '2026/09/09 08:12', unread: true, b: 'yh-sv-0007 出現被實際利用中的漏洞，請優先處理。' },\n      { n: '裝置離線', t: '2026/09/08 19:05', b: 'yh-pc-0455 的防毒軟體離線超過 24 小時。' },\n      { n: '週報完成', t: '2026/09/08 09:00', b: '上週的告警彙整報表已產生。' }\n    "+sh[j:]
     F['assets/shell.js']=es(sh,'js')
-    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_report(),p_vansreport(),p_vansset(),p_vansnotify(),p_vanslog(),p_org(),p_group(),p_staff(),p_oplog(),p_health(),p_about(),p_resetpw(),p_profile(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
-    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','report','vans-report','vans-settings','vans-notify','vans-log','org','group','staff','op-log','system-health','about','reset-password','profile','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
+    pages=[p_overview(),p_alerts(),p_devices(),p_av(),p_traffic(),p_risk(),p_userportal(),p_heis(),p_devlist(),p_devdetail(),p_avmgmt(),p_cpe(),p_alertlist(),p_swlist(),p_cvelist(),p_mslist(),p_linuxadv(),p_baseline(),p_swpolicy(),p_incident(),p_devoverview(),p_threatintel(),p_caselist(),p_alertdetail(),p_swdetail(),p_cvedetail(),p_msdetail(),p_linuxdetail(),p_swpedit(),p_swpdetail(),p_incedit(),p_incdetail(),p_incsend(),p_incsrc(),p_vans(),p_report(),p_vansreport(),p_vansset(),p_vansnotify(),p_vanslog(),p_org(),p_group(),p_staff(),p_oplog(),p_health(),p_about(),p_resetpw(),p_profile(),p_vansmail(),p_orgedit(),p_groupedit(),p_staffedit(),p_casedetail(),p_advctl(),p_advctldetail(),p_advctladd(),p_advsch(),p_advschform(False),p_advschform(True),p_aimodel(),p_aimodeledit()]
+    names=['overview','alerts','devices','av','traffic','risk','userportal','heis','device-list','device-detail','av-mgmt','cpe-list','alert-list','software-list','cve-list','ms-update-list','linux-advisory-list','baseline','software-policy','incident-list','device-overview','threat-intel','case-list','alert-detail','software-detail','cve-detail','ms-update-detail','linux-advisory-detail','software-policy-edit','software-policy-detail','incident-edit','incident-detail','incident-send','incident-sources','vans','report','vans-report','vans-settings','vans-notify','vans-log','org','group','staff','op-log','system-health','about','reset-password','profile','vans-notify-mail','org-edit','group-edit','staff-edit','case-detail','adv-control','adv-control-detail','adv-control-add','adv-schedule','adv-schedule-add','adv-schedule-edit','ai-model','ai-model-edit']
     for n,p in zip(names,pages): F[f'raven/{n}.html']=re.sub(r'\n\s*\n+','\n',p)
     for n,l in FREEZE.items():
         if f'raven/{n}.html' in F: F[f'raven/{n}.html']=freeze_main(F[f'raven/{n}.html'],l)
