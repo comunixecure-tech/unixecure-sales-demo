@@ -36,7 +36,12 @@ var vs=[0,0,0,0];dv.forEach(function(x){for(var i=0;i<4;i++)vs[i]+=x[3+i]*em[i]}
 // KPI：警示數
 var tod=al.filter(function(a){return a[0]<1}).length;
 [].forEach.call(document.querySelectorAll('.kpi'),function(k){var l=k.querySelector('.kpi-label');if(!l)return;var t=l.textContent.trim(),nn=k.querySelector('.kpi-num');if(!nn)return;
-if(t=='總警示數')nn.textContent=fmt(al.length);else if(t=='今日警示')nn.textContent=fmt(Math.max(tod,al.length?Math.ceil(al.length/d):0))});
+var sub=k.querySelector('.kpi-sub'),high=dv.filter(function(x){return x[8]>=7}).length,off=dv.filter(function(x){return x[7]}).length;
+if(t=='總警示數'){nn.textContent=fmt(al.length);if(sub)sub.textContent='總數 '+D.alerts.length}
+else if(t=='今日警示'){nn.textContent=fmt(tod);if(sub)sub.textContent='總數 '+D.alerts.length}
+else if(t=='裝置總數'){var un=k.querySelector('.kpi-unit');if(un&&un.textContent.trim()=='高曝險'){nn.textContent=fmt(high);if(sub)sub.textContent='總數 '+dv.length}else nn.textContent=fmt(dv.length)}
+else if(t=='高曝險裝置數'||t=='高曝險裝置'){nn.textContent=fmt(high);if(sub)sub.textContent='總數 '+dv.length}
+else if(t=='Agent 狀態'){nn.textContent=fmt(off);if(sub)sub.textContent='總數 '+dv.length}});
 // 風險儀表板：依指標重新排序 Top 10
 if(document.querySelector('.cve-grid')){var m=metric();
 var g=document.querySelector('.cve-grid'),cs=[].slice.call(g.children);
