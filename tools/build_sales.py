@@ -483,25 +483,49 @@ document.getElementById('bmOk').addEventListener('click',function(){toast('變�
 document.getElementById('dlBtn').addEventListener('click',function(){toast('已開始下載裝置資料','info')});
 })();</script>'''
     return page('devlist','裝置列表',f'<div class="sheet">{tb}{table_}{PAGER}</div>',SEL_CSS,extra_js=js,after=after,pg='devlist',crumbs=['資訊資產管理','裝置列表'],tabs=False)
-def p_devdetail():
-    L=[('單位名稱','銀河市政府－資訊處'),('裝置名稱','yh-pc-0231'),('設備類別','使用者電腦'),('外部 IP','198.51.100.31'),('內部 IP','192.0.2.31'),('代理器狀態','<span class="tag tag-danger">離線</span>'),('代理器前次更新時間','2026-10-27 10:34:30'),('第一次發現時間','2026-10-27 10:34:30'),('前次發現時間','2026-10-27 10:34:30'),('作業系統','Windows 11'),('OS 版本','–'),('OS 處理器','x64'),('版本','23H2'),('代理器版本','10.8210.22631.2006'),('告警等級','<span class="tag tag-warning">中</span>'),('MDE 啟用狀態','<span class="tag tag-info">正常</span>'),('MDE 狀態','<span class="tag tag-info">正常</span>'),('防毒軟體啟用狀態','<span class="tag tag-info">正常</span>'),('防毒狀態','<span class="tag tag-info">正常</span>')]
-    R=[('OS 更新狀態','<span class="tag tag-info">已更新</span>'),('隔離狀態','<span class="tag tag-info">已隔離</span>'),('隔離時間','2026-10-27 10:34:30'),('裝置狀態','Normal'),('裝置群組識別碼','0'),('裝置群組名稱','–'),('風險評分','None'),('是否為 AzureAD 加入','false'),('自訂標籤','–'),('Defender 防毒狀態','Updated'),('OS 架構','64-bit'),('管理者','Unknown'),('OSBuild','22631'),('曝險等級／分數','<span class="tag tag-critical">極高 20</span>'),('CVSS V3','<span class="tag tag-critical">10</span>'),('EPSS','<span class="tag tag-critical">98%</span>'),('KEV','<span class="tag tag-info">是</span>'),('裝置關鍵性','<span class="tag tag-danger">高</span>')]
-    dd=lambda x: ''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in x)
-    charts='<div class="three">'+''.join(f'<div class="chart-card"><div class="chart-head"><h3>{t}</h3></div>{area(sr,cs,h=120)}</div>' for t,sr,cs in [('處理器',[[10,40,20,60,30,45],[5,20,35,15,40,10]],[CH[0],CH[2]]),('整體流量',[[30,40,35,50,45,55],[20,25,30,20,28,22]],[CH[3],CH[0]]),('記憶池',[[40,60,50,70,55,65],[20,30,28,35,30,32]],[CH[6],CH[5]])])+'</div>'
-    addr=table(['IP 位址','MAC 位址','網路介面類型','網路介面操作狀態'],[['192.0.2.31','00:00:5E:00:53:31','Ethernet','Up'],['fe80::e8a0:cd8:9934:3fh8','00:00:5E:00:53:31','Ethernet','Up'],['127.0.0.1','','SoftwareLoopback','Up'],['::1','','SoftwareLoopback','Up']])
-    al=table(['項','警示名稱','事件編號','嚴重性','類別','偵測來源','受影響資產','上次活動'],[[1,'Unfamiliar sign-in properties','246',tag('高'),'初始存取','AAD Identity Protection','帳戶 1','2026-11-24 09:05:10'],[2,'External user file activity','245',tag('中'),'資訊控管','MDO','信箱 1','2026-11-24 09:05:10']])
-    def advtbl(title,cols,rows,note=''):
-        th=''.join(f'<th>{c} <i class="fa-solid fa-sort"></i> <i class="fa-solid fa-filter"></i></th>' for c in cols)
-        tb=''.join('<tr>'+''.join(f'<td>{c}</td>' for c in r)+'</tr>' for r in rows)
-        return f'<div class="section"><div class="toolbar adv-sec"><div class="toolbar-left">'+(f'<h3 class="section-title">{title}</h3>' if title else '')+f'<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div><span class="count-note">共 43 筆</span></div></div><div class="table"><table><thead><tr>'+th+'</tr></thead><tbody>'+tb+'</tbody></table></div>'+PAGER+'</div>'
-    advsum='<dl class="def-list adv-sum">'+''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in [('資料取得時間','2026/10/27 10:34:30'),('OS 更新狀態','<span class="tag tag-gray">已更新</span>'),('支援狀態','<span class="tag tag-success">支援中</span>'),('作業系統','Windows 11 23H2（OSBuild 22631），目前已套用最新累積更新，另有 2 項更新待安裝')])+'</dl>'
-    os_rows=[['升級','Windows 11 24H2','2',yn('是')],['安裝','–','0',yn('是')],['安裝','cpe:2.3:o:nova:os:10.0:*:*:*:*:*:*:*','545',yn('否')],['安裝','cpe:2.3:o:nova:os:10.0:*:*:*:*:*:*:*','545',yn('否')],['更新','Nova OS 累積更新','2',yn('否')]]
-    tp_rows=[['Nova Runtime','1.5.0','1.8.2','–','2',yn('是')],['Nova Runtime','1.5.0','1.8.2','–','0',yn('是')],['Nova Browser','118.0','124.0','cpe:2.3:a:nova:browser:118.0:*:*:*:*:*:*:*','545',yn('否')],['Nova Reader','11.2','11.4','cpe:2.3:a:nova:reader:11.2:*:*:*:*:*:*:*','545',yn('否')],['Nova Archive','5.1','5.3','Nova Archive 更新','2',yn('否')]]
-    adv=advsum+advtbl('',['處置動作','處置建議','可修補 CVE','重新開機'],os_rows)+advtbl('第三方套件',['套件名稱','已安裝版本','建議修補版本','處置建議','可修補 CVE','重新開機'],tp_rows)
-    tabsb='<div class="page-tabs"><button class="page-tab active" data-panel="d0">詳細資訊</button><button class="page-tab" data-panel="d1">處置建議</button><a class="page-tab">軟體列表</a><a class="page-tab">CVE 列表</a><a class="page-tab">未安裝的安全性更新</a><a class="page-tab">作業系統弱點</a><a class="page-tab">前往儀表板</a></div>'
-    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>yh-pc-0231</h1></div></div>{tabsb}<section class="tab-panel" data-panel-id="d1" hidden>{adv}</section><section class="tab-panel" data-panel-id="d0">{charts}<div class="col-split"><dl class="def-list">{dd(L)}</dl><dl class="def-list">{dd(R)}</dl></div><div class="section"><h3 class="section-title">位址</h3>{addr}</div><div class="section"><h3 class="section-title">警示列表</h3>{al}</div></section><div class="sheet-footer"><a class="btn btn-secondary" href="device-list.html"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
-    return page('devdetail','裝置詳細資訊',body,'.three{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-m);margin-bottom:var(--space-m)}.col-split dl{margin:0}.adv-sum{margin:0 0 var(--space-m)}.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}.adv-sec .toolbar-left>.filter-chips{margin-top:0}.adv-sec .section-title{margin:0;font:var(--weight-semibold) var(--text-caption)}',pg='devlist',crumbs=['資訊資產管理',{'label':'裝置列表','href':'device-list.html'},'yh-pc-0231'],tabs=False)
 
+def ltable(cols,rows,widths=None):
+    return table(cols,rows,widths).replace(' cols-fixed scroll-y" style="--table-max-h:260px"','"')
+def labtbl(cols,rows,total,per='5 筆',extra=''):
+    """標籤頁內的列表：每頁顯示 chip＋共 N 筆＋表格＋分頁（對照 lab 詳細頁）"""
+    return ('<div class="toolbar adv-sec"><div class="toolbar-left"><div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],per)+'</div><span class="count-note">共 '+str(total)+' 筆</span></div></div>'+extra+ltable(cols,rows)+PAGER)
+def ipcell(*ips): return '、'.join(ips)
+DEV_ROWS=[('yh-pc-0231','198.51.100.31',('192.0.2.31',),'使用者電腦','Windows 11','資訊處','嚴重 9.8','普'),('yh-sv-0007','198.51.100.7',('192.0.2.7','192.0.2.107'),'伺服器','Linux','衛生處','高 8.7','高'),('yh-sv-0102','198.51.100.102',('192.0.2.102',),'伺服器','Windows Server 2016','警務處','高 7.4','高'),('yh-pc-0455','198.51.100.55',('192.0.2.55',),'使用者電腦','Windows 11','教育處','中 6.1','普'),('yh-pc-0388','198.51.100.88',('192.0.2.88',),'使用者電腦','Windows 10','資訊處','中 5.5','普')]
+def sc2(lv,v): return f'<span class="tag tag-{dict(SEV)[lv]}">{lv} {v}</span>'
+def _scs(t):
+    a,b=t.split(); return sc2(a,b)
+def crit(v): return f'<span class="tag tag-{"danger" if v=="高" else "success" if v=="普" else "warning"}">{v}</span>'
+def dev_tab_rows(sev_only=False):
+    rows=[]
+    for n,pub,ips,typ,os_,u,lv,cr in DEV_ROWS:
+        rows.append([lnk(n,'device-detail.html'),pub,ipcell(*ips),typ,os_,u,_scs(lv),crit(cr)])
+    return rows
+
+def p_devdetail():
+    dd=lambda x: ''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in x)
+    L=[('單位名稱','銀河市政府－資訊處'),('端點名稱','yh-pc-0231'),('IP','192.0.2.31、192.0.2.131'),('公共 IP 地址','198.51.100.31'),('端點類型','使用者電腦'),('第一次發現時間','2026-06-04 16:01:11'),('裝置報到時間','2026-12-09 12:51:55'),('作業系統版本','10.0.26200.9974'),('OS 更新狀態','<span class="tag tag-gray">未更新</span>'),('隔離狀態','<span class="tag tag-success">正常</span>'),('隔離時間','–'),('作業系統','Windows 11'),('內容狀態','已是最新版本'),('Agent 狀態','已斷線')]
+    R=[('運行狀態','已防護'),('Domain','WORKGROUP'),('掃描狀態','無'),('內容發布時間戳','2026-11-18 22:38:30'),('最後內容更新時間','2026-11-25 13:48:48'),('內容版本','2520-44320'),('曝險等級／分數','<span class="tag tag-critical">嚴重 9.8</span>'),('EPSS','<span class="tag tag-danger">100%</span>'),('KEV','<span class="tag tag-info">是</span>'),('裝置關鍵性','<span class="tag tag-success">普</span>'),('裝置報到時間','2026/12/09 12:51:55'),('裝置軟體資訊回報時間','2026/12/09 09:47:22'),('軟體資訊完成同步時間','2026/12/09 12:00:47')]
+    info=f'<div class="col-split"><dl class="def-list">{dd(L)}</dl><dl class="def-list">{dd(R)}</dl></div>'
+    cvecell=lambda n,k: f'{n} <span class="tag tag-danger">KEV {k}</span>'
+    def pk(name,cur,fix): return f'<div class="pk-name">{name}</div><div class="pk-ver">已安裝版本 <code>{cur}</code></div><div class="pk-ver"><span class="tag tag-info">修補版本</span> <code>{fix}</code></div>'
+    tp=[['第三方套件','更新',pk('Nova Runtime','1.5.0-1+build20250509','1.8.2'),cvecell(31,2),'否'],['第三方套件','更新',pk('Nova Browser','118.0.5993','124.0.6367'),cvecell(31,2),'否'],['第三方套件','更新',pk('Nova Reader','11.2.0','11.4.1'),cvecell(31,2),'否'],['第三方套件','更新',pk('Nova Archive','5.1.0','5.3.0'),cvecell(31,2),'否'],['第三方套件','更新',pk('Nova Codec','2.4.7','2.6.1'),cvecell(31,2),'否']]
+    cols=['分類','類型','處置建議','可修補 CVE','重新開機']
+    osrows=[['作業系統','更新','套用安全性更新。 <button class="btn btn-sm btn-secondary" data-open="#osUpd">查看 2 筆升級</button>',cvecell('1,206',15),'是']]
+    upd=ltable(['KB／套件','已安裝版本','修補版本'],[['Nova OS 累積更新','10.0.26200.9974','10.0.26200.9988'],['Nova OS 安全性更新','10.0.26200.9974','10.0.26200.9985']],None)
+    adv=('<dl class="def-list adv-sum"><dt>資料取得時間</dt><dd>2026-12-09 13:00:06</dd><dt>作業系統</dt><dd>主機尚有 2 項系統更新可安裝至 Nova OS 11 25H2；完成系統更新後須重新開機。</dd></dl>'
+      '<div class="adv-bar"><div class="view-toggle" data-view-group="adv"><button class="btn btn-sm btn-primary" data-view="tp">第三方套件</button><button class="btn btn-sm btn-secondary" data-view="os">作業系統</button></div>'
+      '<div class="filter-chips">'+chip('每頁顯示',['5 筆','10 筆','20 筆'],'5 筆')+'</div></div>'
+      '<div data-view-panel="tp" data-view-group="adv"><span class="count-note adv-count">共 19 筆</span>'+ltable(cols,tp,['12%','10%','44%','18%','10%'])+PAGER+'</div>'
+      '<div data-view-panel="os" data-view-group="adv" hidden><span class="count-note adv-count">共 1 筆</span>'+ltable(cols,osrows,['12%','10%','44%','18%','10%'])+PAGER+'</div>'
+      +drawer('osUpd','更新',upd,CLOSE))
+    sw=labtbl(['軟體名稱','Cpe23','資產版本','供應商名稱','曝險等級／分數'],[['Windows 11','cpe:2.3:o:nova:os:10.0.26200.9711:*:*:*:*:*:*:x64:*','10.0.26200.9974','Nova Labs',sc2('低','0.0')],['Nova Meet','–','5.16.2 (22807)','Nova Labs','–'],['Nova Code 1.17.9','–','1.17.9','Nova Labs','–'],['Nova Python 3.11 (64-bit)','–','2023.07-2','Nova Labs','–'],['Nova Chat','–','9.1.2.3379','Nova Labs','–']],59)
+    desc=['The email module of Nova Python through 3.11.3 incorrectly parses e-mail addresses that contain a special character. The wron…','The legacy email.utils.parseaddr function in Nova Python through 3.11.4 allows attackers to trigger RecursionError: maximum …','An issue was discovered in Nova Python through 3.11.4. If a path containing bytes is passed to os.path.normpath(), …','An issue was discovered in Nova Python before 3.8.18, 3.9.x before 3.9.18, 3.10.x before 3.10.13, and 3.11.x before 3.11.5. I…','The incremental HTML parser (html.parser.HTMLParser) allows for CPU denial-of-service through repeated unterminated mark…']
+    cv=labtbl(['CVE 編號','描述','發布日期','曝險等級／分數','類型'],[[lnk(c,'cve-detail.html'),f'<span class="cve-desc">{d}</span>',dt,sc2('低',v),'software'] for (c,dt,v),d in zip([('CVE-2023-27043','2023-04-19 00:15:07','0.1'),('CVE-2023-36632','2023-06-25 18:15:09','0.1'),('CVE-2023-41105','2023-08-23 07:15:08','0.2'),('CVE-2023-40217','2023-08-25 01:15:09','0.0'),('CVE-2026-15308','2026-07-09 17:16:58','0.1')],desc)],1424)
+    kb=labtbl(['KB ID','更新種類','嚴重等級','建議安裝','已被取代','發布日期'],[[lnk('KB5135566','ms-update-detail.html'),'安全性更新',tag('嚴重'),yn2('是'),'–','2026-12-08'],[lnk('KB5135659','ms-update-detail.html'),'熱修補',tag('嚴重'),yn2('是'),'–','2026-12-08'],[lnk('KB5132057','ms-update-detail.html'),'預覽版','未分級',yn2('否'),'由 KB5135566 涵蓋','2026-11-19'],[lnk('KB5135385','ms-update-detail.html'),'獨立更新',tag('高'),yn2('是'),'–','2026-11-10'],[lnk('KB5141820','ms-update-detail.html'),'獨立更新',tag('高'),yn2('是'),'–','2026-12-08']],5)
+    return detail_page('devdetail','devlist','device-list.html','裝置列表','yh-pc-0231 的詳細資訊','yh-pc-0231',[('詳細資訊',info),('處置建議',adv),('軟體列表',sw),('CVE 列表',cv),('未安裝的安全性更新',kb)],'.adv-sum{margin:0 0 var(--space-m)}.adv-bar{display:flex;align-items:center;gap:var(--space-s);margin-bottom:var(--space-xs)}.adv-bar .filter-chips{margin:0}.adv-count{display:block;margin-bottom:var(--space-xs)}.pk-name{margin-bottom:var(--space-xxs)}.pk-ver{margin-top:var(--space-xxs);font:var(--weight-regular) var(--text-caption2)}.pk-ver code{font-family:ui-monospace,Menlo,monospace}.cve-desc{text-decoration:underline;display:block;max-width:560px}.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}')
+
+
+def yn2(v): return f'<span class="tag tag-{"danger" if v=="是" else "gray"}">{v}</span>'
 
 LV={'極高':'critical','高':'danger','中':'warning','低':'success'}
 def sc(lv,v): return f'<span class="tag tag-{LV[lv]}">{lv} {v}</span>'
@@ -695,28 +719,32 @@ def p_alertdetail():
 def detail_page(key,pg,back,listname,title,crumb,tabs,extra_css=''):
     bar='<div class="page-tabs">'+''.join(f'<button class="page-tab{" active" if i==0 else ""}" data-panel="t{i}">{t}</button>' for i,(t,_) in enumerate(tabs))+'</div>'
     pn=''.join(f'<section class="tab-panel" data-panel-id="t{i}"{"" if i==0 else " hidden"}>{h}</section>' for i,(_,h) in enumerate(tabs))
-    body=f'<div class="sheet"><div class="page-head"><div class="page-head-row"><h1>{title}</h1></div></div>{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="{back}"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
-    return page(key,title,body,'.col-split dl{margin:0}.ext-link{margin-right:var(--space-m)}'+extra_css,pg=pg,crumbs=['資訊資產管理',{'label':listname,'href':back},crumb],tabs=False)
+    head=f'<div class="page-head"><div class="page-head-row"><h1>{title}</h1></div></div>' if title else ''
+    body=f'<div class="sheet">{head}{bar}{pn}<div class="sheet-footer"><a class="btn btn-secondary" href="{back}"><i class="fa-solid fa-arrow-left"></i> 回前頁</a></div></div>'
+    return page(key,title or crumb,body,'.col-split dl{margin:0}.ext-link{margin-right:var(--space-m)}'+extra_css,pg=pg,crumbs=['資訊資產管理',{'label':listname,'href':back},crumb],tabs=False)
 def ddl(pairs): return '<dl class="def-list">'+''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a,b in pairs)+'</dl>'
 EXT=lambda t:f'<a class="row-action detail ext-link" href="#"><i class="fa-solid fa-arrow-up-right-from-square"></i> {t}</a>'
 def aff_dev_table(): return table(['單位','裝置名稱','裝置類別','作業系統','風險等級／分數'],[[u,lnk(n),'使用者電腦' if 'pc' in n else '伺服器',os_,tag(sv)] for n,u,ip,os_,a,sv in HOSTS],None)
+def devcols(): return ['裝置名稱','公共 IP 地址','IP','裝置類型','作業系統','組織名稱','曝險等級／分數','裝置關鍵性']
 def p_swdetail():
-    info=f'<div class="col-split">{ddl([("資產名稱","log4j"),("資產版本","2.13.1.0"),("資產廠商","apache"),("弱點數量","2")])}{ddl([("風險等級",sc("極高",20)),("CVSS",num("10")),("EPSS",pct("98%")),("KEV",yn("是"))])}</div>'
-    cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2021-4422{i}'),sc('極高',20),num('10'),pct('98%'),yn('是')] for i in range(2)],None)
-    return detail_page('swdetail','swlist','software-list.html','軟體列表','log4j','log4j',[('詳細資訊',info),('裝置列表',aff_dev_table()),('CVE 列表',cve)])
+    L=ddl([('軟體名稱','log4j'),('供應商名稱','apache'),('資產版本','2.13.1.0'),('軟體平台','OS_WINDOWS'),('軟體官網','–'),('解除安裝路徑','–')])
+    R=ddl([('軟體更新資訊','–'),('曝險等級／分數',sc2('嚴重','20')),('CVSS',num('10')),('EPSS',pct('98%')),('KEV',yn('是'))])
+    info=f'<div class="col-split">{L}{R}</div>'
+    dv=labtbl(devcols(),dev_tab_rows(),5)
+    cve=labtbl(['CVE 編號','描述','發布日期','曝險等級／分數','CVSS V3','CVSS V2','類型'],[[lnk(f'CVE-2021-4422{i}','cve-detail.html'),'<span class="cve-desc">Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints.</span>','2021-12-10 10:15:09',sc2('嚴重','20'),num('10'),num('9.3'),'software'] for i in range(2)],2)
+    return detail_page('swdetail','swlist','software-list.html','軟體列表','log4j','log4j',[('詳細資訊',info),('裝置列表',dv),('CVE 列表',cve)],'.cve-desc{text-decoration:underline;display:block;max-width:420px}.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}')
 def p_cvedetail():
-    refs=table(['連結','標籤'],[[lnk('https://example.org/advisory/'+str(i)+'…'),'<span class="tag tag-gray">'+a+'</span> <span class="tag tag-gray">'+b+'</span>'] for i,(a,b) in enumerate([('vulncheck','修補程式'),('CISA-CTI','威脅情報'),('CISA-ADP','廠商公告'),('vulncheck','廠商公告')])],None)
-    v4='<div class="tags">'+num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span></div>'
-    L=ddl([('CVE 編號','CVE-2021-44228'),('描述','Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints.'),('曝險等級',sc('極高',20)),('CVSS v3',num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span>'),('CVSS v4',num('10')+' <span class="row-action detail">展開更多 <i class="fa-solid fa-caret-down"></i></span>'),('EPSS',pct('98%')),('KEV',yn('是')),('更新時間','2026-11-06 15:35:20'),('發布日期','2026-11-06 15:35:20')])
-    R=f'<h3 class="section-title" style="font-size:var(--text-body)">參考資料</h3>{refs}'+ddl([('弱點列舉 CWE',EXT('CWE-494')),('外部資源',EXT('NVD')+EXT('CVE Details'))])
-    info=f'<div class="col-split">{L}<div>{R}</div></div>'
-    sw=table(['軟體名稱','資產版本','供應商名稱','曝險等級／分數'],[[lnk('log4j'),'2.13.1.0','apache',sc('極高',20)]],None)
-    return detail_page('cvedetail','cvelist','cve-list.html','CVE 列表','CVE-2021-44228','CVE-2021-44228',[('詳細資訊',info),('裝置列表',aff_dev_table()),('軟體列表',sw)])
+    L=ddl([('CVE 編號','CVE-2021-44228'),('描述','<textarea class="input" rows="6" readonly>Apache Log4j2 JNDI features do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers.</textarea>'),('曝險等級／分數',sc2('嚴重','20'))])
+    R=ddl([('EPSS',pct('98%')),('KEV',yn('是')),('更新時間','2026-11-06 15:35:20.0'),('發布日期','2021-12-10 10:15:09.0')])
+    info=f'<div class="col-split">{L}{R}</div>'
+    dv=labtbl(devcols(),dev_tab_rows(),19)
+    sw=labtbl(['軟體名稱','Cpe23','供應商名稱','資產版本','曝險等級／分數'],[['log4j','cpe:2.3:a:apache:log4j:2.13.1:*:*:*:*:*:*:*','apache','2.13.1.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.14.0:*:*:*:*:*:*:*','apache','2.14.0',sc2('嚴重','20')],['log4j','cpe:2.3:a:apache:log4j:2.15.0:*:*:*:*:*:*:*','apache','2.15.0',sc2('高','17.8')]],16)
+    return detail_page('cvedetail','cvelist','cve-list.html','CVE 列表','CVE-2021-44228 的詳細資訊','CVE-2021-44228',[('詳細資訊',info),('裝置列表',dv),('軟體列表',sw)],'.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}')
 def p_msdetail():
-    pk='<ul style="margin:0;padding-left:16px">'+''.join(f'<li>{lnk("Windows 10 Version 22H2 for "+x+" Systems")}</li>' for x in ['x64-based','ARM64-based','32-bit'])+'</ul>'
-    info=ddl([('KB ID','KB5075838'),('受影響套件 <span class="tag tag-gray">3</span>',pk),('標題','Security Update for Windows'),('弱點類型','<span class="tag tag-gray">Denial of Service</span>'),('嚴重程度',tag('中')),('修補',EXT('KB 官方說明')+EXT('微軟 Catalog')),('發布日期','2026-10-27 10:34:30'),('描述','Unspecified vulnerability in a Microsoft component. 此為示範用的說明文字。')])
-    cve=table(['CVE 編號','曝險等級／分數','CVSS V3','EPSS','KEV'],[[lnk(f'CVE-2026-2001{i}'),sc('高',17.8),num('8.1'),pct('55%'),yn('否')] for i in range(3)],None)
-    return detail_page('msdetail','mslist','ms-update-list.html','微軟安全性更新列表','KB5075838 的詳細資訊','詳細資訊',[('詳細資訊',info),('受影響裝置列表',aff_dev_table()),('關聯 CVE 列表',cve)])
+    info=ddl([('裝置名稱','yh-pc-0231'),('安全性更新編號','KB5054156')])
+    rows=[[lnk(n,'device-detail.html'),pub,ipcell(*ips),typ,'<span class="tag tag-critical">嚴重</span>',os_,u] for n,pub,ips,typ,os_,u,lv,cr in DEV_ROWS[:2]]
+    dv=labtbl(['裝置名稱','公共 IP 地址','IP','裝置類型','嚴重等級','作業系統','組織名稱'],rows,2)
+    return detail_page('msdetail','mslist','ms-update-list.html','安全性更新紀錄','','詳細資訊',[('詳細資訊',info),('裝置列表',dv)],'.adv-sec{margin-bottom:var(--space-xs)}.adv-sec .toolbar-left{align-items:center}')
 def p_linuxdetail():
     rel=''.join(f'<tr><td><i class="fa-solid fa-angle-right"></i> 24.04 noble</td></tr>' for _ in range(3))
     pk=table(['Ubuntu 發行版'],[['24.04 noble'],['22.04 jammy'],['20.04 focal']],None)
